@@ -73,6 +73,9 @@
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom);
   }
+  .scrim {
+    background: color-mix(in srgb, var(--color-fg) 45%, transparent);
+  }
   @keyframes load {
     from { transform: translateX(-120%); }
     to { transform: translateX(320%); }

@@ -5,8 +5,11 @@ import {
   ChevronLeft,
   FolderOpen,
   Home,
+  Languages,
   LifeBuoy,
+  ListChecks,
   Mail,
+  MapPin,
   Search,
   Sun,
   Moon,
@@ -43,6 +46,8 @@ type Saved = {
   checked: Record<string, boolean>;
   moveIn: string;
   notes: Note[];
+  seen: boolean;
+  tipDocs: boolean;
 };
 
 const empty: Saved = {
@@ -54,15 +59,23 @@ const empty: Saved = {
   checked: {},
   moveIn: "",
   notes: [],
+  seen: false,
+  tipDocs: false,
 };
+
+function guessLang(): Lang {
+  const code = navigator.language?.toLowerCase().slice(0, 2);
+  if (code === "ru" || code === "uk" || code === "ar" || code === "de") return code;
+  return "de";
+}
 
 function load(): Saved {
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return empty;
+    if (!raw) return { ...empty, lang: guessLang() };
     return { ...empty, ...JSON.parse(raw) };
   } catch {
-    return empty;
+    return { ...empty, lang: guessLang() };
   }
 }
 
@@ -79,6 +92,7 @@ function HomePage() {
   const [photoError, setPhotoError] = useState("");
   const [frame, setFrame] = useState<{ url: string; title: string } | null>(null);
   const [frameLoading, setFrameLoading] = useState(false);
+  const [showTour, setShowTour] = useState(false);
 
   function openFrame(next: { url: string; title: string }) {
     if (!next.url.startsWith("https://")) return;
@@ -87,7 +101,9 @@ function HomePage() {
   }
 
   useEffect(() => {
-    setS(load());
+    const loaded = load();
+    setS(loaded);
+    setShowTour(!loaded.seen);
     setReady(true);
   }, []);
 
@@ -140,9 +156,28 @@ function HomePage() {
     return GLOSSARY.filter((g) => text.includes(g.de.toLowerCase()));
   }, [letter]);
 
-  function speak(src: string) {
+  function speak(src: string, text: string) {
     const audio = new Audio(src);
-    audio.play().catch(() => undefined);
+    let usedVoice = false;
+    const voice = () => {
+      if (usedVoice) return;
+      usedVoice = true;
+      const synth = window.speechSynthesis;
+      if (!synth) return;
+      synth.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "de-DE";
+      utter.rate = 0.92;
+      synth.speak(utter);
+    };
+    audio.addEventListener("error", voice);
+    audio.play().catch(voice);
+  }
+
+  function closeTour(openCity: boolean) {
+    setShowTour(false);
+    patch({ seen: true });
+    if (openCity) setPicking(true);
   }
 
   function addNote(image?: string) {
@@ -161,18 +196,15 @@ function HomePage() {
     setPhotoError("");
   }
 
-  function onPhoto(file: File | undefined) {
+  async function onPhoto(file: File | undefined) {
     if (!file) return;
-    if (file.size > 400_000) {
-      setPhotoError(UI.photoBig[L]);
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const data = typeof reader.result === "string" ? reader.result : "";
+    setPhotoError("");
+    try {
+      const data = await shrinkPhoto(file);
       addNote(data);
-    };
-    reader.readAsDataURL(file);
+    } catch {
+      setPhotoError(UI.photoBig[L]);
+    }
   }
 
   const checkedKey = (id: string) => (service ? `${service.id}:${id}` : id);
@@ -205,7 +237,11 @@ function HomePage() {
 
       {tab === "home" && !service && (
         <section>
-          <p className="mb-4 text-muted">{UI.intro[L]}</p>
+          <p className="mb-3 text-muted">{UI.intro[L]}</p>
+          <p className="mb-3 font-bold">{UI.homeStart[L]}</p>
+          <button className="mb-4 min-h-11 font-bold text-primary underline" onClick={() => setShowTour(true)}>
+            {UI.tourAgain[L]}
+          </button>
           {due && (
             <p className={`mb-4 rounded-card px-4 py-3 text-sm font-bold ${due.days < 0 ? "bg-warn-bg text-warn" : "bg-soft text-primary"}`}>
               {UI.remind[L]}: {due.end.toLocaleDateString(L === "ar" ? "ar" : L === "de" ? "de-DE" : L)} ·{" "}
@@ -243,6 +279,14 @@ function HomePage() {
             {UI.back[L]}
           </button>
           <p className="mb-3 text-muted">{service.sub[L]}</p>
+          {!s.tipDocs && (
+            <div className="mb-4 rounded-card border border-line bg-soft px-4 py-3">
+              <p className="text-sm">{UI.serviceTip[L]}</p>
+              <button className="mt-2 min-h-11 font-bold text-primary" onClick={() => patch({ tipDocs: true })}>
+                {UI.tipOk[L]}
+              </button>
+            </div>
+          )}
           <p className="mb-4 rounded-card bg-warn-bg px-4 py-3 font-bold text-warn">{service.deadline[L]}</p>
           <CityBar city={city} L={L} onChange={() => setPicking(true)} />
           {(service.id === "ummeldung" || service.id === "anmeldung") && (
@@ -327,7 +371,7 @@ function HomePage() {
               <li key={p.id} className="rounded-card border border-line bg-surface px-4 py-3">
                 <p className="font-bold">{p.de}</p>
                 <p className="text-sm text-muted">{p[L]}</p>
-                <button className="mt-2 inline-flex min-h-11 items-center gap-2 font-bold text-primary" onClick={() => speak(p.audio)}>
+                <button className="mt-2 inline-flex min-h-11 items-center gap-2 font-bold text-primary" onClick={() => speak(p.audio, p.de)}>
                   <Volume2 className="size-5" aria-hidden />
                   {UI.listen[L]}
                 </button>
@@ -340,6 +384,14 @@ function HomePage() {
       {tab === "letter" && (
         <section>
           <p className="mb-3 text-muted">{UI.letterHelp[L]}</p>
+          {!letter && (
+            <button
+              className="mb-3 min-h-11 font-bold text-primary underline"
+              onClick={() => setLetter(UI.exampleLetter[L])}
+            >
+              {UI.tryLetter[L]}
+            </button>
+          )}
           <textarea
             className="mb-3 min-h-40 w-full rounded-card border border-line bg-surface p-3"
             placeholder={UI.placeholder[L]}
@@ -443,8 +495,60 @@ function HomePage() {
           <FrameButton className="mb-3 bg-primary text-primary-fg" title={`${UI.advice[L]} · ${city.name}`} url={adviceSearch(city)} onOpen={openFrame} />
           <FrameButton className="border border-line bg-surface" title={UI.site[L]} url={citySiteSearch(city)} onOpen={openFrame} />
           <Settings s={s} patch={patch} L={L} />
+          <button className="mt-4 min-h-11 font-bold text-primary underline" onClick={() => setShowTour(true)}>
+            {UI.tourAgain[L]}
+          </button>
           <p className="mt-4 text-sm text-muted">{UI.disclaimer[L]} {UI.warn[L]}</p>
         </section>
+      )}
+
+      {showTour && ready && (
+        <div
+          className="scrim fixed inset-0 z-50 flex items-end justify-center sm:items-center"
+          role="dialog"
+          aria-modal
+          aria-labelledby="tour-title"
+          onClick={() => closeTour(false)}
+        >
+          <div className="flex max-h-screen w-full max-w-xl flex-col rounded-card bg-surface" onClick={(e) => e.stopPropagation()}>
+            <div className="min-h-0 flex-1 overflow-auto px-4 pt-5">
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div>
+                <p className="text-sm font-bold text-primary">{UI.tourKicker[L]}</p>
+                <h2 id="tour-title" className="text-2xl font-bold leading-tight">{UI.tourTitle[L]}</h2>
+              </div>
+              <label className="shrink-0">
+                <span className="sr-only">{UI.tour1t[L]}</span>
+                <select
+                  className="min-h-11 rounded-card border border-line bg-bg px-3 text-base font-bold"
+                  value={L}
+                  onChange={(e) => patch({ lang: e.target.value as Lang })}
+                >
+                  {LANGS.map((l) => (
+                    <option key={l.code} value={l.code}>
+                      {l.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <ol className="mb-5 grid gap-3">
+              <TourStep n="1" icon={<Languages className="size-5" />} title={UI.tour1t[L]} body={UI.tour1[L]} />
+              <TourStep n="2" icon={<MapPin className="size-5" />} title={UI.tour2t[L]} body={UI.tour2[L]} />
+              <TourStep n="3" icon={<ListChecks className="size-5" />} title={UI.tour3t[L]} body={UI.tour3[L]} />
+              <TourStep n="4" icon={<BookOpen className="size-5" />} title={UI.tour4t[L]} body={UI.tour4[L]} />
+            </ol>
+            </div>
+            <div className="shrink-0 px-4 pt-3 pb-6">
+            <button className="mb-2 min-h-12 w-full rounded-card bg-primary font-bold text-primary-fg" onClick={() => closeTour(true)}>
+              {UI.tourCity[L]}
+            </button>
+            <button className="min-h-12 w-full rounded-card border border-line font-bold" onClick={() => closeTour(false)}>
+              {UI.tourSkip[L]}
+            </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {picking && (
@@ -534,6 +638,52 @@ function HomePage() {
       </nav>
     </div>
   );
+}
+
+function TourStep({ n, icon, title, body }: { n: string; icon: ReactNode; title: string; body: string }) {
+  return (
+    <li className="flex gap-3 rounded-card border border-line bg-bg px-3 py-3">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-soft text-primary" aria-hidden>
+        {icon}
+      </span>
+      <span>
+        <span className="block font-bold">
+          {n}. {title}
+        </span>
+        <span className="mt-1 block text-sm text-muted">{body}</span>
+      </span>
+    </li>
+  );
+}
+
+async function shrinkPhoto(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("image"));
+      el.src = url;
+    });
+    const max = 1280;
+    const scale = Math.min(1, max / Math.max(img.width, img.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(img.width * scale));
+    canvas.height = Math.max(1, Math.round(img.height * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("canvas");
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    let quality = 0.72;
+    let out = canvas.toDataURL("image/jpeg", quality);
+    while (out.length > 280_000 && quality > 0.45) {
+      quality -= 0.08;
+      out = canvas.toDataURL("image/jpeg", quality);
+    }
+    if (out.length > 450_000) throw new Error("big");
+    return out;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 function FrameButton({
