@@ -1,7 +1,10 @@
-export type Lang = "de" | "ru" | "uk" | "ar";
+import { EN } from "@/data/en";
+
+export type Lang = "de" | "ru" | "uk" | "ar" | "en";
 
 export const LANGS: { code: Lang; label: string }[] = [
   { code: "de", label: "Deutsch" },
+  { code: "en", label: "English" },
   { code: "ru", label: "Русский" },
   { code: "uk", label: "Українська" },
   { code: "ar", label: "العربية" },
@@ -9,7 +12,13 @@ export const LANGS: { code: Lang; label: string }[] = [
 
 type L4 = Record<Lang, string>;
 
-const t = (de: string, ru: string, uk: string, ar: string): L4 => ({ de, ru, uk, ar });
+const t = (de: string, ru: string, uk: string, ar: string): L4 => ({
+  de,
+  ru,
+  uk,
+  ar,
+  en: EN[de] ?? de,
+});
 
 export type Doc = { id: string; name: L4; note: L4; hint: L4 };
 
@@ -252,7 +261,7 @@ export const SERVICES: Service[] = [
   },
 ];
 
-export const PHRASES: { id: string; audio: string; de: string; ru: string; uk: string; ar: string }[] = [
+export const PHRASES: { id: string; audio: string; de: string; ru: string; uk: string; ar: string; en: string }[] = [
   {
     id: "anmelden",
     audio: "/audio/phrase-1.mp3",
@@ -260,6 +269,7 @@ export const PHRASES: { id: string; audio: string; de: string; ru: string; uk: s
     ru: "Здравствуйте, я хочу зарегистрироваться.",
     uk: "Добрий день, я хочу зареєструватися.",
     ar: "مرحبًا، أريد التسجيل.",
+    en: "Hello, I would like to register my address.",
   },
   {
     id: "ummelden",
@@ -268,6 +278,7 @@ export const PHRASES: { id: string; audio: string; de: string; ru: string; uk: s
     ru: "Здравствуйте, я хочу сменить адрес.",
     uk: "Добрий день, я хочу змінити адресу.",
     ar: "مرحبًا، أريد تغيير عنواني.",
+    en: "Hello, I would like to change my address.",
   },
   {
     id: "wohn",
@@ -276,6 +287,7 @@ export const PHRASES: { id: string; audio: string; de: string; ru: string; uk: s
     ru: "Вот подтверждение от арендодателя.",
     uk: "Ось підтвердження від орендодавця.",
     ar: "هذه شهادة المؤجر.",
+    en: "Here is the landlord confirmation.",
   },
   {
     id: "termin",
@@ -284,6 +296,7 @@ export const PHRASES: { id: string; audio: string; de: string; ru: string; uk: s
     ru: "Когда можно записаться?",
     uk: "Коли можна записатися?",
     ar: "متى يمكنني الحصول على موعد؟",
+    en: "When can I get an appointment?",
   },
   {
     id: "wiederholen",
@@ -292,6 +305,7 @@ export const PHRASES: { id: string; audio: string; de: string; ru: string; uk: s
     ru: "Повторите, пожалуйста.",
     uk: "Повторіть, будь ласка.",
     ar: "هل يمكنك الإعادة من فضلك؟",
+    en: "Could you repeat that, please?",
   },
   {
     id: "englisch",
@@ -300,6 +314,7 @@ export const PHRASES: { id: string; audio: string; de: string; ru: string; uk: s
     ru: "Я мало говорю по-немецки. Есть кто-то на английском?",
     uk: "Я мало говорю німецькою. Чи є хтось англійською?",
     ar: "أتكلم الألمانية قليلًا. هل يوجد من يتحدث الإنجليزية؟",
+    en: "I speak little German. Is there someone who speaks English?",
   },
   {
     id: "aufschreiben",
@@ -308,15 +323,17 @@ export const PHRASES: { id: string; audio: string; de: string; ru: string; uk: s
     ru: "Запишите это для меня, пожалуйста.",
     uk: "Запишіть це для мене, будь ласка.",
     ar: "من فضلك اكتب ذلك لي.",
+    en: "Please write that down for me.",
   },
 ];
 
-export const GLOSSARY: { de: string; ru: string; uk: string; ar: string; why: L4 }[] = [
+export const GLOSSARY: { de: string; ru: string; uk: string; ar: string; en: string; why: L4 }[] = [
   {
     de: "Frist",
     ru: "Срок",
     uk: "Строк",
     ar: "مهلة",
+    en: "Deadline",
     why: t("Bis zu diesem Tag müssen Sie antworten oder handeln.", "До этого дня нужно ответить или сделать действие.", "До цього дня треба відповісти або діяти.", "حتى هذا اليوم يجب أن ترد أو تتصرف."),
   },
   {
@@ -324,6 +341,7 @@ export const GLOSSARY: { de: string; ru: string; uk: string; ar: string; why: L4
     ru: "Назначенное время",
     uk: "Призначений час",
     ar: "موعد",
+    en: "Appointment",
     why: t("Ein festes Datum für einen Besuch.", "Конкретные дата и время визита.", "Конкретні дата і час візиту.", "تاريخ محدد للزيارة."),
   },
   {
@@ -331,6 +349,7 @@ export const GLOSSARY: { de: string; ru: string; uk: string; ar: string; why: L4
     ru: "Запрос объяснений",
     uk: "Запит пояснень",
     ar: "طلب توضيح",
+    en: "Request for a statement",
     why: t("Sie sollen antworten, bevor entschieden wird.", "Вас просят ответить до решения.", "Вас просять відповісти до рішення.", "يُطلب منك الرد قبل صدور القرار."),
   },
   {
@@ -338,6 +357,7 @@ export const GLOSSARY: { de: string; ru: string; uk: string; ar: string; why: L4
     ru: "Официальное решение",
     uk: "Офіційне рішення",
     ar: "قرار رسمي",
+    en: "Official decision",
     why: t("Das Amt hat entschieden. Oft mit Rechtsbehelfsbelehrung.", "Ведомство решило. Часто есть инструкция, как оспорить.", "Установа вирішила. Часто є інструкція, як оскаржити.", "اتخذ المكتب قرارًا. غالبًا مع شرح كيفية الاعتراض."),
   },
   {
@@ -345,6 +365,7 @@ export const GLOSSARY: { de: string; ru: string; uk: string; ar: string; why: L4
     ru: "Возражение",
     uk: "Заперечення",
     ar: "اعتراض",
+    en: "Objection",
     why: t("Ihr Nein gegen einen Bescheid, meist mit kurzer Frist.", "Ваше «нет» решению, обычно с коротким сроком.", "Ваше «ні» рішенню, зазвичай із коротким строком.", "رفضك للقرار، غالبًا بمهلة قصيرة."),
   },
   {
@@ -352,6 +373,7 @@ export const GLOSSARY: { de: string; ru: string; uk: string; ar: string; why: L4
     ru: "Пошлина",
     uk: "Збір",
     ar: "رسوم",
+    en: "Fee",
     why: t("Ein Betrag, den Sie zahlen sollen.", "Сумма, которую нужно заплатить.", "Сума, яку треба сплатити.", "مبلغ مطلوب دفعه."),
   },
   {
@@ -359,6 +381,7 @@ export const GLOSSARY: { de: string; ru: string; uk: string; ar: string; why: L4
     ru: "Подтверждающий документ",
     uk: "Підтвердний документ",
     ar: "إثبات",
+    en: "Proof",
     why: t("Ein Papier, das etwas belegt.", "Бумага, которая что-то доказывает.", "Папір, який щось підтверджує.", "ورقة تثبت أمرًا."),
   },
 ];
@@ -431,7 +454,12 @@ export const UI = {
   ),
   services: t("Was brauchen Sie?", "Что вам нужно?", "Що вам потрібно?", "ماذا تحتاج؟"),
   city: t("Ihre Stadt", "Ваш город", "Ваше місто", "مدينتك"),
-  pickCity: t("Stadt oder PLZ suchen", "Город или индекс", "Місто або індекс", "ابحث عن مدينة أو رمز"),
+  pickCity: t(
+    "Stadt, PLZ oder Name in Ihrer Sprache",
+    "Город, индекс или название на своём языке",
+    "Місто, індекс або назва своєю мовою",
+    "المدينة أو الرمز أو الاسم بلغتك",
+  ),
   empty: t("Nichts gefunden", "Ничего не найдено", "Нічого не знайдено", "لا توجد نتائج"),
   change: t("Andere Stadt", "Другой город", "Інше місто", "مدينة أخرى"),
   have: t("Habe ich", "Есть", "Є", "لدي"),
@@ -519,9 +547,9 @@ export const UI = {
     "لا شيء بعد. مثال: «مركز العمل، المهلة 3 يونيو».",
   ),
   disclaimer: t(
-    "Texte auf Arabisch, Russisch und Ukrainisch sind Hilfen, keine amtliche Übersetzung.",
-    "Тексты на арабском, русском и украинском — подсказка, не официальный перевод.",
-    "Тексти арабською, російською та українською — підказка, не офіційний переклад.",
-    "النصوص بالعربية والروسية والأوكرانية مساعدة وليست ترجمة رسمية.",
+    "Texte in anderen Sprachen sind Hilfen, keine amtliche Übersetzung.",
+    "Тексты на других языках — подсказка, не официальный перевод.",
+    "Тексти іншими мовами — підказка, не офіційний переклад.",
+    "النصوص باللغات الأخرى مساعدة وليست ترجمة رسمية.",
   ),
 };

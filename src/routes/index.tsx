@@ -17,6 +17,7 @@ import {
   Volume2,
 } from "lucide-react";
 import { CITIES, adviceSearch, citySiteSearch, terminSearch, type City } from "@/data/cities";
+import { cityMatches } from "@/data/city-search";
 import {
   GLOSSARY,
   LANGS,
@@ -65,7 +66,7 @@ const empty: Saved = {
 
 function guessLang(): Lang {
   const code = navigator.language?.toLowerCase().slice(0, 2);
-  if (code === "ru" || code === "uk" || code === "ar" || code === "de") return code;
+  if (code === "ru" || code === "uk" || code === "ar" || code === "de" || code === "en") return code;
   return "de";
 }
 
@@ -131,7 +132,7 @@ function HomePage() {
     return CITIES.filter((c) => {
       if (kreis !== "all" && c.kreis !== kreis) return false;
       if (!q) return true;
-      return c.name.toLowerCase().includes(q) || c.plz.startsWith(q) || c.kreis.toLowerCase().includes(q);
+      return cityMatches(c, q);
     }).slice(0, 40);
   }, [cityQuery, kreis]);
 
@@ -211,7 +212,7 @@ function HomePage() {
   const missing = service ? service.docs.filter((d) => !s.checked[checkedKey(d.id)]) : [];
 
   return (
-    <div className="mx-auto min-h-screen max-w-xl px-4 pb-28 pt-6">
+    <div className="mx-auto min-h-screen max-w-xl overflow-x-hidden px-4 pb-28 pt-6">
       <header className="mb-5 flex items-start justify-between gap-3">
         <div>
           <p className="text-sm font-bold text-primary">{UI.app[L]}</p>
@@ -290,11 +291,11 @@ function HomePage() {
           <p className="mb-4 rounded-card bg-warn-bg px-4 py-3 font-bold text-warn">{service.deadline[L]}</p>
           <CityBar city={city} L={L} onChange={() => setPicking(true)} />
           {(service.id === "ummeldung" || service.id === "anmeldung") && (
-            <label className="mb-4 block rounded-card border border-line bg-surface p-4">
+            <label className="mb-4 block min-w-0 max-w-full overflow-hidden rounded-card border border-line bg-surface p-4">
               <span className="mb-2 block font-bold">{UI.move[L]}</span>
               <input
                 type="date"
-                className="min-h-11 w-full rounded-lg border border-line bg-bg px-3"
+                className="box-border block min-h-11 w-full min-w-0 max-w-full rounded-lg border border-line bg-bg px-3"
                 value={s.moveIn}
                 onChange={(e) => patch({ moveIn: e.target.value })}
               />
