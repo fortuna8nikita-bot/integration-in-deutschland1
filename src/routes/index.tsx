@@ -40,6 +40,7 @@ import {
 import { KINDERGELD, POTSDAM_WOHN_PDF } from "@/data/forms";
 import { LETTERS, fillLetter, type LetterFields } from "@/data/letters";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
+import { explainLetter } from "@/lib/explain-letter";
 import { deleteNote, listNotes, saveNote, type StoredNote } from "@/lib/notes-api";
 import { downloadDeadlineIcs } from "@/lib/reminder";
 import { CookieNotice, LegalLinks } from "@/components/legal-chrome";
@@ -105,6 +106,9 @@ function HomePage() {
   const [kreis, setKreis] = useState("all");
   const [picking, setPicking] = useState(false);
   const [letter, setLetter] = useState("");
+  const [letterPhoto, setLetterPhoto] = useState<string | null>(null);
+  const [explanation, setExplanation] = useState("");
+  const [explainState, setExplainState] = useState<"idle" | "busy" | "off" | "fail">("idle");
   const [letterMode, setLetterMode] = useState<"read" | "write">("read");
   const [templateId, setTemplateId] = useState<string | null>(null);
   const [fields, setFields] = useState<LetterFields>({ name: "", street: "", plz: "", place: "", file: "", date: "", extra: "" });
@@ -254,6 +258,25 @@ function HomePage() {
       }
     })();
   }, [ready, isPending, accountId]);
+
+  async function explainPhoto(file: File | undefined) {
+    if (!file) return;
+    setExplainState("busy");
+    setExplanation("");
+    try {
+      const data = await shrinkPhoto(file);
+      setLetterPhoto(data);
+      const result = await explainLetter({ data: { image: data, lang: L } });
+      if (!result.ok) {
+        setExplainState(result.reason === "off" ? "off" : "fail");
+        return;
+      }
+      setExplanation(result.text);
+      setExplainState("idle");
+    } catch {
+      setExplainState("fail");
+    }
+  }
 
   async function onPhoto(file: File | undefined) {
     if (!file) return;
@@ -535,6 +558,26 @@ function HomePage() {
           {letterMode === "read" ? (
             <>
               <p className="mb-3 text-muted">{UI.letterHelp[L]}</p>
+              <label className="mb-3 flex min-h-12 cursor-pointer items-center justify-center rounded-card bg-primary px-4 font-bold text-primary-fg">
+                {UI.photoLetter[L]}
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  className="sr-only"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    void explainPhoto(file);
+                  }}
+                />
+              </label>
+              {letterPhoto && <img src={letterPhoto} alt="" className="mb-3 max-h-48 w-full rounded-card object-contain bg-surface" />}
+              {explainState === "busy" && <p className="mb-3 font-bold">{UI.explaining[L]}</p>}
+              {explanation && <p className="mb-3 whitespace-pre-wrap rounded-card bg-soft px-4 py-3">{explanation}</p>}
+              {explainState === "off" && <p className="mb-3 rounded-card bg-warn-bg px-4 py-3 text-warn">{UI.explainOff[L]}</p>}
+              {explainState === "fail" && <p className="mb-3 rounded-card bg-warn-bg px-4 py-3 text-warn">{UI.explainFail[L]}</p>}
+              <p className="mb-4 text-sm text-muted">{UI.photoOnce[L]}</p>
               {!letter && (
                 <button className="mb-3 min-h-11 font-bold text-primary underline" onClick={() => setLetter(UI.exampleLetter[L])}>
                   {UI.tryLetter[L]}
