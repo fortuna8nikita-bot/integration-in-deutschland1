@@ -566,20 +566,35 @@ function HomePage() {
           {letterMode === "read" ? (
             <>
               <p className="mb-3 text-muted">{UI.letterHelp[L]}</p>
-              <label className="mb-3 flex min-h-12 cursor-pointer items-center justify-center rounded-card bg-primary px-4 font-bold text-primary-fg">
-                {UI.photoLetter[L]}
-                <input
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  className="sr-only"
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    event.target.value = "";
-                    void explainPhoto(file);
-                  }}
-                />
-              </label>
+              <div className="mb-3 grid gap-2">
+                <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-card bg-primary px-4 text-center font-bold text-primary-fg">
+                  {UI.photoLetter[L]}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    className="sr-only"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      event.target.value = "";
+                      void explainPhoto(file);
+                    }}
+                  />
+                </label>
+                <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-card border border-line bg-surface px-4 text-center font-bold">
+                  {UI.photoPick[L]}
+                  <input
+                    type="file"
+                    accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif,.gif"
+                    className="sr-only"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      event.target.value = "";
+                      void explainPhoto(file);
+                    }}
+                  />
+                </label>
+              </div>
               {letterPhoto && <img src={letterPhoto} alt="" className="mb-3 max-h-48 w-full rounded-card object-contain bg-surface" />}
               {explainState === "reading" && <p className="mb-3 font-bold">{UI.reading[L]}</p>}
               {explainState === "busy" && <p className="mb-3 font-bold">{UI.explaining[L]}</p>}
@@ -689,16 +704,35 @@ function HomePage() {
             <button className="min-h-12 rounded-card bg-primary font-bold text-primary-fg" type="submit">
               {UI.add[L]}
             </button>
-            <label className="inline-flex min-h-12 cursor-pointer items-center justify-center rounded-card border border-line font-bold">
-              {UI.photoAdd[L]}
-              <input
-                type="file"
-                accept="image/*"
-                capture="environment"
-                className="sr-only"
-                onChange={(e) => onPhoto(e.target.files?.[0])}
-              />
-            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-card border border-line px-3 text-center font-bold">
+                {UI.photoAdd[L]}
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  className="sr-only"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    void onPhoto(file);
+                  }}
+                />
+              </label>
+              <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-card border border-line px-3 text-center font-bold">
+                {UI.photoPick[L]}
+                <input
+                  type="file"
+                  accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif,.gif"
+                  className="sr-only"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    void onPhoto(file);
+                  }}
+                />
+              </label>
+            </div>
             {photoError && <p className="text-sm font-bold text-warn">{photoError}</p>}
           </form>
           {s.notes.length === 0 && <p className="text-muted">{UI.noNotes[L]}</p>}
