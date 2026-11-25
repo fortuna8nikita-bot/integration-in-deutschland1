@@ -357,14 +357,70 @@ export const CITIES: City[] = [
   { name: "Gransee Ort", plz: "16775", kreis: "Oberhavel" },
 ];
 
-export function terminSearch(city: City) {
-  return "https://www.google.com/search?q=" + encodeURIComponent(`Bürgeramt Termin ${city.name} Brandenburg`);
+/** Official Brandenburg directory. The portal only returns results on POST. */
+export const PORTAL_SEARCH_ACTION = "https://service.brandenburg.de/service/de/suche/";
+
+/** Checked live: each address answered and stayed on that town's own site. */
+const DIRECT: Record<string, { site: string; termin?: string }> = {
+  Potsdam: { site: "https://www.potsdam.de/", termin: "https://www.potsdam.de/de/buergerservicecenter" },
+  "Cottbus / Chóśebuz": { site: "https://cottbus.de/", termin: "https://cottbus.de/verwaltung/terminvereinbarungen/" },
+  "Brandenburg an der Havel": { site: "https://www.stadt-brandenburg.de/" },
+  "Frankfurt (Oder)": { site: "https://www.frankfurt-oder.de/", termin: "https://www.frankfurt-oder.de/Verwaltung-Politik/Verwaltung/Online-Services/Online-Terminvergabe-/" },
+  Oranienburg: { site: "https://www.oranienburg.de/", termin: "https://stadt-oranienburg.termine-reservieren.online/" },
+  Falkensee: { site: "https://www.falkensee.de/" },
+  Eberswalde: { site: "https://www.eberswalde.de/", termin: "https://termine-reservieren.de/termine/stadt-eberswalde/" },
+  "Bernau bei Berlin": { site: "https://www.bernau.de/" },
+  "Königs Wusterhausen": { site: "https://www.koenigs-wusterhausen.de/" },
+  "Fürstenwalde/Spree": { site: "https://www.fuerstenwalde-spree.de/" },
+  Neuruppin: { site: "https://neuruppin.de/" },
+  "Schwedt/Oder": { site: "https://www.schwedt.eu/", termin: "https://schwedt.flexappoint.de/" },
+  Strausberg: { site: "https://www.stadt-strausberg.de/" },
+  Hennigsdorf: { site: "https://www.hennigsdorf.de/" },
+  "Hohen Neuendorf": { site: "https://hohen-neuendorf.de/" },
+  Ludwigsfelde: { site: "https://www.ludwigsfelde.de/" },
+  Teltow: { site: "https://www.teltow.de/" },
+  Rathenow: { site: "https://www.rathenow.de/" },
+  Senftenberg: { site: "https://www.senftenberg.de/" },
+  Eisenhüttenstadt: { site: "https://www.eisenhuettenstadt.de/" },
+  Wittenberge: { site: "https://www.wittenberge.de/" },
+  Luckenwalde: { site: "https://www.luckenwalde.de/" },
+  Prenzlau: { site: "https://www.prenzlau.eu/" },
+  Guben: { site: "https://www.guben.de/de/" },
+  Spremberg: { site: "https://spremberg.de/" },
+  "Forst (Lausitz)": { site: "https://www.forst-lausitz.de/" },
+  "Lübbenau/Spreewald": { site: "https://www.luebbenau-spreewald.de/" },
+  Templin: { site: "https://www.templin.de/" },
+  Perleberg: { site: "https://perleberg.de/" },
+  "Bad Belzig": { site: "https://www.bad-belzig.de/" },
+  Kyritz: { site: "https://www.kyritz.de/" },
+  Jüterbog: { site: "https://www.jueterbog.de/" },
+  Zossen: { site: "https://www.zossen.de/" },
+  Nauen: { site: "https://www.nauen.de/" },
+  "Werder (Havel)": { site: "https://www.werder-havel.de/" },
+};
+
+export function directSite(city: City) {
+  return DIRECT[city.name]?.site;
 }
 
-export function citySiteSearch(city: City) {
-  return "https://www.google.com/search?q=" + encodeURIComponent(`Stadt ${city.name} offizielle Website`);
+export function directTermin(city: City) {
+  return DIRECT[city.name]?.termin;
 }
 
-export function adviceSearch(city: City) {
-  return "https://www.google.com/search?q=" + encodeURIComponent(`Migrationsberatung ${city.name} Brandenburg`);
+export function portalQuery(city: City, kind: "site" | "termin" | "advice") {
+  if (kind === "termin") return `Bürgeramt Termin ${city.name} Brandenburg`;
+  if (kind === "advice") return `Migrationsberatung ${city.name} Brandenburg`;
+  return `Gemeinde ${city.name} Brandenburg`;
 }
+
+export const ADVICE_SITES = [
+  { id: "caritas", name: "Caritas Brandenburg", href: "https://www.caritas-brandenburg.de/startseite/startseite" },
+  { id: "diakonie", name: "Diakonie", href: "https://www.diakonie-portal.de/" },
+  { id: "awo", name: "AWO Brandenburg", href: "https://www.awo-brandenburg.de/" },
+] as const;
+
+export const FEDERAL_SITES = [
+  { id: "ausweis", name: "AusweisApp", href: "https://www.ausweisapp.bund.de/" },
+  { id: "bundid", name: "BundID", href: "https://id.bund.de/" },
+  { id: "personal", name: "Personalausweisportal", href: "https://www.personalausweisportal.de/" },
+] as const;

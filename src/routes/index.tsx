@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   BookOpen,
   ChevronLeft,
@@ -16,17 +16,34 @@ import {
   Contrast,
   Volume2,
 } from "lucide-react";
-import { CITIES, adviceSearch, citySiteSearch, terminSearch, type City } from "@/data/cities";
+import {
+  ADVICE_SITES,
+  CITIES,
+  FEDERAL_SITES,
+  PORTAL_SEARCH_ACTION,
+  directSite,
+  directTermin,
+  portalQuery,
+  type City,
+} from "@/data/cities";
 import { cityMatches } from "@/data/city-search";
 import {
   GLOSSARY,
   LANGS,
   PHRASES,
+  COUNTER,
   SERVICES,
   UI,
   type Lang,
   type ServiceId,
 } from "@/data/content";
+import { KINDERGELD, POTSDAM_WOHN_PDF } from "@/data/forms";
+import { LETTERS, fillLetter, type LetterFields } from "@/data/letters";
+import { useCurrentUserState } from "@/lib/auth/use-current-user";
+import { deleteNote, listNotes, saveNote, type StoredNote } from "@/lib/notes-api";
+import { downloadDeadlineIcs } from "@/lib/reminder";
+import { CookieNotice, LegalLinks } from "@/components/legal-chrome";
+import { SignedIn, SignedOut, UserButton } from "@/lib/auth/gates";
 
 export const Route = createFileRoute("/")({ component: HomePage });
 
@@ -88,18 +105,20 @@ function HomePage() {
   const [kreis, setKreis] = useState("all");
   const [picking, setPicking] = useState(false);
   const [letter, setLetter] = useState("");
+  const [letterMode, setLetterMode] = useState<"read" | "write">("read");
+  const [templateId, setTemplateId] = useState<string | null>(null);
+  const [fields, setFields] = useState<LetterFields>({ name: "", street: "", plz: "", place: "", file: "", date: "", extra: "" });
+  const [copied, setCopied] = useState(false);
+  const [showPhrases, setShowPhrases] = useState(false);
+  const [showWords, setShowWords] = useState(false);
+  const [homeLane, setHomeLane] = useState<"ask" | "move" | "more">("ask");
+  const { user, isPending } = useCurrentUserState();
+  const accountId = user && !user.isDevFallback ? user.id : null;
+  const syncedFor = useRef<string | null>(null);
   const [draftTitle, setDraftTitle] = useState("");
   const [draftBody, setDraftBody] = useState("");
   const [photoError, setPhotoError] = useState("");
-  const [frame, setFrame] = useState<{ url: string; title: string } | null>(null);
-  const [frameLoading, setFrameLoading] = useState(false);
   const [showTour, setShowTour] = useState(false);
-
-  function openFrame(next: { url: string; title: string }) {
-    if (!next.url.startsWith("https://")) return;
-    setFrameLoading(true);
-    setFrame(next);
-  }
 
   useEffect(() => {
     const loaded = load();
@@ -195,7 +214,46 @@ function HomePage() {
     setDraftTitle("");
     setDraftBody("");
     setPhotoError("");
+    if (accountId) {
+      const stored: StoredNote = { id: note.id, title: note.title, body: note.body, image: note.image ?? null };
+      void saveNote({ data: stored }).catch(() => undefined);
+    }
   }
+
+  function removeNote(id: string) {
+    patch({ notes: s.notes.filter((item) => item.id !== id) });
+    if (accountId) void deleteNote({ data: id }).catch(() => undefined);
+  }
+
+  useEffect(() => {
+    if (!ready || isPending || !accountId || syncedFor.current === accountId) return;
+    syncedFor.current = accountId;
+    const local = load().notes;
+    void (async () => {
+      try {
+        const remote = await listNotes();
+        const have = new Set(remote.map((item) => item.id));
+        for (const item of local) {
+          if (have.has(item.id)) continue;
+          await saveNote({
+            data: { id: item.id, title: item.title, body: item.body, image: item.image ?? null },
+          });
+        }
+        const all = await listNotes();
+        setS((prev) => ({
+          ...prev,
+          notes: all.map((item) => ({
+            id: item.id,
+            title: item.title,
+            body: item.body,
+            image: item.image ?? undefined,
+          })),
+        }));
+      } catch {
+        syncedFor.current = null;
+      }
+    })();
+  }, [ready, isPending, accountId]);
 
   async function onPhoto(file: File | undefined) {
     if (!file) return;
@@ -217,7 +275,13 @@ function HomePage() {
         <div>
           <p className="text-sm font-bold text-primary">{UI.app[L]}</p>
           <h1 className="text-2xl font-bold leading-tight">
-            {tab === "home" && service ? service.title[L] : tab === "home" ? UI.services[L] : labelFor(tab, L)}
+            {tab === "home" && service
+              ? service.sub[L]
+              : tab === "home"
+                ? UI.concern[L]
+                : tab === "letter" && letterMode === "write"
+                  ? UI.writeLetter[L]
+                  : labelFor(tab, L)}
           </h1>
         </div>
         <label className="shrink-0">
@@ -235,41 +299,62 @@ function HomePage() {
           </select>
         </label>
       </header>
+      <CookieNotice lang={L} />
 
       {tab === "home" && !service && (
         <section>
-          <p className="mb-3 text-muted">{UI.intro[L]}</p>
-          <p className="mb-3 font-bold">{UI.homeStart[L]}</p>
-          <button className="mb-4 min-h-11 font-bold text-primary underline" onClick={() => setShowTour(true)}>
-            {UI.tourAgain[L]}
-          </button>
+          <p className="mb-4 text-muted">{UI.homeStart[L]}</p>
+          <CityBar city={city} L={L} onChange={() => setPicking(true)} />
           {due && (
             <p className={`mb-4 rounded-card px-4 py-3 text-sm font-bold ${due.days < 0 ? "bg-warn-bg text-warn" : "bg-soft text-primary"}`}>
               {UI.remind[L]}: {due.end.toLocaleDateString(L === "ar" ? "ar" : L === "de" ? "de-DE" : L)} ·{" "}
               {due.days < 0 ? UI.late[L] : due.days === 0 ? UI.today[L] : `${due.days} ${UI.daysLeft[L]}`}
             </p>
           )}
-          <CityBar city={city} L={L} onChange={() => setPicking(true)} />
-          <ul className="grid gap-3">
-            {SERVICES.map((sv) => (
-              <li key={sv.id}>
-                <button
-                  className="w-full rounded-card border border-line bg-surface px-4 py-4 text-start shadow-none"
-                  onClick={() => {
-                    patch({ service: sv.id });
-                    setTab("home");
-                  }}
-                >
-                  <span className="block text-lg font-bold">{sv.title[L]}</span>
-                  <span className="mt-1 block text-sm text-muted">{sv.sub[L]}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <Settings s={s} patch={patch} L={L} />
-          <p className="mt-6 text-sm text-muted">
-            {CITIES.length} {UI.count[L]}. {UI.disclaimer[L]}
-          </p>
+          {homeLane === "ask" && (
+            <div className="grid gap-3">
+              <p className="font-bold">{UI.concern[L]}</p>
+              <Choice
+                title={UI.justMoved[L]}
+                onClick={() => setHomeLane("move")}
+              />
+              <Choice
+                title={UI.gotLetter[L]}
+                onClick={() => {
+                  setLetterMode("read");
+                  setTab("letter");
+                }}
+              />
+              <Choice title={UI.otherTask[L]} onClick={() => setHomeLane("more")} />
+            </div>
+          )}
+          {homeLane !== "ask" && (
+            <section>
+              <button className="mb-3 inline-flex min-h-11 items-center gap-1 font-bold text-primary" onClick={() => setHomeLane("ask")}>
+                <ChevronLeft className="size-5" aria-hidden />
+                {UI.back[L]}
+              </button>
+              <p className="mb-3 font-bold">{homeLane === "move" ? UI.whichMove[L] : UI.otherTask[L]}</p>
+              <ul className="grid gap-3">
+                {SERVICES.filter((sv) =>
+                  homeLane === "move" ? sv.id === "anmeldung" || sv.id === "ummeldung" : sv.id !== "anmeldung" && sv.id !== "ummeldung",
+                ).map((sv) => (
+                  <li key={sv.id}>
+                    <button
+                      className="w-full rounded-card border border-line bg-surface px-4 py-4 text-start"
+                      onClick={() => patch({ service: sv.id })}
+                    >
+                      <span className="block text-lg font-bold">{sv.sub[L]}</span>
+                      <span className="mt-1 block text-sm text-muted">{sv.title[L]}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <button className="mt-4 min-h-11 font-bold text-primary underline" onClick={() => setShowTour(true)}>
+            {UI.tourAgain[L]}
+          </button>
         </section>
       )}
 
@@ -304,6 +389,15 @@ function HomePage() {
                   {UI.remind[L]}: {due.end.toLocaleDateString("de-DE")}
                   {due.days < 0 ? ` — ${UI.late[L]}` : due.days === 0 ? ` — ${UI.today[L]}` : ` — ${due.days} ${UI.daysLeft[L]}`}
                 </span>
+              )}
+              {s.moveIn && (
+                <button
+                  type="button"
+                  className="mt-3 min-h-11 font-bold text-primary"
+                  onClick={() => downloadDeadlineIcs(s.moveIn)}
+                >
+                  {UI.remindPhone[L]}
+                </button>
               )}
             </label>
           )}
@@ -352,90 +446,175 @@ function HomePage() {
             ))}
           </ol>
 
-          <div className="mb-4 grid gap-2">
-            {service.id === "digital" ? (
-              <>
-                <FrameButton className="bg-primary text-primary-fg" title="AusweisApp" url="https://www.ausweisapp.bund.de/" onOpen={openFrame} />
-                <FrameButton className="border border-line bg-surface" title="BundID" url="https://id.bund.de/" onOpen={openFrame} />
-                <FrameButton className="border border-line bg-surface" title="Personalausweisportal" url="https://www.personalausweisportal.de/" onOpen={openFrame} />
-              </>
-            ) : (
-              <FrameButton className="bg-primary text-primary-fg" title={UI.book[L]} url={terminSearch(city)} onOpen={openFrame} />
-            )}
-            <FrameButton className="border border-line bg-surface" title={UI.site[L]} url={citySiteSearch(city)} onOpen={openFrame} />
-          </div>
-          <p className="mb-4 text-sm text-muted">{UI.unverified[L]}</p>
+          {(service.id === "anmeldung" || service.id === "ummeldung") && (
+            <section className="mb-4">
+              <h2 className="mb-2 text-lg font-bold">{UI.counterTitle[L]}</h2>
+              <ol className="grid gap-2">
+                {COUNTER.map((step, index) => (
+                  <li key={step.de} className="rounded-card bg-surface px-4 py-3">
+                    <span className="font-bold text-primary">{index + 1}. </span>
+                    {step[L]}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
 
-          <h2 className="mb-2 text-lg font-bold">{UI.phrases[L]}</h2>
-          <ul className="grid gap-2">
-            {PHRASES.map((p) => (
-              <li key={p.id} className="rounded-card border border-line bg-surface px-4 py-3">
-                <p className="font-bold">{p.de}</p>
-                <p className="text-sm text-muted">{p[L]}</p>
-                <button className="mt-2 inline-flex min-h-11 items-center gap-2 font-bold text-primary" onClick={() => speak(p.audio, p.de)}>
-                  <Volume2 className="size-5" aria-hidden />
-                  {UI.listen[L]}
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div className="mb-4 grid gap-2">
+            {(service.id === "anmeldung" || service.id === "ummeldung") &&
+              (city.name === "Potsdam" ? (
+                <BrowserLink href={POTSDAM_WOHN_PDF} title={UI.formWohn[L]} className="border border-line bg-surface" />
+              ) : (
+                <PortalButton phrase={`Wohnungsgeberbestätigung Formular ${city.name}`} title={UI.formWohnFind[L]} className="border border-line bg-surface" />
+              ))}
+            {service.id === "kindergeld" && (
+              <>
+                <BrowserLink href={KINDERGELD.online} title={UI.formKgOnline[L]} className="bg-primary text-primary-fg" />
+                <BrowserLink href={KINDERGELD.application} title={UI.formKg[L]} className="border border-line bg-surface" />
+                <BrowserLink href={KINDERGELD.child} title={UI.formKgChild[L]} className="border border-line bg-surface" />
+              </>
+            )}
+            {service.id === "digital" ? (
+              FEDERAL_SITES.map((site, index) => (
+                <BrowserLink
+                  key={site.id}
+                  href={site.href}
+                  title={site.name}
+                  className={index === 0 ? "bg-primary text-primary-fg" : "border border-line bg-surface"}
+                />
+              ))
+            ) : directTermin(city) ? (
+              <BrowserLink href={directTermin(city)!} title={UI.book[L]} className="bg-primary text-primary-fg" />
+            ) : (
+              <PortalButton phrase={portalQuery(city, "termin")} title={UI.book[L]} className="bg-primary text-primary-fg" />
+            )}
+            {directSite(city) ? (
+              <BrowserLink href={directSite(city)!} title={UI.site[L]} className="border border-line bg-surface" />
+            ) : (
+              <PortalButton phrase={portalQuery(city, "site")} title={UI.site[L]} className="border border-line bg-surface" />
+            )}
+          </div>
+          <p className="mb-4 text-sm text-muted">{UI.frameNote[L]} {UI.unverified[L]}</p>
+
+          <button className="min-h-11 font-bold text-primary underline" onClick={() => setShowPhrases((v) => !v)}>
+            {showPhrases ? UI.hidePhrases[L] : UI.showPhrases[L]}
+          </button>
+          {showPhrases && (
+            <ul className="mt-2 grid gap-2">
+              {PHRASES.map((p) => (
+                <li key={p.id} className="rounded-card border border-line bg-surface px-4 py-3">
+                  <p className="font-bold">{p.de}</p>
+                  <p className="text-sm text-muted">{p[L]}</p>
+                  <button className="mt-2 inline-flex min-h-11 items-center gap-2 font-bold text-primary" onClick={() => speak(p.audio, p.de)}>
+                    <Volume2 className="size-5" aria-hidden />
+                    {UI.listen[L]}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )}
 
       {tab === "letter" && (
         <section>
-          <p className="mb-3 text-muted">{UI.letterHelp[L]}</p>
-          {!letter && (
+          <div className="mb-4 grid grid-cols-2 gap-2">
             <button
-              className="mb-3 min-h-11 font-bold text-primary underline"
-              onClick={() => setLetter(UI.exampleLetter[L])}
+              className={`min-h-12 rounded-card px-3 font-bold ${letterMode === "read" ? "bg-primary text-primary-fg" : "border border-line bg-surface"}`}
+              onClick={() => setLetterMode("read")}
             >
-              {UI.tryLetter[L]}
+              {UI.readLetter[L]}
             </button>
-          )}
-          <textarea
-            className="mb-3 min-h-40 w-full rounded-card border border-line bg-surface p-3"
-            placeholder={UI.placeholder[L]}
-            value={letter}
-            onChange={(e) => setLetter(e.target.value)}
-          />
-          <h2 className="mb-2 font-bold">{UI.found[L]}</h2>
-          {hits.length === 0 ? (
-            <p className="mb-4 text-sm text-muted">{UI.none[L]}</p>
+            <button
+              className={`min-h-12 rounded-card px-3 font-bold ${letterMode === "write" ? "bg-primary text-primary-fg" : "border border-line bg-surface"}`}
+              onClick={() => setLetterMode("write")}
+            >
+              {UI.writeLetter[L]}
+            </button>
+          </div>
+          {letterMode === "read" ? (
+            <>
+              <p className="mb-3 text-muted">{UI.letterHelp[L]}</p>
+              {!letter && (
+                <button className="mb-3 min-h-11 font-bold text-primary underline" onClick={() => setLetter(UI.exampleLetter[L])}>
+                  {UI.tryLetter[L]}
+                </button>
+              )}
+              <textarea
+                className="mb-3 min-h-40 w-full rounded-card border border-line bg-surface p-3"
+                placeholder={UI.placeholder[L]}
+                value={letter}
+                onChange={(e) => setLetter(e.target.value)}
+              />
+              <h2 className="mb-2 font-bold">{UI.found[L]}</h2>
+              {hits.length === 0 ? (
+                <p className="mb-4 text-sm text-muted">{UI.none[L]}</p>
+              ) : (
+                <ul className="mb-4 grid gap-2">
+                  {hits.map((g) => (
+                    <li key={g.de} className="rounded-card bg-warn-bg px-4 py-3">
+                      <p className="font-bold text-warn">{g.de} — {g[L]}</p>
+                      <p className="text-sm">{g.why[L]}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <button className="mb-3 min-h-11 font-bold text-primary underline" onClick={() => setShowWords((v) => !v)}>
+                {UI.showWords[L]}
+              </button>
+              {showWords && (
+                <ul className="mb-4 grid gap-2">
+                  {GLOSSARY.map((g) => (
+                    <li key={g.de} className="rounded-card border border-line bg-surface px-4 py-3">
+                      <p className="font-bold">{g.de}</p>
+                      <p>{g[L]}</p>
+                      <p className="text-sm text-muted">{g.why[L]}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="text-sm font-bold text-warn">{UI.warn[L]}</p>
+            </>
           ) : (
-            <ul className="mb-4 grid gap-2">
-              {hits.map((g) => (
-                <li key={g.de} className="rounded-card bg-warn-bg px-4 py-3">
-                  <p className="font-bold text-warn">{g.de} — {g[L]}</p>
-                  <p className="text-sm">{g.why[L]}</p>
-                </li>
-              ))}
-            </ul>
+            <LetterWriter
+              L={L}
+              city={city}
+              templateId={templateId}
+              fields={fields}
+              copied={copied}
+              onPick={(id) => {
+                setTemplateId(id);
+                setCopied(false);
+                setFields((prev) => ({
+                  ...prev,
+                  plz: prev.plz || city.plz,
+                  place: prev.place || city.name,
+                  date: prev.date || new Date().toISOString().slice(0, 10),
+                }));
+              }}
+              onBack={() => setTemplateId(null)}
+              onField={(key, value) => {
+                setCopied(false);
+                setFields((prev) => ({ ...prev, [key]: value }));
+              }}
+              onCopied={() => setCopied(true)}
+            />
           )}
-          <a
-            className="mb-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-card bg-primary font-bold text-primary-fg"
-            href={`mailto:?subject=${encodeURIComponent("Rückfrage zu meinem Schreiben")}&body=${encodeURIComponent(letter)}`}
-          >
-            <Mail className="size-5" aria-hidden />
-            {UI.mail[L]}
-          </a>
-          <h2 className="mb-2 text-lg font-bold">{UI.words[L]}</h2>
-          <ul className="grid gap-2">
-            {GLOSSARY.map((g) => (
-              <li key={g.de} className="rounded-card border border-line bg-surface px-4 py-3">
-                <p className="font-bold">{g.de}</p>
-                <p>{g[L]}</p>
-                <p className="text-sm text-muted">{g.why[L]}</p>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4 text-sm font-bold text-warn">{UI.warn[L]}</p>
         </section>
       )}
 
       {tab === "notes" && (
         <section>
           <p className="mb-3 text-muted">{UI.notesHelp[L]}</p>
+          <p className="mb-3 text-sm">
+            {accountId ? (
+              UI.notesSynced[L]
+            ) : (
+              <Link to="/login" className="font-bold text-primary underline">
+                {UI.notesAccount[L]}
+              </Link>
+            )}
+          </p>
           <form
             className="mb-4 grid gap-2 rounded-card border border-line bg-surface p-4"
             onSubmit={(e) => {
@@ -479,7 +658,7 @@ function HomePage() {
                 {n.image && <img src={n.image} alt="" className="mt-2 max-h-48 rounded-lg" />}
                 <button
                   className="mt-2 font-bold text-warn"
-                  onClick={() => patch({ notes: s.notes.filter((x) => x.id !== n.id) })}
+                  onClick={() => removeNote(n.id)}
                 >
                   {UI.del[L]}
                 </button>
@@ -493,8 +672,27 @@ function HomePage() {
         <section>
           <CityBar city={city} L={L} onChange={() => { setTab("home"); setPicking(true); }} />
           <p className="mb-4">{UI.helpText[L]}</p>
-          <FrameButton className="mb-3 bg-primary text-primary-fg" title={`${UI.advice[L]} · ${city.name}`} url={adviceSearch(city)} onOpen={openFrame} />
-          <FrameButton className="border border-line bg-surface" title={UI.site[L]} url={citySiteSearch(city)} onOpen={openFrame} />
+          <div className="mb-3 grid gap-2">
+            {ADVICE_SITES.map((site, index) => (
+              <BrowserLink
+                key={site.id}
+                href={site.href}
+                title={site.name}
+                className={index === 0 ? "bg-primary text-primary-fg" : "border border-line bg-surface"}
+              />
+            ))}
+            <PortalButton phrase={portalQuery(city, "advice")} title={`${UI.advice[L]} · ${city.name}`} className="border border-line bg-surface" />
+          </div>
+          <div className="mb-4 rounded-card border border-line bg-surface p-4">
+            <SignedOut>
+              <Link to="/login" className="font-bold text-primary underline">
+                {UI.account[L]}
+              </Link>
+            </SignedOut>
+            <SignedIn>
+              <UserButton />
+            </SignedIn>
+          </div>
           <Settings s={s} patch={patch} L={L} />
           <button className="mt-4 min-h-11 font-bold text-primary underline" onClick={() => setShowTour(true)}>
             {UI.tourAgain[L]}
@@ -606,28 +804,7 @@ function HomePage() {
         </div>
       )}
 
-      {frame && (
-        <div className="fixed inset-0 z-40 flex flex-col bg-bg pt-safe">
-          <div className="flex items-center gap-3 border-b border-line px-3 py-2">
-            <button className="min-h-11 shrink-0 font-bold text-primary" onClick={() => setFrame(null)}>
-              {UI.back[L]}
-            </button>
-            <p className="min-w-0 flex-1 truncate text-sm font-bold">{frame.title}</p>
-          </div>
-          <div className="h-1 bg-line" aria-hidden>
-            {frameLoading && <div className="h-1 w-1/3 animate-load bg-primary" />}
-          </div>
-          <p className="px-3 py-1 text-sm text-muted">{UI.frameNote[L]}</p>
-          <iframe
-            className="min-h-0 w-full flex-1 border-0 bg-surface"
-            title={frame.title}
-            src={frame.url}
-            referrerPolicy="no-referrer"
-            sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"
-            onLoad={() => setFrameLoading(false)}
-          />
-        </div>
-      )}
+      <LegalLinks lang={L} />
 
       <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-safe">
         <ul className="mx-auto grid max-w-xl grid-cols-4">
@@ -687,25 +864,123 @@ async function shrinkPhoto(file: File): Promise<string> {
   }
 }
 
-function FrameButton({
-  title,
-  url,
-  onOpen,
-  className,
-}: {
-  title: string;
-  url: string;
-  onOpen: (v: { url: string; title: string }) => void;
-  className: string;
-}) {
+function Choice({ title, onClick }: { title: string; onClick: () => void }) {
   return (
-    <button
-      type="button"
-      className={`inline-flex min-h-12 w-full items-center justify-center rounded-card px-4 font-bold ${className}`}
-      onClick={() => onOpen({ url, title })}
-    >
+    <button type="button" className="min-h-14 w-full rounded-card border border-line bg-surface px-4 py-4 text-start text-lg font-bold" onClick={onClick}>
       {title}
     </button>
+  );
+}
+
+function LetterWriter({
+  L,
+  city,
+  templateId,
+  fields,
+  copied,
+  onPick,
+  onBack,
+  onField,
+  onCopied,
+}: {
+  L: Lang;
+  city: City;
+  templateId: string | null;
+  fields: LetterFields;
+  copied: boolean;
+  onPick: (id: string) => void;
+  onBack: () => void;
+  onField: (key: keyof LetterFields, value: string) => void;
+  onCopied: () => void;
+}) {
+  const template = LETTERS.find((item) => item.id === templateId);
+  if (!template) {
+    return (
+      <ul className="grid gap-3">
+        {LETTERS.map((item) => (
+          <li key={item.id}>
+            <button type="button" className="w-full rounded-card border border-line bg-surface px-4 py-4 text-start" onClick={() => onPick(item.id)}>
+              <span className="block font-bold">{item.title[L]}</span>
+              <span className="mt-1 block text-sm text-muted">{item.when[L]}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  const shown: LetterFields = {
+    ...fields,
+    plz: fields.plz || city.plz,
+    place: fields.place || city.name,
+    date: fields.date ? new Date(`${fields.date}T12:00:00`).toLocaleDateString("de-DE") : "",
+  };
+  const body = fillLetter(template.body, shown);
+  const subject = fillLetter(template.subject, shown);
+  return (
+    <div>
+      <button type="button" className="mb-3 inline-flex min-h-11 items-center gap-1 font-bold text-primary" onClick={onBack}>
+        <ChevronLeft className="size-5" aria-hidden />
+        {UI.back[L]}
+      </button>
+      <h2 className="mb-1 text-lg font-bold">{template.title[L]}</h2>
+      <p className="mb-3 text-sm text-muted">{template.when[L]}</p>
+      <div className="mb-3 grid gap-2">
+        <input className="min-h-11 rounded-lg border border-line bg-surface px-3" placeholder={UI.yourName[L]} value={fields.name} onChange={(e) => onField("name", e.target.value)} />
+        <input className="min-h-11 rounded-lg border border-line bg-surface px-3" placeholder={UI.yourStreet[L]} value={fields.street} onChange={(e) => onField("street", e.target.value)} />
+        <input className="min-h-11 rounded-lg border border-line bg-surface px-3" placeholder={UI.fileNo[L]} value={fields.file} onChange={(e) => onField("file", e.target.value)} />
+        <input className="box-border block min-h-11 w-full min-w-0 max-w-full rounded-lg border border-line bg-surface px-3" type="date" value={fields.date} onChange={(e) => onField("date", e.target.value)} />
+        {template.askExtra && (
+          <input className="min-h-11 rounded-lg border border-line bg-surface px-3" placeholder={UI.extraLine[L]} value={fields.extra} onChange={(e) => onField("extra", e.target.value)} />
+        )}
+      </div>
+      <pre className="mb-3 whitespace-pre-wrap rounded-card border border-line bg-surface p-4 font-sans">{body}</pre>
+      <p className="mb-3 text-sm text-warn">{UI.letterDraft[L]}</p>
+      <div className="grid gap-2">
+        <button
+          type="button"
+          className="min-h-12 rounded-card bg-primary font-bold text-primary-fg"
+          onClick={() => {
+            void navigator.clipboard.writeText(`${subject}\n\n${body}`).then(onCopied);
+          }}
+        >
+          {copied ? UI.copied[L] : UI.copy[L]}
+        </button>
+        <a
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-card border border-line bg-surface font-bold"
+          href={`mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}
+        >
+          <Mail className="size-5" aria-hidden />
+          {UI.mail[L]}
+        </a>
+      </div>
+    </div>
+  );
+}
+
+function BrowserLink({ href, title, className }: { href: string; title: string; className: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`inline-flex min-h-12 w-full items-center justify-center rounded-card px-4 text-center font-bold ${className}`}
+    >
+      {title}
+    </a>
+  );
+}
+
+function PortalButton({ phrase, title, className }: { phrase: string; title: string; className: string }) {
+  return (
+    <form method="post" action={PORTAL_SEARCH_ACTION} target="_blank">
+      <input type="hidden" name="phrase" value={phrase} />
+      <input type="hidden" name="start" value="0" />
+      <input type="hidden" name="row" value="20" />
+      <input type="hidden" name="index" value="service.brandenburg.de" />
+      <button type="submit" className={`inline-flex min-h-12 w-full items-center justify-center rounded-card px-4 text-center font-bold ${className}`}>
+        {title}
+      </button>
+    </form>
   );
 }
 

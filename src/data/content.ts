@@ -12,7 +12,7 @@ export const LANGS: { code: Lang; label: string }[] = [
 
 type L4 = Record<Lang, string>;
 
-const t = (de: string, ru: string, uk: string, ar: string): L4 => ({
+export const t = (de: string, ru: string, uk: string, ar: string): L4 => ({
   de,
   ru,
   uk,
@@ -68,6 +68,27 @@ export type Service = {
   docs: Doc[];
   steps: L4[];
 };
+
+export const COUNTER: L4[] = [
+  t(
+    "Kommen Sie 10 Minuten früher. Originale in einer Mappe, Fotos auf dem Handy reichen nicht.",
+    "Придите на 10 минут раньше. Оригиналы в одной папке. Фото в телефоне не примут.",
+    "Прийдіть на 10 хвилин раніше. Оригінали в одній теці. Фото в телефоні не приймуть.",
+    "تعال قبل الموعد بعشر دقائق. الأصول في ملف واحد. صور الهاتف لا تكفي.",
+  ),
+  t(
+    "Sagen Sie: „Ich möchte mich anmelden.“ Zeigen Sie Ausweis und Wohnungsgeberbestätigung.",
+    "Скажите: „Ich möchte mich anmelden.“ Покажите удостоверение и подтверждение арендодателя.",
+    "Скажіть: „Ich möchte mich anmelden.“ Покажіть посвідчення і підтвердження орендодавця.",
+    "قل: „Ich möchte mich anmelden.“ أظهر الهوية وشهادة المؤجر.",
+  ),
+  t(
+    "Gehen Sie erst, wenn auf der Meldebescheinigung Ihr Name und die neue Adresse stehen.",
+    "Уходите, только когда в справке Meldebescheinigung ваши имя и новый адрес.",
+    "Ідіть лише коли в довідці Meldebescheinigung ваші ім’я і нова адреса.",
+    "لا تغادر قبل أن تظهر في شهادة السكن اسمك والعنوان الجديد.",
+  ),
+];
 
 export const SERVICES: Service[] = [
   {
@@ -445,6 +466,43 @@ export const UI = {
     "الأخضر يعني أن الوثيقة معك. الضغط يبدّل الحالة. ثم الخطوات و«ابحث عن موعد».",
   ),
   tipOk: t("Verstanden", "Понятно", "Зрозуміло", "فهمت"),
+  concern: t("Was ist los?", "Что случилось?", "Що сталося?", "ماذا حدث؟"),
+  justMoved: t(
+    "Ich bin neu hier oder ziehe um",
+    "Я здесь впервые или переезжаю",
+    "Я тут уперше або переїжджаю",
+    "أنا جديد هنا أو أنتقل",
+  ),
+  gotLetter: t(
+    "Ich habe einen Brief bekommen",
+    "Мне пришло письмо",
+    "Мені надійшов лист",
+    "وصلني خطاب",
+  ),
+  otherTask: t("Etwas anderes", "Другое дело", "Інша справа", "أمر آخر"),
+  whichMove: t(
+    "Erste Anmeldung oder nur neue Adresse?",
+    "Первая регистрация или только новый адрес?",
+    "Перша реєстрація чи лише нова адреса?",
+    "تسجيل أول أم عنوان جديد فقط؟",
+  ),
+  readLetter: t("Brief verstehen", "Понять письмо", "Зрозуміти лист", "فهم الخطاب"),
+  writeLetter: t("Brief schreiben", "Написать письмо", "Написати лист", "كتابة خطاب"),
+  copy: t("Text kopieren", "Скопировать текст", "Скопіювати текст", "نسخ النص"),
+  copied: t("Kopiert", "Скопировано", "Скопійовано", "تم النسخ"),
+  yourName: t("Ihr Name", "Ваше имя", "Ваше ім’я", "اسمك"),
+  yourStreet: t("Straße und Hausnummer", "Улица и номер дома", "Вулиця і номер будинку", "الشارع ورقم المنزل"),
+  fileNo: t("Aktenzeichen, falls vorhanden", "Номер дела, если есть", "Номер справи, якщо є", "رقم الملف إن وُجد"),
+  extraLine: t("Kurzer Grund", "Короткая причина", "Коротка причина", "سبب قصير"),
+  letterDraft: t(
+    "Entwurf auf Deutsch. Namen und Datum prüfen. Keine Rechtsberatung.",
+    "Черновик по-немецки. Проверьте имя и дату. Это не консультация юриста.",
+    "Чернетка німецькою. Перевірте ім’я і дату. Це не консультація юриста.",
+    "مسودة بالألمانية. راجع الاسم والتاريخ. هذه ليست استشارة قانونية.",
+  ),
+  showPhrases: t("Sätze für das Amt zeigen", "Показать фразы для ведомства", "Показати фрази для установи", "أظهر جمل المكتب"),
+  hidePhrases: t("Sätze verbergen", "Скрыть фразы", "Сховати фрази", "أخفِ الجمل"),
+  showWords: t("Alle Wörter zeigen", "Показать все слова", "Показати всі слова", "أظهر كل الكلمات"),
   tryLetter: t("Beispiel einsetzen", "Показать на примере", "Показати на прикладі", "اعرض مثالًا"),
   exampleLetter: t(
     "Bitte kommen Sie zum Termin. Die Frist endet am 12. Mai. Legen Sie einen Nachweis vor. Gegen den Bescheid können Sie Widerspruch einlegen. Die Gebühr beträgt 20 Euro.",
@@ -514,6 +572,40 @@ export const UI = {
   advice: t("Beratung suchen", "Искать консультацию", "Шукати консультацію", "ابحث عن استشارة"),
   move: t("Einzugsdatum", "Дата переезда", "Дата переїзду", "تاريخ الانتقال"),
   remind: t("Frist 14 Tage", "Срок 14 дней", "Строк 14 днів", "مهلة 14 يومًا"),
+  remindPhone: t(
+    "In den Kalender. Das Telefon erinnert 2 Tage vorher, auch wenn die App zu ist.",
+    "В календарь. Телефон напомнит за 2 дня, даже если приложение закрыто.",
+    "У календар. Телефон нагадає за 2 дні, навіть якщо застосунок закритий.",
+    "إلى التقويم. يذكّرك الهاتف قبل يومين حتى لو كان التطبيق مغلقًا.",
+  ),
+  counterTitle: t("Am Schalter", "У окна", "Біля вікна", "عند الشباك"),
+  formWohn: t(
+    "Formular für den Vermieter (Potsdam)",
+    "Бланк для арендодателя (Потсдам)",
+    "Бланк для орендодавця (Потсдам)",
+    "نموذج المؤجر (بوتسدام)",
+  ),
+  formWohnFind: t(
+    "Formular der Stadt suchen",
+    "Найти бланк города",
+    "Знайти бланк міста",
+    "ابحث عن نموذج المدينة",
+  ),
+  formKg: t("Antrag Kindergeld (KG1)", "Заявление Kindergeld (KG1)", "Заява Kindergeld (KG1)", "طلب Kindergeld (KG1)"),
+  formKgChild: t("Anlage Kind", "Приложение на ребёнка", "Додаток на дитину", "ملحق الطفل"),
+  formKgOnline: t("Online beantragen", "Подать онлайн", "Подати онлайн", "تقديم عبر الإنترنت"),
+  notesAccount: t(
+    "Mit Konto erscheinen Notizen und Fotos auch auf einem anderen Telefon.",
+    "С аккаунтом заметки и фото появятся и на другом телефоне.",
+    "З обліковим записом нотатки і фото з’являться і на іншому телефоні.",
+    "مع الحساب تظهر الملاحظات والصور على هاتف آخر أيضًا.",
+  ),
+  notesSynced: t(
+    "Dieses Konto speichert Notizen für Ihre anderen Geräte.",
+    "Этот аккаунт хранит заметки для других ваших устройств.",
+    "Цей обліковий запис зберігає нотатки для інших ваших пристроїв.",
+    "هذا الحساب يحفظ الملاحظات لأجهزتك الأخرى.",
+  ),
   daysLeft: t("Tage bis zum Stichtag", "дней до даты", "днів до дати", "أيام حتى الموعد"),
   late: t("Der übliche Zeitraum ist vorbei. Trotzdem zum Amt.", "Обычный срок прошёл. Всё равно идите в ведомство.", "Звичайний строк минув. Все одно йдіть до установи.", "انتهت المدة المعتادة. اذهب إلى المكتب رغم ذلك."),
   today: t("Heute ist der Stichtag.", "Сегодня контрольная дата.", "Сьогодні контрольна дата.", "اليوم هو الموعد."),
@@ -525,11 +617,16 @@ export const UI = {
   home: t("Start", "Старт", "Старт", "البداية"),
   back: t("Zurück", "Назад", "Назад", "رجوع"),
   frameNote: t(
-    "Seite im Programm. Wenn sie leer bleibt, sperrt die Website die Anzeige.",
-    "Страница внутри приложения. Если пусто, сайт запретил вставку.",
-    "Сторінка всередині застосунку. Якщо порожньо, сайт заборонив вставку.",
-    "الصفحة داخل التطبيق. إذا بقيت فارغة فالموقع منع العرض.",
+    "Öffnet die bestehende Website in Ihrem Browser.",
+    "Открывает существующий сайт в вашем браузере.",
+    "Відкриває наявний сайт у вашому браузері.",
+    "يفتح الموقع الموجود في متصفحك.",
   ),
+  account: t("Konto", "Аккаунт", "Обліковий запис", "الحساب"),
+  privacy: t("Datenschutz", "Конфиденциальность", "Конфіденційність", "الخصوصية"),
+  terms: t("Nutzungsbedingungen", "Пользовательское соглашение", "Угода користувача", "شروط الاستخدام"),
+  imprint: t("Impressum", "Выходные данные", "Вихідні дані", "بيانات الناشر"),
+  cookies: t("Cookies", "Файлы cookie", "Файли cookie", "ملفات تعريف الارتباط"),
   unverified: t(
     "Telefon und genaue Adresse stehen auf der Stadtseite. Wir erfinden sie nicht.",
     "Телефон и точный адрес — на сайте города. Мы их не выдумываем.",
