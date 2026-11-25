@@ -108,7 +108,7 @@ function HomePage() {
   const [letter, setLetter] = useState("");
   const [letterPhoto, setLetterPhoto] = useState<string | null>(null);
   const [explanation, setExplanation] = useState("");
-  const [explainState, setExplainState] = useState<"idle" | "busy" | "off" | "fail">("idle");
+  const [explainState, setExplainState] = useState<"idle" | "reading" | "busy" | "off" | "fail">("idle");
   const [letterMode, setLetterMode] = useState<"read" | "write">("read");
   const [templateId, setTemplateId] = useState<string | null>(null);
   const [fields, setFields] = useState<LetterFields>({ name: "", street: "", plz: "", place: "", file: "", date: "", extra: "" });
@@ -261,14 +261,22 @@ function HomePage() {
 
   async function explainPhoto(file: File | undefined) {
     if (!file) return;
-    setExplainState("busy");
+    setExplainState("reading");
     setExplanation("");
     try {
-      const data = await shrinkPhoto(file);
-      setLetterPhoto(data);
-      const result = await explainLetter({ data: { image: data, lang: L } });
+      const { scan, preview } = await letterPictures(file);
+      setLetterPhoto(preview);
+      const { readLetterPhoto } = await import("@/lib/read-letter");
+      const text = await readLetterPhoto(scan);
+      if (text.replace(/\s/g, "").length < 12) {
+        setExplainState("fail");
+        return;
+      }
+      setLetter(text);
+      setExplainState("busy");
+      const result = await explainLetter({ data: { image: preview, lang: L } });
       if (!result.ok) {
-        setExplainState(result.reason === "off" ? "off" : "fail");
+        setExplainState("off");
         return;
       }
       setExplanation(result.text);
@@ -573,9 +581,10 @@ function HomePage() {
                 />
               </label>
               {letterPhoto && <img src={letterPhoto} alt="" className="mb-3 max-h-48 w-full rounded-card object-contain bg-surface" />}
+              {explainState === "reading" && <p className="mb-3 font-bold">{UI.reading[L]}</p>}
               {explainState === "busy" && <p className="mb-3 font-bold">{UI.explaining[L]}</p>}
               {explanation && <p className="mb-3 whitespace-pre-wrap rounded-card bg-soft px-4 py-3">{explanation}</p>}
-              {explainState === "off" && <p className="mb-3 rounded-card bg-warn-bg px-4 py-3 text-warn">{UI.explainOff[L]}</p>}
+              {explainState === "off" && <p className="mb-3 rounded-card bg-soft px-4 py-3">{UI.explainOff[L]}</p>}
               {explainState === "fail" && <p className="mb-3 rounded-card bg-warn-bg px-4 py-3 text-warn">{UI.explainFail[L]}</p>}
               <p className="mb-4 text-sm text-muted">{UI.photoOnce[L]}</p>
               {!letter && (
@@ -877,7 +886,32 @@ function TourStep({ n, icon, title, body }: { n: string; icon: ReactNode; title:
   );
 }
 
+async function letterPictures(file: File): Promise<{ scan: string; preview: string }> {
+  const drawn = await drawPhoto(file, 1800);
+  const scan = drawn.canvas.toDataURL("image/jpeg", 0.82);
+  let quality = 0.72;
+  let preview = drawn.canvas.toDataURL("image/jpeg", quality);
+  while (preview.length > 280_000 && quality > 0.4) {
+    quality -= 0.08;
+    preview = drawn.canvas.toDataURL("image/jpeg", quality);
+  }
+  if (preview.length > 450_000) throw new Error("big");
+  return { scan, preview };
+}
+
 async function shrinkPhoto(file: File): Promise<string> {
+  const drawn = await drawPhoto(file, 1280);
+  let quality = 0.72;
+  let out = drawn.canvas.toDataURL("image/jpeg", quality);
+  while (out.length > 280_000 && quality > 0.45) {
+    quality -= 0.08;
+    out = drawn.canvas.toDataURL("image/jpeg", quality);
+  }
+  if (out.length > 450_000) throw new Error("big");
+  return out;
+}
+
+async function drawPhoto(file: File, max: number): Promise<{ canvas: HTMLCanvasElement }> {
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -886,7 +920,6 @@ async function shrinkPhoto(file: File): Promise<string> {
       el.onerror = () => reject(new Error("image"));
       el.src = url;
     });
-    const max = 1280;
     const scale = Math.min(1, max / Math.max(img.width, img.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(img.width * scale));
@@ -894,14 +927,7 @@ async function shrinkPhoto(file: File): Promise<string> {
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("canvas");
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    let quality = 0.72;
-    let out = canvas.toDataURL("image/jpeg", quality);
-    while (out.length > 280_000 && quality > 0.45) {
-      quality -= 0.08;
-      out = canvas.toDataURL("image/jpeg", quality);
-    }
-    if (out.length > 450_000) throw new Error("big");
-    return out;
+    return { canvas };
   } finally {
     URL.revokeObjectURL(url);
   }

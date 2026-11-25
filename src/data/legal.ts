@@ -90,7 +90,7 @@ const privacy: Record<Lang, Section[]> = {
     },
     {
       h: "Welche Daten?",
-      body: "Auf Ihrem Gerät, im lokalen Speicher: Sprache, Schrift, Stadt, abgehakte Punkte, Einzugsdatum und Notizen einschließlich Fotos, die Sie selbst hinzufügen. Diese Daten verlassen das Gerät nicht durch uns. Ein Foto eines Briefes wird nur gesendet, wenn Sie es erklären lassen, und wird nicht gespeichert.\n\nWenn Sie ein Konto anlegen: Name, E-Mail-Adresse und ein Passwort, das nur als Prüfwert gespeichert wird, sowie ein notwendiges Sitzungs-Cookie. Wählen Sie Google oder X, erhalten wir von diesem Anbieter den Namen und die E-Mail-Adresse, die der Anbieter für die Anmeldung freigibt.",
+      body: "Auf Ihrem Gerät, im lokalen Speicher: Sprache, Schrift, Stadt, abgehakte Punkte, Einzugsdatum und Notizen einschließlich Fotos, die Sie selbst hinzufügen. Diese Daten verlassen das Gerät nicht durch uns. Der Text eines fotografierten Briefes wird auf Ihrem Gerät gelesen. Das Foto wird nur gesendet, wenn Sie die kurze Erklärung nutzen, und wird nicht gespeichert.\n\nWenn Sie ein Konto anlegen: Name, E-Mail-Adresse und ein Passwort, das nur als Prüfwert gespeichert wird, sowie ein notwendiges Sitzungs-Cookie. Wählen Sie Google oder X, erhalten wir von diesem Anbieter den Namen und die E-Mail-Adresse, die der Anbieter für die Anmeldung freigibt.",
     },
     {
       h: "Warum und auf welcher Grundlage?",
@@ -116,7 +116,7 @@ const privacy: Record<Lang, Section[]> = {
     },
     {
       h: "Which data?",
-      body: "On your device, in local storage: language, text size, town, ticked items, move-in date and notes, including photos you add. We do not send that data off the device. A photo of a letter is sent only when you ask for an explanation, and it is not saved.\n\nIf you create an account: name, email and a password stored only as a check value, plus a necessary session cookie. If you choose Google or X, we receive the name and email that provider releases for sign-in.",
+      body: "On your device, in local storage: language, text size, town, ticked items, move-in date and notes, including photos you add. We do not send that data off the device. The text of a photographed letter is read on your device. The photo is sent only when you use the short explanation, and it is not saved.\n\nIf you create an account: name, email and a password stored only as a check value, plus a necessary session cookie. If you choose Google or X, we receive the name and email that provider releases for sign-in.",
     },
     {
       h: "Why, and on what basis?",
@@ -142,7 +142,7 @@ const privacy: Record<Lang, Section[]> = {
     },
     {
       h: "Какие данные?",
-      body: "На вашем устройстве: язык, размер шрифта, город, отметки, дата переезда и заметки, включая фото, которые вы добавляете. Мы не отправляем это с устройства. Фото письма отправляется только когда вы просите объяснение, и не сохраняется.\n\nЕсли вы создаёте аккаунт: имя, почта и пароль только в виде проверочного значения, плюс необходимый сессионный cookie. Если вы выбираете Google или X, мы получаем имя и почту, которые сервис отдаёт для входа.",
+      body: "На вашем устройстве: язык, размер шрифта, город, отметки, дата переезда и заметки, включая фото, которые вы добавляете. Мы не отправляем это с устройства. Текст сфотографированного письма читается на вашем устройстве. Фото отправляется только если вы пользуетесь коротким пересказом, и не сохраняется.\n\nЕсли вы создаёте аккаунт: имя, почта и пароль только в виде проверочного значения, плюс необходимый сессионный cookie. Если вы выбираете Google или X, мы получаем имя и почту, которые сервис отдаёт для входа.",
     },
     {
       h: "Зачем и на каком основании?",
@@ -168,7 +168,7 @@ const privacy: Record<Lang, Section[]> = {
     },
     {
       h: "Які дані?",
-      body: "На вашому пристрої: мова, розмір шрифту, місто, позначки, дата переїзду й нотатки, включно з фото, які ви додаєте. Ми не надсилаємо це з пристрою. Фото листа надсилається лише коли ви просите пояснення, і не зберігається.\n\nЯкщо ви створюєте обліковий запис: ім’я, пошта і пароль лише як перевіркове значення, плюс необхідний сесійний cookie. Якщо ви обираєте Google або X, ми отримуємо ім’я і пошту, які сервіс віддає для входу.",
+      body: "На вашому пристрої: мова, розмір шрифту, місто, позначки, дата переїзду й нотатки, включно з фото, які ви додаєте. Ми не надсилаємо це з пристрою. Текст сфотографованого листа читається на вашому пристрої. Фото надсилається лише якщо ви користуєтесь коротким переказом, і не зберігається.\n\nЯкщо ви створюєте обліковий запис: ім’я, пошта і пароль лише як перевіркове значення, плюс необхідний сесійний cookie. Якщо ви обираєте Google або X, ми отримуємо ім’я і пошту, які сервіс віддає для входу.",
     },
     {
       h: "Навіщо і на якій підставі?",
@@ -194,7 +194,7 @@ const privacy: Record<Lang, Section[]> = {
     },
     {
       h: "أي بيانات؟",
-      body: "على جهازك: اللغة وحجم الخط والمدينة والعلامات وتاريخ الانتقال والملاحظات بما فيها الصور التي تضيفها. لا نرسل ذلك خارج الجهاز. صورة الخطاب تُرسل فقط عندما تطلب الشرح ولا تُحفظ.\n\nإذا أنشأت حسابًا: الاسم والبريد وكلمة مرور محفوظة كقيمة تحقق فقط، مع ملف جلسة ضروري. إذا اخترت Google أو X نحصل على الاسم والبريد اللذين تتيحهما الخدمة للدخول.",
+      body: "على جهازك: اللغة وحجم الخط والمدينة والعلامات وتاريخ الانتقال والملاحظات بما فيها الصور التي تضيفها. لا نرسل ذلك خارج الجهاز. نص الخطاب المصوَّر يُقرأ على جهازك. تُرسل الصورة فقط عند استخدام الشرح القصير ولا تُحفظ.\n\nإذا أنشأت حسابًا: الاسم والبريد وكلمة مرور محفوظة كقيمة تحقق فقط، مع ملف جلسة ضروري. إذا اخترت Google أو X نحصل على الاسم والبريد اللذين تتيحهما الخدمة للدخول.",
     },
     {
       h: "لماذا وعلى أي أساس؟",
