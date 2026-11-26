@@ -120,6 +120,7 @@ export const EN: Record<string, string> = {
   "Stadt wählen": "Choose town",
   "Ich schaue mich um": "I'll look around first",
   Kurzanleitung: "How to use this",
+  Schließen: "Close",
   "Grün heißt: das Papier ist dabei. Tippen wechselt die Farbe. Danach folgen die Schritte.": "Green means the paper is with you. Tap to mark it. Then come the steps.",
   Verstanden: "Got it",
   "Beispiel einsetzen": "Show an example",

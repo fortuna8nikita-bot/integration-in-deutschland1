@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   BookOpen,
   ChevronLeft,
@@ -44,11 +44,10 @@ import { explainLetter } from "@/lib/explain-letter";
 import { deleteNote, listNotes, saveNote, type StoredNote } from "@/lib/notes-api";
 import { downloadDeadlineIcs } from "@/lib/reminder";
 import { CookieNotice, LegalLinks } from "@/components/legal-chrome";
+import { applyDocumentLang, isLang, PREFS_KEY } from "@/lib/prefs";
 import { SignedIn, SignedOut, UserButton } from "@/lib/auth/gates";
 
 export const Route = createFileRoute("/")({ component: HomePage });
-
-const KEY = "bb-helfer-v1";
 
 type Tab = "home" | "letter" | "notes" | "help";
 type Size = "sm" | "md" | "lg";
@@ -90,9 +89,12 @@ function guessLang(): Lang {
 
 function load(): Saved {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(PREFS_KEY);
     if (!raw) return { ...empty, lang: guessLang() };
-    return { ...empty, ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw) as Partial<Saved>;
+    const lang = isLang(parsed.lang) ? parsed.lang : guessLang();
+    const cityName = CITIES.some((city) => city.name === parsed.cityName) ? parsed.cityName : empty.cityName;
+    return { ...empty, ...parsed, lang, cityName: cityName ?? empty.cityName };
   } catch {
     return { ...empty, lang: guessLang() };
   }
@@ -124,21 +126,25 @@ function HomePage() {
   const [photoError, setPhotoError] = useState("");
   const [showTour, setShowTour] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const loaded = load();
     setS(loaded);
+    applyDocumentLang(loaded.lang);
     setShowTour(!loaded.seen);
     setReady(true);
   }, []);
 
   useEffect(() => {
     if (!ready) return;
-    localStorage.setItem(KEY, JSON.stringify(s));
-    document.documentElement.lang = s.lang;
-    document.documentElement.dir = s.lang === "ar" ? "rtl" : "ltr";
+    applyDocumentLang(s.lang);
     document.documentElement.dataset.size = s.size;
     document.documentElement.classList.toggle("dark", s.theme === "dark");
     document.documentElement.classList.toggle("contrast", s.theme === "contrast");
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(s));
+    } catch {
+      /* the choice still applies on this screen */
+    }
   }, [s, ready]);
 
   const L = s.lang;
@@ -160,6 +166,7 @@ function HomePage() {
   }, [cityQuery, kreis]);
 
   function patch(p: Partial<Saved>) {
+    if (isLang(p.lang)) applyDocumentLang(p.lang);
     setS((prev) => ({ ...prev, ...p }));
   }
 
@@ -320,7 +327,10 @@ function HomePage() {
           <select
             className="min-h-11 rounded-card border border-line bg-surface px-3 text-base font-bold"
             value={L}
-            onChange={(e) => patch({ lang: e.target.value as Lang })}
+            aria-label={UI.tour1t[L]}
+            onChange={(e) => {
+              if (isLang(e.target.value)) patch({ lang: e.target.value });
+            }}
           >
             {LANGS.map((l) => (
               <option key={l.code} value={l.code}>
@@ -336,6 +346,7 @@ function HomePage() {
         <section>
           <p className="mb-4 text-muted">{UI.homeStart[L]}</p>
           <CityBar city={city} L={L} onChange={() => setPicking(true)} />
+          {showTour && <Guide L={L} onClose={() => closeTour(false)} onCity={() => closeTour(true)} />}
           {due && (
             <p className={`mb-4 rounded-card px-4 py-3 text-sm font-bold ${due.days < 0 ? "bg-warn-bg text-warn" : "bg-soft text-primary"}`}>
               {UI.remind[L]}: {due.end.toLocaleDateString(L === "ar" ? "ar" : L === "de" ? "de-DE" : L)} ·{" "}
@@ -787,57 +798,8 @@ function HomePage() {
         </section>
       )}
 
-      {showTour && ready && (
-        <div
-          className="scrim fixed inset-0 z-50 flex items-end justify-center sm:items-center"
-          role="dialog"
-          aria-modal
-          aria-labelledby="tour-title"
-          onClick={() => closeTour(false)}
-        >
-          <div className="flex max-h-screen w-full max-w-xl flex-col rounded-card bg-surface" onClick={(e) => e.stopPropagation()}>
-            <div className="min-h-0 flex-1 overflow-auto px-4 pt-5">
-            <div className="mb-4 flex items-start justify-between gap-3">
-              <div>
-                <p className="text-sm font-bold text-primary">{UI.tourKicker[L]}</p>
-                <h2 id="tour-title" className="text-2xl font-bold leading-tight">{UI.tourTitle[L]}</h2>
-              </div>
-              <label className="shrink-0">
-                <span className="sr-only">{UI.tour1t[L]}</span>
-                <select
-                  className="min-h-11 rounded-card border border-line bg-bg px-3 text-base font-bold"
-                  value={L}
-                  onChange={(e) => patch({ lang: e.target.value as Lang })}
-                >
-                  {LANGS.map((l) => (
-                    <option key={l.code} value={l.code}>
-                      {l.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <ol className="mb-5 grid gap-3">
-              <TourStep n="1" icon={<Languages className="size-5" />} title={UI.tour1t[L]} body={UI.tour1[L]} />
-              <TourStep n="2" icon={<MapPin className="size-5" />} title={UI.tour2t[L]} body={UI.tour2[L]} />
-              <TourStep n="3" icon={<ListChecks className="size-5" />} title={UI.tour3t[L]} body={UI.tour3[L]} />
-              <TourStep n="4" icon={<BookOpen className="size-5" />} title={UI.tour4t[L]} body={UI.tour4[L]} />
-            </ol>
-            </div>
-            <div className="shrink-0 px-4 pt-3 pb-6">
-            <button className="mb-2 min-h-12 w-full rounded-card bg-primary font-bold text-primary-fg" onClick={() => closeTour(true)}>
-              {UI.tourCity[L]}
-            </button>
-            <button className="min-h-12 w-full rounded-card border border-line font-bold" onClick={() => closeTour(false)}>
-              {UI.tourSkip[L]}
-            </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {picking && (
-        <div className="fixed inset-0 z-30 flex justify-center bg-bg" role="dialog" aria-modal>
+        <div className="fixed inset-0 z-50 flex justify-center bg-bg" role="dialog" aria-modal>
           <div className="flex h-full w-full max-w-xl flex-col">
             <div className="sticky top-0 z-10 border-b border-line bg-bg px-4 pb-3 pt-4">
               <div className="mb-3 flex items-center justify-between">
@@ -901,6 +863,34 @@ function HomePage() {
         </ul>
       </nav>
     </div>
+  );
+}
+
+function Guide({ L, onClose, onCity }: { L: Lang; onClose: () => void; onCity: () => void }) {
+  return (
+    <section className="mb-4 rounded-card border border-line bg-surface p-4" aria-labelledby="tour-title">
+      <div className="mb-3 flex items-start justify-between gap-3">
+        <div>
+          <p className="text-sm font-bold text-primary">{UI.tourKicker[L]}</p>
+          <h2 id="tour-title" className="text-xl font-bold leading-tight">{UI.tourTitle[L]}</h2>
+        </div>
+        <button type="button" className="min-h-11 shrink-0 font-bold text-primary" onClick={onClose}>
+          {UI.tourClose[L]}
+        </button>
+      </div>
+      <ol className="mb-4 grid gap-3">
+        <TourStep n="1" icon={<Languages className="size-5" />} title={UI.tour1t[L]} body={UI.tour1[L]} />
+        <TourStep n="2" icon={<MapPin className="size-5" />} title={UI.tour2t[L]} body={UI.tour2[L]} />
+        <TourStep n="3" icon={<ListChecks className="size-5" />} title={UI.tour3t[L]} body={UI.tour3[L]} />
+        <TourStep n="4" icon={<BookOpen className="size-5" />} title={UI.tour4t[L]} body={UI.tour4[L]} />
+      </ol>
+      <button type="button" className="mb-2 min-h-12 w-full rounded-card bg-primary font-bold text-primary-fg" onClick={onCity}>
+        {UI.tourCity[L]}
+      </button>
+      <button type="button" className="min-h-12 w-full rounded-card border border-line font-bold" onClick={onClose}>
+        {UI.tourSkip[L]}
+      </button>
+    </section>
   );
 }
 
@@ -1102,7 +1092,7 @@ function CityBar({ city, L, onChange }: { city: City; L: Lang; onChange: () => v
         <p className="font-bold">{city.name}</p>
         <p className="text-sm">PLZ {city.plz}</p>
       </div>
-      <button className="min-h-11 font-bold text-primary" onClick={onChange}>
+      <button type="button" className="min-h-11 font-bold text-primary" onClick={onChange}>
         {UI.change[L]}
       </button>
     </div>

@@ -458,6 +458,7 @@ export const UI = {
   ),
   tourCity: t("Stadt wählen", "Выбрать город", "Обрати місто", "اختر المدينة"),
   tourSkip: t("Ich schaue mich um", "Сначала посмотрю", "Спочатку подивлюся", "سأستكشف أولًا"),
+  tourClose: t("Schließen", "Закрыть", "Закрити", "إغلاق"),
   tourAgain: t("Kurzanleitung", "Как пользоваться", "Як користуватися", "كيف تستخدمه"),
   serviceTip: t(
     "Grün heißt: das Papier ist dabei. Tippen wechselt die Farbe. Danach folgen die Schritte.",

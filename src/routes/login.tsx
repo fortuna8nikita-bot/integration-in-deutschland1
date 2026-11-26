@@ -1,25 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
+import { useLayoutEffect, useState, type FormEvent } from "react";
 import { CookieNotice, LegalLinks } from "@/components/legal-chrome";
 import { UI, type Lang } from "@/data/content";
 import { LEGAL_UI } from "@/data/legal";
 import { GROK_PROVIDERS, authClient, authEnabled, signIn } from "@/lib/auth/client";
+import { applyDocumentLang, readLang } from "@/lib/prefs";
 import { SignedIn, UserButton } from "@/lib/auth/gates";
 
 export const Route = createFileRoute("/login")({ component: LoginPage });
-
-const PREFS_KEY = "bb-helfer-v1";
-
-function readLang(): Lang {
-  try {
-    const raw = localStorage.getItem(PREFS_KEY);
-    const code = raw ? (JSON.parse(raw) as { lang?: string }).lang : undefined;
-    if (code === "de" || code === "en" || code === "ru" || code === "uk" || code === "ar") return code;
-  } catch {
-    /* keep German */
-  }
-  return "de";
-}
 
 function LoginPage() {
   const [lang, setLang] = useState<Lang>("de");
@@ -31,11 +19,10 @@ function LoginPage() {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const next = readLang();
     setLang(next);
-    document.documentElement.lang = next;
-    document.documentElement.dir = next === "ar" ? "rtl" : "ltr";
+    applyDocumentLang(next);
   }, []);
 
   async function onSubmit(event: FormEvent) {
