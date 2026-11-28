@@ -1,0 +1,36 @@
+import { BookOpen, FolderOpen, Home, LifeBuoy } from "lucide-react";
+import { t, type Lang } from "@/lib/i18n";
+
+export type AppTab = "home" | "letter" | "notes" | "help";
+
+const items = [
+  { id: "home", key: "ui.home", icon: Home },
+  { id: "letter", key: "ui.letter", icon: BookOpen },
+  { id: "notes", key: "ui.notes", icon: FolderOpen },
+  { id: "help", key: "ui.help", icon: LifeBuoy },
+] as const;
+
+export function BottomNav({ active, lang, onSelect }: {
+  active: AppTab;
+  lang: Lang;
+  onSelect: (tab: AppTab) => void;
+}) {
+  return (
+    <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-safe" aria-label={t("ui.home", lang)}>
+      <ul className="mx-auto grid max-w-xl grid-cols-4">
+        {items.map(({ id, key, icon: Icon }) => (
+          <li key={id}>
+            <button
+              className={`flex min-h-16 w-full flex-col items-center justify-center gap-1 text-xs font-bold ${active === id ? "text-primary" : "text-muted"}`}
+              onClick={() => onSelect(id)}
+              aria-current={active === id ? "page" : undefined}
+            >
+              <Icon className="size-5" aria-hidden />
+              {t(key, lang)}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}

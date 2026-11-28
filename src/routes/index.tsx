@@ -1,11 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
-  BookOpen,
   ChevronLeft,
-  FolderOpen,
-  Home,
-  LifeBuoy,
   Mail,
   Search,
   Sun,
@@ -14,6 +10,7 @@ import {
   Volume2,
   X,
 } from "lucide-react";
+import { BottomNav, type AppTab } from "@/components/BottomNav";
 import { CITIES, adviceSearch, cityFormsSearch, cityWebsite, terminSearch, type City } from "@/data/cities";
 import { DOCS, GLOSSARY, PHRASES, SERVICES, type ServiceId } from "@/data/content";
 import { Lang, LANGS, t, useLangStore } from "@/lib/i18n";
@@ -37,7 +34,7 @@ const CITY_KEY = "brandenburg_helfer_city";
 const GUIDE_KEY = "brandenburg_helfer_guide_dismissed";
 const LEGACY_GUIDE_KEY = "bb-helfer-guide-v1";
 
-type Tab = "home" | "letter" | "notes" | "help";
+type Tab = AppTab;
 type Size = "sm" | "md" | "lg";
 type Theme = "light" | "dark" | "contrast";
 
@@ -617,14 +614,7 @@ function HomePage() {
       {legalPage === "cookies" && <CookieRichtlinie lang={L} onClose={() => setLegalPage(null)} />}
       <WebView />
 
-      <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-safe">
-        <ul className="mx-auto grid max-w-xl grid-cols-4">
-          <NavBtn active={tab === "home"} onClick={() => setTab("home")} label={t("ui.home", L)} icon={<Home className="size-5" />} />
-          <NavBtn active={tab === "letter"} onClick={() => setTab("letter")} label={t("ui.letter", L)} icon={<BookOpen className="size-5" />} />
-          <NavBtn active={tab === "notes"} onClick={() => setTab("notes")} label={t("ui.notes", L)} icon={<FolderOpen className="size-5" />} />
-          <NavBtn active={tab === "help"} onClick={() => setTab("help")} label={t("ui.help", L)} icon={<LifeBuoy className="size-5" />} />
-        </ul>
-      </nav>
+      <BottomNav active={tab} onSelect={setTab} lang={L} />
     </div>
   );
 }
@@ -683,13 +673,3 @@ function Settings({ s, patch, L }: { s: Saved; patch: (p: Partial<Saved>) => voi
   );
 }
 
-function NavBtn({ active, onClick, label, icon }: { active: boolean; onClick: () => void; label: string; icon: ReactNode }) {
-  return (
-    <li>
-      <button className={`flex min-h-16 w-full flex-col items-center justify-center gap-1 text-xs font-bold ${active ? "text-primary" : "text-muted"}`} onClick={onClick}>
-        {icon}
-        {label}
-      </button>
-    </li>
-  );
-}
