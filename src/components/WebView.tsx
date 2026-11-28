@@ -3,6 +3,9 @@ import { ExternalLink, X } from "lucide-react";
 import { t, useLangStore } from "@/lib/i18n";
 import { useWebViewStore } from "@/lib/webview";
 
+// eslint-disable-next-line react-refresh/only-export-components
+export { openUrl } from "@/lib/webview";
+
 export function WebView() {
   const page = useWebViewStore((state) => state.page);
   const setPage = useWebViewStore((state) => state.setPage);

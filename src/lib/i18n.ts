@@ -1204,7 +1204,7 @@ export const DICT: Record<string, L5> = {
  * Translate a dictionary key for the given language.
  * Fallback chain: selected language -> "en" -> "de" -> the key itself.
  */
-export function t(key: string, lang: Lang): string {
+export function t(key: string, lang: Lang = useLangStore.getState().lang): string {
   const entry = DICT[key];
   if (entry && entry[lang]) return entry[lang];
   if (entry && entry.en) return entry.en;

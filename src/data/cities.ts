@@ -361,7 +361,7 @@ export const CITIES: City[] = [
  * a Google search so we never invent a URL. */
 const CITY_WEBSITES: Record<string, string> = {
   Potsdam: "https://www.potsdam.de",
-  "Cottbus / Chóśebuz": "https://www.cottbus.de",
+  "Cottbus / Chóśebuz": "https://cottbus.de",
 };
 
 export function cityWebsite(city: City) {
