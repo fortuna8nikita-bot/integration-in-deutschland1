@@ -1,0 +1,1 @@
+export type LegalPageId = "impressum" | "privacy" | "terms" | "cookies";

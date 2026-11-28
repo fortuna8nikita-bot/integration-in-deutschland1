@@ -12,21 +12,28 @@ import {
   Moon,
   Contrast,
   Volume2,
+  X,
 } from "lucide-react";
-import { CITIES, adviceSearch, citySiteSearch, terminSearch, type City } from "@/data/cities";
-import {
-  GLOSSARY,
-  LANGS,
-  PHRASES,
-  SERVICES,
-  UI,
-  type Lang,
-  type ServiceId,
-} from "@/data/content";
+import { CITIES, adviceSearch, cityFormsSearch, cityWebsite, terminSearch, type City } from "@/data/cities";
+import { DOCS, GLOSSARY, PHRASES, SERVICES, type ServiceId } from "@/data/content";
+import { Lang, LANGS, t, useLangStore } from "@/lib/i18n";
+import { WebView, openUrl } from "@/components/WebView";
+import { PhotoUploader } from "@/components/PhotoUploader";
+import { CookieBanner, createConsent, loadConsent, type CookieConsent } from "@/components/CookieBanner";
+import { CookieSettings } from "@/components/CookieSettings";
+import { Footer } from "@/components/Footer";
+import { Impressum } from "@/pages/Impressum";
+import { Datenschutz } from "@/pages/Datenschutz";
+import { AGB } from "@/pages/AGB";
+import { CookieRichtlinie } from "@/pages/CookieRichtlinie";
+import type { LegalPageId } from "@/pages/types";
 
 export const Route = createFileRoute("/")({ component: HomePage });
 
 const KEY = "bb-helfer-v1";
+const CITY_KEY = "brandenburg_helfer_city";
+const GUIDE_KEY = "brandenburg_helfer_guide_dismissed";
+const LEGACY_GUIDE_KEY = "bb-helfer-guide-v1";
 
 type Tab = "home" | "letter" | "notes" | "help";
 type Size = "sm" | "md" | "lg";
@@ -35,7 +42,6 @@ type Theme = "light" | "dark" | "contrast";
 type Note = { id: string; title: string; body: string; image?: string };
 
 type Saved = {
-  lang: Lang;
   size: Size;
   theme: Theme;
   cityName: string;
@@ -46,7 +52,6 @@ type Saved = {
 };
 
 const empty: Saved = {
-  lang: "de",
   size: "md",
   theme: "light",
   cityName: "Potsdam",
@@ -59,8 +64,9 @@ const empty: Saved = {
 function load(): Saved {
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return empty;
-    return { ...empty, ...JSON.parse(raw) };
+    const saved = raw ? JSON.parse(raw) as Partial<Saved> : {};
+    const cityName = localStorage.getItem(CITY_KEY) ?? saved.cityName ?? empty.cityName;
+    return { ...empty, ...saved, cityName };
   } catch {
     return empty;
   }
@@ -77,33 +83,50 @@ function HomePage() {
   const [draftTitle, setDraftTitle] = useState("");
   const [draftBody, setDraftBody] = useState("");
   const [photoError, setPhotoError] = useState("");
-  const [frame, setFrame] = useState<{ url: string; title: string } | null>(null);
-  const [frameLoading, setFrameLoading] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(true);
+  const [cookieConsent, setCookieConsent] = useState<CookieConsent | null>(null);
+  const [consentLoaded, setConsentLoaded] = useState(false);
+  const [cookieSettingsOpen, setCookieSettingsOpen] = useState(false);
+  const [legalPage, setLegalPage] = useState<LegalPageId | null>(null);
 
-  function openFrame(next: { url: string; title: string }) {
-    if (!next.url.startsWith("https://")) return;
-    setFrameLoading(true);
-    setFrame(next);
+  const L = useLangStore((store) => store.lang);
+  const setLang = useLangStore((store) => store.setLang);
+
+  function closeGuide() {
+    setGuideOpen(false);
+    try {
+      localStorage.setItem(GUIDE_KEY, "true");
+    } catch {}
   }
 
   useEffect(() => {
     setS(load());
     setReady(true);
+    try {
+      if (localStorage.getItem(GUIDE_KEY) === "true" || localStorage.getItem(LEGACY_GUIDE_KEY) === "1") setGuideOpen(false);
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    setCookieConsent(loadConsent());
+    setConsentLoaded(true);
   }, []);
 
   useEffect(() => {
     if (!ready) return;
     localStorage.setItem(KEY, JSON.stringify(s));
-    document.documentElement.lang = s.lang;
-    document.documentElement.dir = s.lang === "ar" ? "rtl" : "ltr";
+    localStorage.setItem(CITY_KEY, s.cityName);
+  }, [s, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
     document.documentElement.dataset.size = s.size;
     document.documentElement.classList.toggle("dark", s.theme === "dark");
     document.documentElement.classList.toggle("contrast", s.theme === "contrast");
-  }, [s, ready]);
+  }, [s.size, s.theme, ready]);
 
-  const L = s.lang;
+  const sv = SERVICES.find((x) => x.id === s.service) ?? null;
   const city = CITIES.find((c) => c.name === s.cityName) ?? CITIES[0];
-  const service = SERVICES.find((x) => x.id === s.service) ?? null;
 
   const kreise = useMemo(() => {
     const set = new Set(CITIES.map((c) => c.kreis));
@@ -151,7 +174,7 @@ function HomePage() {
     if (!title && !body && !image) return;
     const note: Note = {
       id: crypto.randomUUID(),
-      title: title || UI.notes[L],
+      title: title || t("ui.notes", L),
       body,
       image,
     };
@@ -164,7 +187,7 @@ function HomePage() {
   function onPhoto(file: File | undefined) {
     if (!file) return;
     if (file.size > 400_000) {
-      setPhotoError(UI.photoBig[L]);
+      setPhotoError(t("ui.photoBig", L));
       return;
     }
     const reader = new FileReader();
@@ -175,41 +198,98 @@ function HomePage() {
     reader.readAsDataURL(file);
   }
 
-  const checkedKey = (id: string) => (service ? `${service.id}:${id}` : id);
-  const missing = service ? service.docs.filter((d) => !s.checked[checkedKey(d.id)]) : [];
+  const checkedKey = (id: string) => (sv ? `${sv.id}:${id}` : id);
+  const missing = sv ? sv.docs.filter((d) => !s.checked[checkedKey(d)]) : [];
+
+  function labelFor(tab: Tab, L: Lang) {
+    if (tab === "letter") return t("ui.letterTitle", L);
+    if (tab === "notes") return t("ui.notes", L);
+    if (tab === "help") return t("ui.help", L);
+    return t("ui.app", L);
+  }
+
+  function saveConsent(consent: CookieConsent) {
+    setCookieConsent(consent);
+    setCookieSettingsOpen(false);
+    try {
+      localStorage.setItem("cookie_consent", JSON.stringify(consent));
+    } catch {}
+  }
+
+  function acceptAllCookies() {
+    saveConsent(createConsent({ analytics: true, marketing: true, functional: true }));
+  }
+
+  function rejectOptionalCookies() {
+    saveConsent(createConsent({ analytics: false, marketing: false, functional: false }));
+  }
+
+  function openFrame(next: { url: string; title: string }) {
+    openUrl(next.url, { title: next.title });
+  }
 
   return (
     <div className="mx-auto min-h-screen max-w-xl px-4 pb-28 pt-6">
       <header className="mb-5 flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-bold text-primary">{UI.app[L]}</p>
+          <p className="text-sm font-bold text-primary">{t("ui.app", L)}</p>
           <h1 className="text-2xl font-bold leading-tight">
-            {tab === "home" && service ? service.title[L] : tab === "home" ? UI.services[L] : labelFor(tab, L)}
+            {tab === "home" && sv ? t(sv.title, L) : tab === "home" ? t("ui.services", L) : labelFor(tab, L)}
           </h1>
         </div>
-        <label className="shrink-0">
-          <span className="sr-only">{UI.app[L]}</span>
-          <select
-            className="min-h-11 rounded-card border border-line bg-surface px-3 text-base font-bold"
-            value={L}
-            onChange={(e) => patch({ lang: e.target.value as Lang })}
-          >
-            {LANGS.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="flex items-center gap-2 shrink-0">
+          {guideOpen ? null : (
+            <button className="min-h-11 shrink-0 font-bold text-primary" onClick={() => {
+              setTab("home");
+              setGuideOpen(true);
+              try { localStorage.removeItem(GUIDE_KEY); } catch {}
+            }}>
+              {t("guide.reopen", L)}
+            </button>
+          )}
+          <label className="shrink-0">
+            <span className="sr-only">{t("ui.app", L)}</span>
+            <select
+              className="min-h-11 rounded-card border border-line bg-surface px-3 text-base font-bold"
+              value={L}
+              onChange={(e) => setLang(e.target.value as Lang)}
+            >
+              {LANGS.map((l) => (
+                <option key={l.code} value={l.code}>{l.label}</option>
+              ))}
+            </select>
+          </label>
+        </div>
       </header>
 
-      {tab === "home" && !service && (
+      {tab === "home" && guideOpen && (
+        <section className="mb-6 rounded-card border border-line bg-surface p-4">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-lg font-bold">{t("guide.title", L)}</h2>
+            <button className="min-h-11 font-bold text-primary" onClick={closeGuide}>
+              <X className="size-5 mr-2" aria-hidden />
+              {t("guide.close", L)}
+            </button>
+          </div>
+          <p className="mb-3 font-bold">{t("guide.intro", L)}</p>
+          <ul className="list-disc pl-5 space-y-2 text-sm">
+            <li>{t("guide.pickService", L)}</li>
+            <li>{t("guide.checklist", L)}</li>
+            <li>{t("guide.appointment", L)}</li>
+            <li>{t("guide.letter", L)}</li>
+            <li>{t("guide.notes", L)}</li>
+          </ul>
+          <p className="mt-3 text-sm text-muted">{t("ui.disclaimer", L)}</p>
+        </section>
+      )}
+
+      {tab === "home" && !sv && (
         <section>
-          <p className="mb-4 text-muted">{UI.intro[L]}</p>
+          <p className="mb-4 text-muted">{t("ui.intro", L)}</p>
           {due && (
             <p className={`mb-4 rounded-card px-4 py-3 text-sm font-bold ${due.days < 0 ? "bg-warn-bg text-warn" : "bg-soft text-primary"}`}>
-              {UI.remind[L]}: {due.end.toLocaleDateString(L === "ar" ? "ar" : L === "de" ? "de-DE" : L)} ·{" "}
-              {due.days < 0 ? UI.late[L] : due.days === 0 ? UI.today[L] : `${due.days} ${UI.daysLeft[L]}`}
+              {t("ui.remind", L)}: {due.end.toLocaleDateString(L === "ar" ? "ar" : L === "de" ? "de-DE" : L)} ·{" "}
+              {due.days < 0 ? t("ui.late", L) : due.days === 0 ? t("ui.today", L) : `${due.days} ${t("ui.daysLeft", L)}`}
             </p>
           )}
           <CityBar city={city} L={L} onChange={() => setPicking(true)} />
@@ -223,31 +303,31 @@ function HomePage() {
                     setTab("home");
                   }}
                 >
-                  <span className="block text-lg font-bold">{sv.title[L]}</span>
-                  <span className="mt-1 block text-sm text-muted">{sv.sub[L]}</span>
+                  <span className="block text-lg font-bold">{t(sv.title, L)}</span>
+                  <span className="mt-1 block text-sm text-muted">{t(sv.sub, L)}</span>
                 </button>
               </li>
             ))}
           </ul>
           <Settings s={s} patch={patch} L={L} />
           <p className="mt-6 text-sm text-muted">
-            {CITIES.length} {UI.count[L]}. {UI.disclaimer[L]}
+            {CITIES.length} {t("ui.count", L)}. {t("ui.disclaimer", L)}
           </p>
         </section>
       )}
 
-      {tab === "home" && service && (
+      {tab === "home" && sv && (
         <section>
           <button className="mb-4 inline-flex min-h-11 items-center gap-1 font-bold text-primary" onClick={() => patch({ service: null })}>
             <ChevronLeft className="size-5" aria-hidden />
-            {UI.back[L]}
+            {t("ui.back", L)}
           </button>
-          <p className="mb-3 text-muted">{service.sub[L]}</p>
-          <p className="mb-4 rounded-card bg-warn-bg px-4 py-3 font-bold text-warn">{service.deadline[L]}</p>
+          <p className="mb-3 text-muted">{t(sv.sub, L)}</p>
+          <p className="mb-4 rounded-card bg-warn-bg px-4 py-3 font-bold text-warn">{t(sv.deadline, L)}</p>
           <CityBar city={city} L={L} onChange={() => setPicking(true)} />
-          {(service.id === "ummeldung" || service.id === "anmeldung") && (
+          {(sv.id === "ummeldung" || sv.id === "anmeldung") && (
             <label className="mb-4 block rounded-card border border-line bg-surface p-4">
-              <span className="mb-2 block font-bold">{UI.move[L]}</span>
+              <span className="mb-2 block font-bold">{t("ui.move", L)}</span>
               <input
                 type="date"
                 className="min-h-11 w-full rounded-lg border border-line bg-bg px-3"
@@ -256,32 +336,33 @@ function HomePage() {
               />
               {due && (
                 <span className="mt-2 block text-sm">
-                  {UI.remind[L]}: {due.end.toLocaleDateString("de-DE")}
-                  {due.days < 0 ? ` — ${UI.late[L]}` : due.days === 0 ? ` — ${UI.today[L]}` : ` — ${due.days} ${UI.daysLeft[L]}`}
+                  {t("ui.remind", L)}: {due.end.toLocaleDateString("de-DE")}
+                  {due.days < 0 ? ` — ${t("ui.late", L)}` : due.days === 0 ? ` — ${t("ui.today", L)}` : ` — ${due.days} ${t("ui.daysLeft", L)}`}
                 </span>
               )}
             </label>
           )}
 
-          <h2 className="mb-2 text-lg font-bold">{missing.length === 0 ? UI.ready[L] : UI.missing[L]}</h2>
-          {missing.length === 0 && <p className="mb-3 text-ok">{UI.readyText[L]}</p>}
+          <h2 className="mb-2 text-lg font-bold">{missing.length === 0 ? t("ui.ready", L) : t("ui.missing", L)}</h2>
+          {missing.length === 0 && <p className="mb-3 text-ok">{t("ui.readyText", L)}</p>}
           <ul className="mb-4 grid gap-2">
-            {service.docs.map((d) => {
-              const on = !!s.checked[checkedKey(d.id)];
+            {sv.docs.map((d) => {
+              const on = !!s.checked[checkedKey(d)];
+              const doc = DOCS[d];
               return (
-                <li key={d.id}>
+                <li key={d}>
                   <button
                     className={`w-full rounded-card border px-4 py-3 text-start ${on ? "border-primary bg-ok-bg" : "border-line bg-surface"}`}
-                    onClick={() => patch({ checked: { ...s.checked, [checkedKey(d.id)]: !on } })}
+                    onClick={() => patch({ checked: { ...s.checked, [checkedKey(d)]: !on } })}
                     aria-pressed={on}
                   >
                     <span className="font-bold">
-                      {on ? UI.have[L] : UI.need[L]}: {d.name[L]}
+                      {on ? t("ui.have", L) : t("ui.need", L)}: {t(doc.name, L)}
                     </span>
-                    <span className="mt-1 block text-sm text-muted">{d.note[L]}</span>
+                    <span className="mt-1 block text-sm text-muted">{t(doc.note, L)}</span>
                     {!on && (
                       <span className="mt-2 block text-sm">
-                        {UI.where[L]}: {d.hint[L]}
+                        {t("ui.where", L)}: {t(doc.hint, L)}
                       </span>
                     )}
                   </button>
@@ -291,45 +372,46 @@ function HomePage() {
           </ul>
           <button className="mb-4 text-sm font-bold text-muted underline" onClick={() => {
             const next = { ...s.checked };
-            service.docs.forEach((d) => delete next[checkedKey(d.id)]);
+            sv.docs.forEach((d) => delete next[checkedKey(d)]);
             patch({ checked: next });
           }}>
-            {UI.clear[L]}
+            {t("ui.clear", L)}
           </button>
 
-          <h2 className="mb-2 text-lg font-bold">{service.title[L]}</h2>
+          <h2 className="mb-2 text-lg font-bold">{t(sv.title, L)}</h2>
           <ol className="mb-4 grid gap-2">
-            {service.steps.map((step, i) => (
+            {sv.steps.map((step, i) => (
               <li key={i} className="rounded-card bg-surface px-4 py-3">
                 <span className="font-bold text-primary">{i + 1}. </span>
-                {step[L]}
+                {t(step, L)}
               </li>
             ))}
           </ol>
 
           <div className="mb-4 grid gap-2">
-            {service.id === "digital" ? (
+            {sv.id === "digital" ? (
               <>
                 <FrameButton className="bg-primary text-primary-fg" title="AusweisApp" url="https://www.ausweisapp.bund.de/" onOpen={openFrame} />
                 <FrameButton className="border border-line bg-surface" title="BundID" url="https://id.bund.de/" onOpen={openFrame} />
                 <FrameButton className="border border-line bg-surface" title="Personalausweisportal" url="https://www.personalausweisportal.de/" onOpen={openFrame} />
               </>
             ) : (
-              <FrameButton className="bg-primary text-primary-fg" title={UI.book[L]} url={terminSearch(city)} onOpen={openFrame} />
+              <FrameButton className="bg-primary text-primary-fg" title={t("ui.book", L)} url={terminSearch(city)} onOpen={openFrame} />
             )}
-            <FrameButton className="border border-line bg-surface" title={UI.site[L]} url={citySiteSearch(city)} onOpen={openFrame} />
+            <FrameButton className="border border-line bg-surface" title={t("ui.forms", L)} url={cityFormsSearch(city)} onOpen={openFrame} />
+            <FrameButton className="border border-line bg-surface" title={t("ui.site", L)} url={cityWebsite(city)} onOpen={openFrame} />
           </div>
-          <p className="mb-4 text-sm text-muted">{UI.unverified[L]}</p>
+          <p className="mb-4 text-sm text-muted">{t("ui.unverified", L)}</p>
 
-          <h2 className="mb-2 text-lg font-bold">{UI.phrases[L]}</h2>
+          <h2 className="mb-2 text-lg font-bold">{t("ui.phrases", L)}</h2>
           <ul className="grid gap-2">
             {PHRASES.map((p) => (
               <li key={p.id} className="rounded-card border border-line bg-surface px-4 py-3">
                 <p className="font-bold">{p.de}</p>
-                <p className="text-sm text-muted">{p[L]}</p>
+                <p className="text-sm text-muted">{t(p.tr, L)}</p>
                 <button className="mt-2 inline-flex min-h-11 items-center gap-2 font-bold text-primary" onClick={() => speak(p.audio)}>
                   <Volume2 className="size-5" aria-hidden />
-                  {UI.listen[L]}
+                  {t("ui.listen", L)}
                 </button>
               </li>
             ))}
@@ -339,22 +421,22 @@ function HomePage() {
 
       {tab === "letter" && (
         <section>
-          <p className="mb-3 text-muted">{UI.letterHelp[L]}</p>
+          <p className="mb-3 text-muted">{t("ui.letterHelp", L)}</p>
           <textarea
             className="mb-3 min-h-40 w-full rounded-card border border-line bg-surface p-3"
-            placeholder={UI.placeholder[L]}
+            placeholder={t("ui.placeholder", L)}
             value={letter}
             onChange={(e) => setLetter(e.target.value)}
           />
-          <h2 className="mb-2 font-bold">{UI.found[L]}</h2>
+          <h2 className="mb-2 font-bold">{t("ui.found", L)}</h2>
           {hits.length === 0 ? (
-            <p className="mb-4 text-sm text-muted">{UI.none[L]}</p>
+            <p className="mb-4 text-sm text-muted">{t("ui.none", L)}</p>
           ) : (
             <ul className="mb-4 grid gap-2">
               {hits.map((g) => (
                 <li key={g.de} className="rounded-card bg-warn-bg px-4 py-3">
-                  <p className="font-bold text-warn">{g.de} — {g[L]}</p>
-                  <p className="text-sm">{g.why[L]}</p>
+                  <p className="font-bold text-warn">{g.de} — {t(g.tr, L)}</p>
+                  <p className="text-sm">{t(g.why, L)}</p>
                 </li>
               ))}
             </ul>
@@ -364,25 +446,26 @@ function HomePage() {
             href={`mailto:?subject=${encodeURIComponent("Rückfrage zu meinem Schreiben")}&body=${encodeURIComponent(letter)}`}
           >
             <Mail className="size-5" aria-hidden />
-            {UI.mail[L]}
+            {t("ui.mail", L)}
           </a>
-          <h2 className="mb-2 text-lg font-bold">{UI.words[L]}</h2>
+          <h2 className="mb-2 text-lg font-bold">{t("ui.words", L)}</h2>
           <ul className="grid gap-2">
             {GLOSSARY.map((g) => (
               <li key={g.de} className="rounded-card border border-line bg-surface px-4 py-3">
                 <p className="font-bold">{g.de}</p>
-                <p>{g[L]}</p>
-                <p className="text-sm text-muted">{g.why[L]}</p>
+                <p>{t(g.tr, L)}</p>
+                <p className="text-sm text-muted">{t(g.why, L)}</p>
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-sm font-bold text-warn">{UI.warn[L]}</p>
+          <p className="mt-4 text-sm font-bold text-warn">{t("ui.warn", L)}</p>
         </section>
       )}
 
       {tab === "notes" && (
         <section>
-          <p className="mb-3 text-muted">{UI.notesHelp[L]}</p>
+          <p className="mb-3 text-muted">{t("ui.notesHelp", L)}</p>
+          <PhotoUploader lang={L} />
           <form
             className="mb-4 grid gap-2 rounded-card border border-line bg-surface p-4"
             onSubmit={(e) => {
@@ -392,21 +475,21 @@ function HomePage() {
           >
             <input
               className="min-h-11 rounded-lg border border-line bg-bg px-3"
-              placeholder={UI.noteTitle[L]}
+              placeholder={t("ui.noteTitle", L)}
               value={draftTitle}
               onChange={(e) => setDraftTitle(e.target.value)}
             />
             <textarea
               className="min-h-24 rounded-lg border border-line bg-bg p-3"
-              placeholder={UI.noteBody[L]}
+              placeholder={t("ui.noteBody", L)}
               value={draftBody}
               onChange={(e) => setDraftBody(e.target.value)}
             />
             <button className="min-h-12 rounded-card bg-primary font-bold text-primary-fg" type="submit">
-              {UI.add[L]}
+              {t("ui.add", L)}
             </button>
             <label className="inline-flex min-h-12 cursor-pointer items-center justify-center rounded-card border border-line font-bold">
-              {UI.photoAdd[L]}
+              {t("ui.photoAdd", L)}
               <input
                 type="file"
                 accept="image/*"
@@ -417,7 +500,7 @@ function HomePage() {
             </label>
             {photoError && <p className="text-sm font-bold text-warn">{photoError}</p>}
           </form>
-          {s.notes.length === 0 && <p className="text-muted">{UI.noNotes[L]}</p>}
+          {s.notes.length === 0 && <p className="text-muted">{t("ui.noNotes", L)}</p>}
           <ul className="grid gap-3">
             {s.notes.map((n) => (
               <li key={n.id} className="rounded-card border border-line bg-surface p-4">
@@ -428,7 +511,7 @@ function HomePage() {
                   className="mt-2 font-bold text-warn"
                   onClick={() => patch({ notes: s.notes.filter((x) => x.id !== n.id) })}
                 >
-                  {UI.del[L]}
+                  {t("ui.del", L)}
                 </button>
               </li>
             ))}
@@ -439,11 +522,13 @@ function HomePage() {
       {tab === "help" && (
         <section>
           <CityBar city={city} L={L} onChange={() => { setTab("home"); setPicking(true); }} />
-          <p className="mb-4">{UI.helpText[L]}</p>
-          <FrameButton className="mb-3 bg-primary text-primary-fg" title={`${UI.advice[L]} · ${city.name}`} url={adviceSearch(city)} onOpen={openFrame} />
-          <FrameButton className="border border-line bg-surface" title={UI.site[L]} url={citySiteSearch(city)} onOpen={openFrame} />
+          <p className="mb-4">{t("ui.helpText", L)}</p>
+          <FrameButton className="mb-3 bg-primary text-primary-fg" title={`${t("ui.advice", L)} · ${city.name}`} url={adviceSearch(city)} onOpen={openFrame} />
+          <FrameButton className="mb-3 border border-line bg-surface" title={t("ui.book", L)} url={terminSearch(city)} onOpen={openFrame} />
+          <FrameButton className="mb-3 border border-line bg-surface" title={t("ui.forms", L)} url={cityFormsSearch(city)} onOpen={openFrame} />
+          <FrameButton className="border border-line bg-surface" title={t("ui.site", L)} url={cityWebsite(city)} onOpen={openFrame} />
           <Settings s={s} patch={patch} L={L} />
-          <p className="mt-4 text-sm text-muted">{UI.disclaimer[L]} {UI.warn[L]}</p>
+          <p className="mt-4 text-sm text-muted">{t("ui.disclaimer", L)} {t("ui.warn", L)}</p>
         </section>
       )}
 
@@ -452,9 +537,9 @@ function HomePage() {
           <div className="flex h-full w-full max-w-xl flex-col">
             <div className="sticky top-0 z-10 border-b border-line bg-bg px-4 pb-3 pt-4">
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-lg font-bold">{UI.city[L]}</h2>
+                <h2 className="text-lg font-bold">{t("ui.city", L)}</h2>
                 <button className="min-h-11 font-bold text-primary" onClick={() => setPicking(false)}>
-                  {UI.back[L]}
+                  {t("ui.back", L)}
                 </button>
               </div>
               <div className="relative mb-2">
@@ -462,15 +547,15 @@ function HomePage() {
                 <input
                   autoFocus
                   className="min-h-12 w-full rounded-card border border-line bg-surface ps-10 pe-3"
-                  placeholder={UI.pickCity[L]}
+                  placeholder={t("ui.pickCity", L)}
                   value={cityQuery}
                   onChange={(e) => setCityQuery(e.target.value)}
                 />
               </div>
               <label className="block text-sm">
-                {UI.kreis[L]}
+                {t("ui.kreis", L)}
                 <select className="mt-1 min-h-11 w-full rounded-card border border-line bg-surface px-3" value={kreis} onChange={(e) => setKreis(e.target.value)}>
-                  <option value="all">{UI.all[L]}</option>
+                  <option value="all">{t("ui.all", L)}</option>
                   {kreise.map((k) => (
                     <option key={k} value={k}>{k}</option>
                   ))}
@@ -478,7 +563,7 @@ function HomePage() {
               </label>
             </div>
             <div className="flex-1 overflow-auto px-4 py-3">
-              {filtered.length === 0 && <p>{UI.empty[L]}</p>}
+              {filtered.length === 0 && <p>{t("ui.empty", L)}</p>}
               <ul className="grid gap-2">
                 {filtered.map((c) => (
                   <li key={c.name + c.plz}>
@@ -501,80 +586,59 @@ function HomePage() {
         </div>
       )}
 
-      {frame && (
-        <div className="fixed inset-0 z-40 flex flex-col bg-bg pt-safe">
-          <div className="flex items-center gap-3 border-b border-line px-3 py-2">
-            <button className="min-h-11 shrink-0 font-bold text-primary" onClick={() => setFrame(null)}>
-              {UI.back[L]}
-            </button>
-            <p className="min-w-0 flex-1 truncate text-sm font-bold">{frame.title}</p>
-          </div>
-          <div className="h-1 bg-line" aria-hidden>
-            {frameLoading && <div className="h-1 w-1/3 animate-load bg-primary" />}
-          </div>
-          <p className="px-3 py-1 text-sm text-muted">{UI.frameNote[L]}</p>
-          <iframe
-            className="min-h-0 w-full flex-1 border-0 bg-surface"
-            title={frame.title}
-            src={frame.url}
-            referrerPolicy="no-referrer"
-            sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"
-            onLoad={() => setFrameLoading(false)}
-          />
-        </div>
+      <Footer lang={L} onLegal={setLegalPage} onCookieSettings={() => setCookieSettingsOpen(true)} />
+      {consentLoaded && (
+        <CookieBanner
+          consent={cookieConsent}
+          lang={L}
+          onAccept={acceptAllCookies}
+          onReject={rejectOptionalCookies}
+          onSettings={() => setCookieSettingsOpen(true)}
+        />
       )}
+      <CookieSettings
+        open={cookieSettingsOpen}
+        consent={cookieConsent}
+        lang={L}
+        onSave={saveConsent}
+        onClose={() => setCookieSettingsOpen(false)}
+      />
+      {legalPage === "impressum" && <Impressum lang={L} onClose={() => setLegalPage(null)} />}
+      {legalPage === "privacy" && <Datenschutz lang={L} onClose={() => setLegalPage(null)} />}
+      {legalPage === "terms" && <AGB lang={L} onClose={() => setLegalPage(null)} />}
+      {legalPage === "cookies" && <CookieRichtlinie lang={L} onClose={() => setLegalPage(null)} />}
+      <WebView />
 
       <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-safe">
         <ul className="mx-auto grid max-w-xl grid-cols-4">
-          <NavBtn active={tab === "home"} onClick={() => setTab("home")} label={UI.home[L]} icon={<Home className="size-5" />} />
-          <NavBtn active={tab === "letter"} onClick={() => setTab("letter")} label={UI.letter[L]} icon={<BookOpen className="size-5" />} />
-          <NavBtn active={tab === "notes"} onClick={() => setTab("notes")} label={UI.notes[L]} icon={<FolderOpen className="size-5" />} />
-          <NavBtn active={tab === "help"} onClick={() => setTab("help")} label={UI.help[L]} icon={<LifeBuoy className="size-5" />} />
+          <NavBtn active={tab === "home"} onClick={() => setTab("home")} label={t("ui.home", L)} icon={<Home className="size-5" />} />
+          <NavBtn active={tab === "letter"} onClick={() => setTab("letter")} label={t("ui.letter", L)} icon={<BookOpen className="size-5" />} />
+          <NavBtn active={tab === "notes"} onClick={() => setTab("notes")} label={t("ui.notes", L)} icon={<FolderOpen className="size-5" />} />
+          <NavBtn active={tab === "help"} onClick={() => setTab("help")} label={t("ui.help", L)} icon={<LifeBuoy className="size-5" />} />
         </ul>
       </nav>
     </div>
   );
 }
 
-function FrameButton({
-  title,
-  url,
-  onOpen,
-  className,
-}: {
-  title: string;
-  url: string;
-  onOpen: (v: { url: string; title: string }) => void;
-  className: string;
-}) {
+function FrameButton({ title, url, onOpen, className }: { title: string; url: string; onOpen: (v: { url: string; title: string }) => void; className: string }) {
   return (
-    <button
-      type="button"
-      className={`inline-flex min-h-12 w-full items-center justify-center rounded-card px-4 font-bold ${className}`}
-      onClick={() => onOpen({ url, title })}
-    >
+    <button type="button" className={`inline-flex min-h-12 w-full items-center justify-center rounded-card px-4 font-bold ${className}`} onClick={() => onOpen({ url, title })}>
       {title}
     </button>
   );
-}
-
-function labelFor(tab: Tab, L: Lang) {
-  if (tab === "letter") return UI.letterTitle[L];
-  if (tab === "notes") return UI.notes[L];
-  if (tab === "help") return UI.help[L];
-  return UI.app[L];
 }
 
 function CityBar({ city, L, onChange }: { city: City; L: Lang; onChange: () => void }) {
   return (
     <div className="mb-4 flex items-center justify-between gap-3 rounded-card bg-soft px-4 py-3">
       <div>
-        <p className="text-sm text-muted">{UI.city[L]}</p>
+        <p className="text-sm text-muted">{t("ui.city", L)}</p>
         <p className="font-bold">{city.name}</p>
         <p className="text-sm">PLZ {city.plz}</p>
       </div>
       <button className="min-h-11 font-bold text-primary" onClick={onChange}>
-        {UI.change[L]}
+        {t("ui.change", L)}
       </button>
     </div>
   );
@@ -583,7 +647,7 @@ function CityBar({ city, L, onChange }: { city: City; L: Lang; onChange: () => v
 function Settings({ s, patch, L }: { s: Saved; patch: (p: Partial<Saved>) => void; L: Lang }) {
   return (
     <div className="mt-6 rounded-card border border-line bg-surface p-4">
-      <p className="mb-2 font-bold">{UI.size[L]}</p>
+      <p className="mb-2 font-bold">{t("ui.size", L)}</p>
       <div className="mb-4 flex gap-2">
         {(["sm", "md", "lg"] as Size[]).map((size) => (
           <button
@@ -595,16 +659,16 @@ function Settings({ s, patch, L }: { s: Saved; patch: (p: Partial<Saved>) => voi
           </button>
         ))}
       </div>
-      <p className="mb-2 font-bold">{UI.theme[L]}</p>
+      <p className="mb-2 font-bold">{t("ui.theme", L)}</p>
       <div className="flex gap-2">
         <button className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg border font-bold ${s.theme === "light" ? "border-primary bg-primary text-primary-fg" : "border-line"}`} onClick={() => patch({ theme: "light" })}>
-          <Sun className="size-4" aria-hidden /> {UI.light[L]}
+          <Sun className="size-4" aria-hidden /> {t("ui.light", L)}
         </button>
         <button className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg border font-bold ${s.theme === "dark" ? "border-primary bg-primary text-primary-fg" : "border-line"}`} onClick={() => patch({ theme: "dark" })}>
-          <Moon className="size-4" aria-hidden /> {UI.dark[L]}
+          <Moon className="size-4" aria-hidden /> {t("ui.dark", L)}
         </button>
         <button className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg border font-bold ${s.theme === "contrast" ? "border-primary bg-primary text-primary-fg" : "border-line"}`} onClick={() => patch({ theme: "contrast" })}>
-          <Contrast className="size-4" aria-hidden /> {UI.contrast[L]}
+          <Contrast className="size-4" aria-hidden /> {t("ui.contrast", L)}
         </button>
       </div>
     </div>
@@ -614,10 +678,7 @@ function Settings({ s, patch, L }: { s: Saved; patch: (p: Partial<Saved>) => voi
 function NavBtn({ active, onClick, label, icon }: { active: boolean; onClick: () => void; label: string; icon: ReactNode }) {
   return (
     <li>
-      <button
-        className={`flex min-h-16 w-full flex-col items-center justify-center gap-1 text-xs font-bold ${active ? "text-primary" : "text-muted"}`}
-        onClick={onClick}
-      >
+      <button className={`flex min-h-16 w-full flex-col items-center justify-center gap-1 text-xs font-bold ${active ? "text-primary" : "text-muted"}`} onClick={onClick}>
         {icon}
         {label}
       </button>

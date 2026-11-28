@@ -1,6 +1,8 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
+import { LanguageProvider } from "@/components/LanguageProvider";
+import { useLangStore } from "@/lib/i18n";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "Brandenburg Helfer";
@@ -22,18 +24,23 @@ export const Route = createRootRoute({
       { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
     ],
   }),
-  component: () => (
-    <html lang="de" suppressHydrationWarning>
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        <PreviewHostBridge />
-        <AuthProvider>
-          <Outlet />
-        </AuthProvider>
-        <Scripts />
-      </body>
-    </html>
-  ),
+  component: () => {
+    const lang = useLangStore((state) => state.lang);
+    return (
+      <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
+        <head>
+          <HeadContent />
+        </head>
+        <body>
+          <PreviewHostBridge />
+          <AuthProvider>
+            <LanguageProvider>
+              <Outlet />
+            </LanguageProvider>
+          </AuthProvider>
+          <Scripts />
+        </body>
+      </html>
+    );
+  },
 });

@@ -357,8 +357,23 @@ export const CITIES: City[] = [
   { name: "Gransee Ort", plz: "16775", kreis: "Oberhavel" },
 ];
 
+/** Direct city websites we are confident about. Every other city falls back to
+ * a Google search so we never invent a URL. */
+const CITY_WEBSITES: Record<string, string> = {
+  Potsdam: "https://www.potsdam.de",
+  "Cottbus / Chóśebuz": "https://www.cottbus.de",
+};
+
+export function cityWebsite(city: City) {
+  return CITY_WEBSITES[city.name] ?? "https://www.google.com/search?q=" + encodeURIComponent(`Stadt ${city.name} offizielle Website`);
+}
+
 export function terminSearch(city: City) {
   return "https://www.google.com/search?q=" + encodeURIComponent(`Bürgeramt Termin ${city.name} Brandenburg`);
+}
+
+export function cityFormsSearch(city: City) {
+  return "https://www.google.com/search?q=" + encodeURIComponent(`Bürgeramt Anmeldung Formular ${city.name} Brandenburg`);
 }
 
 export function citySiteSearch(city: City) {
