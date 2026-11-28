@@ -1,6 +1,4 @@
 import { useEffect, useState } from "react";
-import { createWorker } from "tesseract.js";
-import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { FileText, Trash2, Upload } from "lucide-react";
 import { t, type Lang } from "@/lib/i18n";
@@ -66,8 +64,9 @@ async function removeDocument(id: string): Promise<void> {
 
 async function extractText(file: Blob, type: string): Promise<string> {
   if (type === "application/pdf") {
-    GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
-    const pdf = await getDocument({ data: await file.arrayBuffer() }).promise;
+    const pdfjs = await import("pdfjs-dist");
+    pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+    const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
     const pages: string[] = [];
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
       const page = await pdf.getPage(pageNumber);
@@ -77,6 +76,7 @@ async function extractText(file: Blob, type: string): Promise<string> {
     return pages.join("\n").trim();
   }
 
+  const { createWorker } = await import("tesseract.js");
   const worker = await createWorker("deu+eng");
   try {
     const result = await worker.recognize(file);
@@ -141,9 +141,12 @@ function PdfPreview({ blob, name }: { blob: Blob; name: string }) {
   useEffect(() => {
     if (!canvas || failed) return;
     let active = true;
-    GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
     blob.arrayBuffer()
-      .then((data) => getDocument({ data }).promise)
+      .then(async (data) => {
+        const pdfjs = await import("pdfjs-dist");
+        pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+        return pdfjs.getDocument({ data }).promise;
+      })
       .then(async (pdf) => {
         const page = await pdf.getPage(1);
         const viewport = page.getViewport({ scale: 0.45 });
@@ -182,6 +185,7 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
     try {
       const extractedText = await extractText(document.blob, document.type);
       await onChange({ ...document, extractedText, translatedText: undefined, translatedLang: undefined });
+      if (!extractedText) setError(t("upload.noText", lang));
     } catch {
       setError(t("upload.ocrError", lang));
     } finally {
@@ -236,9 +240,6 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
               <h3 className="mb-1 font-bold">{t("upload.translate", lang)}</h3>
               <p className="whitespace-pre-wrap text-sm">{document.translatedText}</p>
             </div>
-          )}
-          {document.translatedText && document.translatedLang !== lang && (
-            <p className="text-sm text-muted">{t("upload.translate", lang)}: {t("upload.translateError", lang)}</p>
           )}
         </>
       )}

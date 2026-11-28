@@ -1061,7 +1061,7 @@ export const DICT: Record<string, L5> = {
   },
   "legal.impressum.title": { de: "Impressum", en: "Legal notice" },
   "legal.privacy.title": { de: "Datenschutzerklärung", en: "Privacy policy" },
-  "legal.terms.title": { de: "Nutzungsbedingungen", en: "Terms of service" },
+  "legal.terms.title": { de: "AGB", en: "Terms of service" },
   "legal.cookies.title": { de: "Cookie-Richtlinie", en: "Cookie policy" },
   "legal.operator": {
     de: "Verantwortliche Person: Die Angaben zur verantwortlichen Person, Anschrift und Kontakt fehlen derzeit und müssen vor einem offiziellen Betrieb ergänzt werden. Es werden keine Kontaktdaten erfunden.",
@@ -1077,8 +1077,8 @@ export const DICT: Record<string, L5> = {
     en: "The app stores language, city, preferences, checklists, notes and uploaded documents locally in the browser (localStorage and IndexedDB). There are no accounts or app server storing this content.",
   },
   "legal.privacy.basis": {
-    de: "Die lokale Speicherung erfolgt zur Bereitstellung der ausdrücklich angeforderten Funktionen. Optionale Cookies für Analyse oder Marketing werden nicht gesetzt.",
-    en: "Local storage is used to provide features you explicitly request. No optional analytics or marketing cookies are set.",
+    de: "Die lokale Speicherung erfolgt zur Bereitstellung der ausdrücklich angeforderten Funktionen. Die Übermittlung an Google Translate erfolgt ausschließlich nach separater Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die jederzeit widerrufen werden kann. Optionale Analyse- oder Marketing-Cookies werden nicht gesetzt.",
+    en: "Local storage provides features you explicitly request. Text is sent to Google Translate only after separate consent (GDPR Art. 6(1)(a)), which can be withdrawn at any time. No optional analytics or marketing cookies are set.",
   },
   "legal.privacy.retention": {
     de: "Lokale Daten bleiben gespeichert, bis Sie sie in Ihrem Browser löschen oder die App-Daten entfernen. Dokumente können in der Notizansicht einzeln gelöscht werden.",
@@ -1161,7 +1161,7 @@ export const DICT: Record<string, L5> = {
     de: "Diese Prototype-Version setzt keine HTTP-Cookies und verwendet keine Analyse- oder Marketing-Tracker. Der Browser speichert notwendige App-Daten lokal.",
     en: "This prototype does not set HTTP cookies or use analytics or marketing trackers. The browser stores necessary app data locally.",
   },
-  "legal.disclaimer": { de: "Keine Rechtsberatung. Keine offizielle Übersetzung. Kein Behördenangebot.", en: "Not legal advice. Not an official translation. Not a government service." },
+  "legal.disclaimer": { de: "Keine Rechtsberatung. Keine offizielle Übersetzung. Kein Behördenangebot.", en: "Not legal advice. Not an official translation. Not a government service.", ru: "Не юридическая консультация. Не официальный перевод. Не государственная услуга.", uk: "Не юридична консультація. Не офіційний переклад. Не державна послуга.", ar: "ليست استشارة قانونية. ليست ترجمة رسمية. ليست خدمة حكومية." },
   "cookie.settings.button": { de: "Einstellungen", en: "Settings", ru: "Настройки", uk: "Налаштування", ar: "الإعدادات" },
   "cookie.settings.cancel": { de: "Abbrechen", en: "Cancel", ru: "Отмена", uk: "Скасувати", ar: "إلغاء" },
   "cookie.banner.close": { de: "Schließen", en: "Close", ru: "Закрыть", uk: "Закрити", ar: "إغلاق" },
@@ -1216,7 +1216,9 @@ function loadLang(): Lang {
   try {
     const raw = localStorage.getItem(LANG_KEY) ?? localStorage.getItem(LEGACY_LANG_KEY);
     if (raw && LANGS.some((l) => l.code === raw)) return raw as Lang;
-  } catch {}
+  } catch {
+    return "de";
+  }
   return "de";
 }
 
@@ -1239,6 +1241,8 @@ export const useLangStore = create<LangState>((set) => ({
     }
     try {
       localStorage.setItem(LANG_KEY, lang);
-    } catch {}
+    } catch {
+      return;
+    }
   },
 }));

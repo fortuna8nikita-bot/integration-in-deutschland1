@@ -1,5 +1,4 @@
 import { LegalPageLayout } from "@/pages/LegalPageLayout";
-import type { LegalPageId } from "@/pages/types";
 import type { Lang } from "@/lib/i18n";
 
 export function Impressum({ lang, onClose }: { lang: Lang; onClose: () => void }) {
@@ -15,5 +14,3 @@ export function Impressum({ lang, onClose }: { lang: Lang; onClose: () => void }
     />
   );
 }
-
-export const impressumPageId: LegalPageId = "impressum";

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { t, type Lang } from "@/lib/i18n";
-import { createConsent, type CookieConsent } from "@/components/CookieBanner";
+import { createConsent, type CookieConsent } from "@/lib/cookie-consent";
 
 type OptionalCategory = "analytics" | "marketing" | "functional";
 

@@ -24,23 +24,25 @@ export const Route = createRootRoute({
       { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
     ],
   }),
-  component: () => {
-    const lang = useLangStore((state) => state.lang);
-    return (
-      <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
-        <head>
-          <HeadContent />
-        </head>
-        <body>
-          <PreviewHostBridge />
-          <AuthProvider>
-            <LanguageProvider>
-              <Outlet />
-            </LanguageProvider>
-          </AuthProvider>
-          <Scripts />
-        </body>
-      </html>
-    );
-  },
+  component: RootDocument,
 });
+
+function RootDocument() {
+  const lang = useLangStore((state) => state.lang);
+  return (
+    <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        <PreviewHostBridge />
+        <AuthProvider>
+          <LanguageProvider>
+            <Outlet />
+          </LanguageProvider>
+        </AuthProvider>
+        <Scripts />
+      </body>
+    </html>
+  );
+}

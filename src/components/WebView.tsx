@@ -1,28 +1,7 @@
-import { create } from "zustand";
 import { useEffect, useState } from "react";
 import { ExternalLink, X } from "lucide-react";
 import { t, useLangStore } from "@/lib/i18n";
-
-type OpenPage = { url: string; title: string } | null;
-type WebViewState = { page: OpenPage; setPage: (page: OpenPage) => void };
-
-const useWebViewStore = create<WebViewState>((set) => ({
-  page: null,
-  setPage: (page) => set({ page }),
-}));
-
-export function openUrl(url: string, options?: { title?: string }) {
-  try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== "https:") return;
-    useWebViewStore.getState().setPage({
-      url: parsed.toString(),
-      title: options?.title?.trim() || parsed.hostname,
-    });
-  } catch {
-    return;
-  }
-}
+import { useWebViewStore } from "@/lib/webview";
 
 export function WebView() {
   const page = useWebViewStore((state) => state.page);
@@ -50,7 +29,7 @@ export function WebView() {
           {t("ui.back", lang)}
         </button>
         <p className="min-w-0 flex-1 truncate text-sm font-bold">{page.title}</p>
-        <a className="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-bold text-primary" href={page.url} target="_blank" rel="noreferrer">
+        <a className="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-bold text-primary" href={page.url} target="_blank" rel="noreferrer" title={t("webview.external", lang)}>
           <ExternalLink className="size-4" aria-hidden />
           <span className="sr-only">{t("webview.external", lang)}</span>
         </a>

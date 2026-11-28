@@ -17,10 +17,12 @@ import {
 import { CITIES, adviceSearch, cityFormsSearch, cityWebsite, terminSearch, type City } from "@/data/cities";
 import { DOCS, GLOSSARY, PHRASES, SERVICES, type ServiceId } from "@/data/content";
 import { Lang, LANGS, t, useLangStore } from "@/lib/i18n";
-import { WebView, openUrl } from "@/components/WebView";
+import { WebView } from "@/components/WebView";
+import { openUrl } from "@/lib/webview";
 import { PhotoUploader } from "@/components/PhotoUploader";
-import { CookieBanner, createConsent, loadConsent, type CookieConsent } from "@/components/CookieBanner";
+import { CookieBanner } from "@/components/CookieBanner";
 import { CookieSettings } from "@/components/CookieSettings";
+import { createConsent, loadConsent, type CookieConsent } from "@/lib/cookie-consent";
 import { Footer } from "@/components/Footer";
 import { Impressum } from "@/pages/Impressum";
 import { Datenschutz } from "@/pages/Datenschutz";
@@ -96,7 +98,9 @@ function HomePage() {
     setGuideOpen(false);
     try {
       localStorage.setItem(GUIDE_KEY, "true");
-    } catch {}
+    } catch {
+      return;
+    }
   }
 
   useEffect(() => {
@@ -104,7 +108,9 @@ function HomePage() {
     setReady(true);
     try {
       if (localStorage.getItem(GUIDE_KEY) === "true" || localStorage.getItem(LEGACY_GUIDE_KEY) === "1") setGuideOpen(false);
-    } catch {}
+    } catch {
+      return;
+    }
   }, []);
 
   useEffect(() => {
@@ -213,7 +219,9 @@ function HomePage() {
     setCookieSettingsOpen(false);
     try {
       localStorage.setItem("cookie_consent", JSON.stringify(consent));
-    } catch {}
+    } catch {
+      return;
+    }
   }
 
   function acceptAllCookies() {
@@ -242,7 +250,7 @@ function HomePage() {
             <button className="min-h-11 shrink-0 font-bold text-primary" onClick={() => {
               setTab("home");
               setGuideOpen(true);
-              try { localStorage.removeItem(GUIDE_KEY); } catch {}
+              try { localStorage.removeItem(GUIDE_KEY); } catch { return; }
             }}>
               {t("guide.reopen", L)}
             </button>
