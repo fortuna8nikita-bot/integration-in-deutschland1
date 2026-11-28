@@ -427,6 +427,7 @@ function HomePage() {
       {tab === "letter" && (
         <section>
           <p className="mb-3 text-muted">{t("ui.letterHelp", L)}</p>
+          <PhotoUploader lang={L} />
           <textarea
             className="mb-3 min-h-40 w-full rounded-card border border-line bg-surface p-3"
             placeholder={t("ui.placeholder", L)}
