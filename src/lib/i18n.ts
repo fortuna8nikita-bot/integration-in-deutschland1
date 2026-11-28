@@ -1076,6 +1076,10 @@ export const DICT: Record<string, L5> = {
     de: "Die App speichert Sprache, Stadt, Einstellungen, Checklisten, Notizen und hochgeladene Dokumente lokal im Browser (localStorage und IndexedDB). Es gibt keine Konten und keinen eigenen Server für diese Inhalte.",
     en: "The app stores language, city, preferences, checklists, notes and uploaded documents locally in the browser (localStorage and IndexedDB). There are no accounts or app server storing this content.",
   },
+  "legal.privacy.art": {
+    de: "Datenschutzhinweise nach Art. 13 und 14 DSGVO. Die verantwortliche Stelle muss vor einem offiziellen Betrieb mit vollständigen Kontaktdaten benannt werden.",
+    en: "Privacy information under GDPR Articles 13 and 14. The controller must be identified with complete contact details before official operation.",
+  },
   "legal.privacy.basis": {
     de: "Die lokale Speicherung erfolgt zur Bereitstellung der ausdrücklich angeforderten Funktionen. Die Übermittlung an Google Translate erfolgt ausschließlich nach separater Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die jederzeit widerrufen werden kann. Optionale Analyse- oder Marketing-Cookies werden nicht gesetzt.",
     en: "Local storage provides features you explicitly request. Text is sent to Google Translate only after separate consent (GDPR Art. 6(1)(a)), which can be withdrawn at any time. No optional analytics or marketing cookies are set.",

@@ -230,6 +230,10 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
             <p className="whitespace-pre-wrap text-sm">{summaryFor(document.extractedText, lang)}</p>
             <p className="mt-2 text-xs text-muted">{t("upload.explainHint", lang)}</p>
           </div>
+          <details className="rounded-lg border border-line p-3">
+            <summary className="cursor-pointer font-bold">{t("upload.text", lang)}</summary>
+            <p className="mt-2 whitespace-pre-wrap text-sm">{document.extractedText}</p>
+          </details>
           <label className="flex items-start gap-2 text-sm">
             <input className="mt-1 size-4 accent-primary" type="checkbox" checked={translateConsent} onChange={(event) => setTranslateConsent(event.target.checked)} />
             <span>{t("upload.consent", lang)}</span>

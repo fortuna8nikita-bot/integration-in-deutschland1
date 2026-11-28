@@ -8,6 +8,7 @@ export function Datenschutz({ lang, onClose }: { lang: Lang; onClose: () => void
       lang={lang}
       onClose={onClose}
       sections={[
+        { body: "legal.privacy.art" },
         { heading: "legal.operator.heading", body: "legal.operator" },
         { heading: "legal.data.heading", body: "legal.privacy.data" },
         { heading: "legal.basis.heading", body: "legal.privacy.basis" },
