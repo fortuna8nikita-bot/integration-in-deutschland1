@@ -119,12 +119,21 @@ export async function translateDocumentText(
   lang: Lang,
   fetcher: typeof fetch = fetch,
 ): Promise<string> {
-  const chunks = chunksOf(text);
-  if (chunks.length === 0) throw new DocumentTranslationError("empty");
+  if (text.length > MAX_SOURCE_LENGTH) throw new DocumentTranslationError("tooLong");
+  const paragraphs = text
+    .replace(/\r\n?/gu, "\n")
+    .split(/\n\s*\n/gu)
+    .map((paragraph) => paragraph.replace(/\s*\n\s*/gu, " ").trim())
+    .filter(Boolean);
+  if (paragraphs.length === 0) throw new DocumentTranslationError("empty");
 
-  const translated: string[] = [];
-  for (const chunk of chunks) {
-    translated.push(await translateChunk(chunk, lang, fetcher));
+  const translatedParagraphs: string[] = [];
+  for (const paragraph of paragraphs) {
+    const translatedChunks: string[] = [];
+    for (const chunk of chunksOf(paragraph)) {
+      translatedChunks.push(await translateChunk(chunk, lang, fetcher));
+    }
+    translatedParagraphs.push(translatedChunks.join(" "));
   }
-  return translated.join(" ");
+  return translatedParagraphs.join("\n\n");
 }

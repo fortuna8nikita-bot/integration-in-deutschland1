@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
-import { FileText, Trash2, Upload } from "lucide-react";
+import { ExternalLink, FileText, Trash2, Upload, X } from "lucide-react";
 import { t, type Lang } from "@/lib/i18n";
 import { DocumentTranslationError, translateDocumentText } from "@/lib/document-translation";
+import { summarizeDocument } from "@/lib/document-summary";
 
 const DB_NAME = "brandenburg-helfer-documents";
 const STORE_NAME = "documents";
@@ -63,7 +64,7 @@ async function removeDocument(id: string): Promise<void> {
   });
 }
 
-async function extractText(file: Blob, type: string): Promise<string> {
+async function extractText(file: Blob, type: string, lang: Lang): Promise<string> {
   if (type === "application/pdf") {
     const pdfjs = await import("pdfjs-dist");
     pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
@@ -72,32 +73,30 @@ async function extractText(file: Blob, type: string): Promise<string> {
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
       const page = await pdf.getPage(pageNumber);
       const content = await page.getTextContent();
-      pages.push(content.items.map((item) => ("str" in item ? item.str : "")).join(" "));
+      const pageText = content.items.map((item) => {
+        if (!("str" in item)) return "";
+        return `${item.str}${"hasEOL" in item && item.hasEOL ? "\n" : " "}`;
+      }).join("").trim();
+      pages.push(pageText);
     }
     return pages.join("\n").trim();
   }
 
   const { createWorker } = await import("tesseract.js");
-  const worker = await createWorker("deu+eng");
+  const ocrLanguages: Record<Lang, string> = {
+    de: "deu+eng",
+    en: "eng+deu",
+    ru: "rus+deu",
+    uk: "ukr+deu",
+    ar: "ara+deu",
+  };
+  const worker = await createWorker(ocrLanguages[lang]);
   try {
     const result = await worker.recognize(file);
     return result.data.text.trim();
   } finally {
     await worker.terminate();
   }
-}
-
-function summaryFor(text: string, lang: Lang): string {
-  const normalized = text.toLowerCase();
-  const points = [
-    /frist|bis zum|deadline|fällig|spätestens/.test(normalized) ? t("upload.point.deadline", lang) : "",
-    /termin|appointment|vorladung|einladung/.test(normalized) ? t("upload.point.appointment", lang) : "",
-    /zahlung|betrag|euro|€|kosten|payment/.test(normalized) ? t("upload.point.payment", lang) : "",
-    /nachweis|unterlagen|dokument|einreichen|beifügen/.test(normalized) ? t("upload.point.documents", lang) : "",
-  ].filter(Boolean);
-  if (points.length === 0) points.push(t("upload.point.generic", lang));
-  const excerpt = text.replace(/\s+/g, " ").trim().slice(0, 360);
-  return `${points.join(" ")}\n\n${excerpt}`;
 }
 
 function DocumentPreview({ document }: { document: SavedDocument }) {
@@ -156,6 +155,37 @@ function PdfPreview({ blob, name }: { blob: Blob; name: string }) {
   return <canvas ref={setCanvas} aria-label={name} className="max-h-40 max-w-full rounded-lg bg-soft object-contain" />;
 }
 
+function DocumentViewer({ document, lang, onClose }: { document: SavedDocument; lang: Lang; onClose: () => void }) {
+  const [url, setUrl] = useState("");
+
+  useEffect(() => {
+    const objectUrl = URL.createObjectURL(document.blob);
+    setUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [document.blob]);
+
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col bg-bg pt-safe" role="dialog" aria-modal="true" aria-label={document.name}>
+      <header className="flex min-h-14 items-center gap-3 border-b border-line px-3 py-2">
+        <button className="inline-flex min-h-11 shrink-0 items-center gap-2 font-bold text-primary" onClick={onClose}>
+          <X className="size-5" aria-hidden />
+          {t("upload.close", lang)}
+        </button>
+        <p className="min-w-0 flex-1 truncate text-sm font-bold">{document.name}</p>
+        {url && <a className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line px-3 text-sm font-bold" href={url} target="_blank" rel="noreferrer">
+          <ExternalLink className="size-4" aria-hidden />
+          {t("upload.openExternal", lang)}
+        </a>}
+      </header>
+      <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto p-2">
+        {url && (document.type.startsWith("image/")
+          ? <img className="max-h-full max-w-full object-contain" src={url} alt={document.name} />
+          : <iframe className="h-full w-full border-0 bg-surface" title={document.name} src={url} />)}
+      </div>
+    </div>
+  );
+}
+
 function DocumentCard({ document, lang, onChange, onDelete }: {
   document: SavedDocument;
   lang: Lang;
@@ -165,12 +195,13 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [translateConsent, setTranslateConsent] = useState(false);
+  const [viewerOpen, setViewerOpen] = useState(false);
 
   async function explain() {
     setBusy(true);
     setError("");
     try {
-      const extractedText = await extractText(document.blob, document.type);
+      const extractedText = await extractText(document.blob, document.type, lang);
       await onChange({ ...document, extractedText, translatedText: undefined, translatedLang: undefined });
       if (!extractedText) setError(t("upload.noText", lang));
     } catch {
@@ -200,9 +231,14 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
     }
   }
 
+  const summary = document.extractedText ? summarizeDocument(document.extractedText, lang, t) : null;
+
   return (
     <li className="grid gap-3 rounded-card border border-line bg-surface p-3">
-      <DocumentPreview document={document} />
+      <button className="grid gap-2 text-start" type="button" onClick={() => setViewerOpen(true)} aria-label={`${t("upload.open", lang)}: ${document.name}`}>
+        <DocumentPreview document={document} />
+        <span className="text-sm font-bold text-primary">{t("upload.open", lang)}</span>
+      </button>
       <p className="break-words font-bold">{document.name}</p>
       <div className="flex flex-wrap gap-2">
         <button className="min-h-11 rounded-lg bg-primary px-3 font-bold text-primary-fg disabled:opacity-60" disabled={busy} onClick={explain}>
@@ -216,11 +252,14 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
           <span className="sr-only">{t("upload.remove", lang)}</span>
         </button>
       </div>
-      {document.extractedText && (
+      {document.extractedText && summary && (
         <>
-          <div className="rounded-lg bg-soft p-3">
+          <div className="rounded-lg bg-soft p-3" lang={lang}>
             <h3 className="mb-1 font-bold">{t("upload.summary", lang)}</h3>
-            <p className="whitespace-pre-wrap text-sm">{summaryFor(document.extractedText, lang)}</p>
+            <p className="mb-2 font-bold">{summary.kind}</p>
+            <ul className="list-disc space-y-1 ps-5 text-sm">
+              {summary.points.map((point, index) => <li key={`${index}-${point}`}>{point}</li>)}
+            </ul>
             <p className="mt-2 text-xs text-muted">{t("upload.explainHint", lang)}</p>
           </div>
           <details className="rounded-lg border border-line p-3">
@@ -233,7 +272,7 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
           </label>
           <p className="text-xs text-muted">{t("upload.translateNotice", lang)}</p>
           {document.translatedText && document.translatedLang === lang && (
-            <div className="rounded-lg border border-line p-3">
+            <div className="rounded-lg border border-line p-3" lang={lang}>
               <h3 className="mb-1 font-bold">{t("upload.translate", lang)}</h3>
               <p className="whitespace-pre-wrap text-sm">{document.translatedText}</p>
             </div>
@@ -241,6 +280,7 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
         </>
       )}
       {error && <p className="text-sm font-bold text-warn" role="alert">{error}</p>}
+      {viewerOpen && <DocumentViewer document={document} lang={lang} onClose={() => setViewerOpen(false)} />}
     </li>
   );
 }

@@ -39,6 +39,15 @@ test("splits long documents into service-sized chunks", async () => {
   assert.equal(result, Array(chunks.length).fill("ترجمة").join(" "));
 });
 
+test("preserves paragraph breaks in translated text", async () => {
+  const result = await translateDocumentText("First section\n\nSecond section", "ru", async (input) => {
+    const url = new URL(String(input));
+    return Response.json({ responseStatus: 200, responseData: { translatedText: `translated:${url.searchParams.get("q")}` } });
+  });
+
+  assert.equal(result, "translated:First section\n\ntranslated:Second section");
+});
+
 test("reports provider quota and offline errors", async () => {
   await assert.rejects(
     translateDocumentText("Hello", "ru", async () => new Response("", { status: 429 })),
