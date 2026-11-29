@@ -1,5 +1,5 @@
 import { LegalPageLayout } from "@/pages/LegalPageLayout";
-import type { Lang } from "@/lib/i18n";
+import { t, type Lang } from "@/lib/i18n";
 import { ISSUES_URL } from "@/data/operator";
 
 export function Barrierefreiheit({ lang }: { lang: Lang }) {
@@ -23,11 +23,18 @@ export function Barrierefreiheit({ lang }: { lang: Lang }) {
           ],
         },
         { heading: "legal.a11y.method.heading", body: "legal.a11y.method" },
-        { heading: "legal.a11y.feedback.heading", body: "legal.a11y.feedback" },
-        { heading: "legal.a11y.enforcement.heading", body: "legal.a11y.enforcement" },
       ]}
-    >
-      <a className="sr-only" href={ISSUES_URL}>GitHub Issues</a>
-    </LegalPageLayout>
+      after={<>
+      <section>
+        <h2 className="mb-1 font-bold">{t("legal.a11y.feedback.heading", lang)}</h2>
+        <p className="text-sm leading-relaxed">{t("legal.a11y.feedback", lang)}</p>
+        <a className="inline-flex min-h-11 items-center font-bold text-primary underline" href={ISSUES_URL} target="_blank" rel="noreferrer">GitHub Issues</a>
+      </section>
+      <section>
+        <h2 className="mb-1 font-bold">{t("legal.a11y.enforcement.heading", lang)}</h2>
+        <p className="text-sm leading-relaxed">{t("legal.a11y.enforcement", lang)}</p>
+      </section>
+      </>}
+    />
   );
 }

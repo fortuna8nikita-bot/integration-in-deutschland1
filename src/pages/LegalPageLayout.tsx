@@ -5,11 +5,12 @@ import { t, type Lang } from "@/lib/i18n";
 
 export type LegalSection = { heading?: string; body: string; list?: string[] };
 
-export function LegalPageLayout({ title, sections, lang, children }: {
+export function LegalPageLayout({ title, sections, lang, children, after }: {
   title: string;
   sections: LegalSection[];
   lang: Lang;
   children?: ReactNode;
+  after?: ReactNode;
 }) {
   return (
     <main id="main" className="mx-auto min-h-screen max-w-xl px-4 pb-10 pt-4">
@@ -31,6 +32,7 @@ export function LegalPageLayout({ title, sections, lang, children }: {
             )}
           </section>
         ))}
+        {after}
         <p className="border-t border-line pt-4 text-sm font-bold text-muted">{t("legal.disclaimer", lang)}</p>
       </div>
     </main>
