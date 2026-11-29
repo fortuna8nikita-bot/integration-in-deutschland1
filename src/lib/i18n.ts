@@ -1294,7 +1294,7 @@ export const DICT: Record<string, L5> = {
   "cookie.settings.button": { de: "Einstellungen", en: "Settings", ru: "Настройки", uk: "Налаштування", ar: "الإعدادات" },
   "cookie.settings.cancel": { de: "Abbrechen", en: "Cancel", ru: "Отмена", uk: "Скасувати", ar: "إلغاء" },
   "cookie.banner.close": { de: "Schließen", en: "Close", ru: "Закрыть", uk: "Закрити", ar: "إغلاق" },
-  "footer.legal": { de: "Rechtliches", en: "Legal" },
+  "footer.legal": { de: "Rechtliches", en: "Legal", ru: "Правовая информация", uk: "Правова інформація", ar: "معلومات قانونية" },
   "upload.title": { de: "Dokument erklären", en: "Explain a document", ru: "Объяснить документ", uk: "Пояснити документ", ar: "شرح المستند" },
   "upload.open": { de: "Dokument öffnen", en: "Open document", ru: "Открыть документ", uk: "Відкрити документ", ar: "فتح المستند" },
   "upload.close": { de: "Schließen", en: "Close", ru: "Закрыть", uk: "Закрити", ar: "إغلاق" },
@@ -1347,6 +1347,113 @@ export const DICT: Record<string, L5> = {
   "upload.translateNotice": { de: "Der erkannte Text wird nur mit Ihrer Zustimmung an MyMemory übermittelt.", en: "Extracted text is sent to MyMemory only with your consent.", ru: "Распознанный текст будет отправлен в MyMemory только с вашего согласия.", uk: "Розпізнаний текст буде надіслано до MyMemory лише за вашою згодою.", ar: "لن يُرسل النص المستخرج إلى MyMemory إلا بموافقتك." },
   "webview.external": { de: "In externem Browser öffnen", en: "Open in external browser", ru: "Открыть во внешнем браузере", uk: "Відкрити у зовнішньому браузері", ar: "فتح في متصفح خارجي" },
   "webview.note": { de: "Falls die Seite hier nicht lädt, können Sie die Originalseite extern öffnen.", en: "If the page does not load here, open the original site externally.", ru: "Если страница здесь не загрузится, откройте оригинальный сайт во внешнем браузере.", uk: "Якщо сторінка тут не завантажиться, відкрийте оригінальний сайт у зовнішньому браузері.", ar: "إذا لم تُحمّل الصفحة هنا، يمكنك فتح الموقع الأصلي في متصفح خارجي." },
+
+  // ---------- 0.2 ----------
+  "meta.description": {
+    de: "Einfache Hilfe für Anmeldung, Ummeldung und Behörden in Brandenburg.",
+    en: "Simple help with registration and public offices in Brandenburg.",
+    ru: "Простая помощь с регистрацией и ведомствами в Бранденбурге.",
+    uk: "Проста допомога з реєстрацією та установами в Бранденбурзі.",
+    ar: "مساعدة بسيطة في التسجيل والدوائر الرسمية في براندنبورغ.",
+  },
+  "ui.language": { de: "Sprache", en: "Language", ru: "Язык", uk: "Мова", ar: "اللغة" },
+  "ui.mainNav": { de: "Hauptnavigation", en: "Main navigation", ru: "Основная навигация", uk: "Основна навігація", ar: "التنقل الرئيسي" },
+  "ui.skip": { de: "Zum Inhalt springen", en: "Skip to content", ru: "Перейти к содержимому", uk: "Перейти до вмісту", ar: "انتقل إلى المحتوى" },
+  "ui.loading": { de: "Wird geladen …", en: "Loading …", ru: "Загрузка …", uk: "Завантаження …", ar: "جارٍ التحميل …" },
+  "ui.office": { de: "Kontakt vor Ort", en: "Local contact", ru: "Контакт на месте", uk: "Контакт на місці", ar: "جهة الاتصال المحلية" },
+  "ui.officeCityHall": {
+    de: "Zentrale der Stadtverwaltung. Dort werden Sie weiterverbunden.",
+    en: "City administration switchboard. They will connect you.",
+    ru: "Центральный номер администрации города. Вас соединят с нужным отделом.",
+    uk: "Центральний номер міської адміністрації. Вас з’єднають із потрібним відділом.",
+    ar: "المقسم الرئيسي لإدارة المدينة. سيتم تحويلك إلى القسم المختص.",
+  },
+  "ui.call": { de: "Anrufen", en: "Call", ru: "Позвонить", uk: "Зателефонувати", ar: "اتصال" },
+  "ui.officeSource": { de: "Quelle, geprüft am", en: "Source, checked on", ru: "Источник, проверено", uk: "Джерело, перевірено", ar: "المصدر، تم التحقق في" },
+  "legal.email": { de: "E-Mail", en: "Email", ru: "Эл. почта", uk: "Ел. пошта", ar: "البريد الإلكتروني" },
+  "legal.a11y.title": { de: "Erklärung zur Barrierefreiheit", en: "Accessibility statement", ru: "Заявление о доступности", uk: "Заява про доступність", ar: "بيان إمكانية الوصول" },
+  "legal.a11y.intro": {
+    de: "Wir möchten, dass Brandenburg Helfer für alle Menschen nutzbar ist. Diese Erklärung beschreibt, wie weit die App die Web Content Accessibility Guidelines (WCAG) 2.1, Stufe AA, erfüllt.",
+    en: "We want Brandenburg Helper to be usable by everyone. This statement describes how far the app meets the Web Content Accessibility Guidelines (WCAG) 2.1, level AA.",
+    ru: "Мы хотим, чтобы Brandenburg Helfer был удобен для всех. Это заявление описывает, насколько приложение соответствует WCAG 2.1 уровня AA.",
+    uk: "Ми хочемо, щоб Brandenburg Helfer був зручним для всіх. Ця заява описує, наскільки застосунок відповідає WCAG 2.1 рівня AA.",
+    ar: "نريد أن يكون Brandenburg Helfer قابلًا للاستخدام من قبل الجميع. يصف هذا البيان مدى توافق التطبيق مع إرشادات WCAG 2.1 بالمستوى AA.",
+  },
+  "legal.a11y.status.heading": { de: "Stand der Vereinbarkeit", en: "Compliance status", ru: "Степень соответствия", uk: "Стан відповідності", ar: "حالة التوافق" },
+  "legal.a11y.status": {
+    de: "Die App ist teilweise barrierefrei. Die unten genannten Inhalte sind noch nicht oder nicht vollständig barrierefrei.",
+    en: "The app is partially accessible. The content listed below is not yet, or not fully, accessible.",
+    ru: "Приложение доступно частично. Перечисленное ниже пока недоступно или доступно не полностью.",
+    uk: "Застосунок доступний частково. Перелічене нижче поки недоступне або доступне не повністю.",
+    ar: "التطبيق متاح جزئيًا. المحتويات المذكورة أدناه ليست متاحة بعد أو ليست متاحة بالكامل.",
+  },
+  "legal.a11y.gaps.heading": { de: "Nicht barrierefreie Inhalte", en: "Content that is not accessible", ru: "Недоступное содержимое", uk: "Недоступний вміст", ar: "محتوى غير متاح" },
+  "legal.a11y.gap.external": {
+    de: "Externe Seiten von Behörden und Beratungsstellen, die in der App angezeigt werden, liegen nicht in unserer Verantwortung und sind oft nicht barrierefrei. Sie können jede Seite auch im eigenen Browser öffnen.",
+    en: "External websites of authorities and advice services shown in the app are outside our control and are often not accessible. You can open every page in your own browser instead.",
+    ru: "Внешние сайты ведомств и консультаций, которые открываются в приложении, нам не подконтрольны и часто недоступны. Любую страницу можно открыть в своём браузере.",
+    uk: "Зовнішні сайти установ і консультацій, що відкриваються в застосунку, нам не підконтрольні й часто недоступні. Будь-яку сторінку можна відкрити у своєму браузері.",
+    ar: "المواقع الخارجية للدوائر وخدمات الاستشارة المعروضة في التطبيق خارج سيطرتنا وغالبًا ما تكون غير متاحة. يمكنك فتح أي صفحة في متصفحك الخاص.",
+  },
+  "legal.a11y.gap.ocr": {
+    de: "Die Texterkennung (OCR) für Fotos und PDFs kann Fehler enthalten. Die PDF-Vorschau ist ein Bild ohne Textalternative; der erkannte Text steht darunter.",
+    en: "Text recognition (OCR) for photos and PDFs may contain errors. The PDF preview is an image without a text alternative; the extracted text is shown below it.",
+    ru: "Распознавание текста (OCR) на фото и в PDF может ошибаться. Превью PDF — изображение без текстовой альтернативы; распознанный текст показан ниже.",
+    uk: "Розпізнавання тексту (OCR) на фото та в PDF може містити помилки. Попередній перегляд PDF — зображення без текстової альтернативи; розпізнаний текст наведено нижче.",
+    ar: "قد يحتوي التعرف على النص (OCR) في الصور وملفات PDF على أخطاء. معاينة PDF صورة بلا بديل نصي؛ ويظهر النص المستخرج أسفلها.",
+  },
+  "legal.a11y.gap.translit": {
+    de: "Ortsnamen auf Russisch, Ukrainisch und Arabisch werden teilweise automatisch umgeschrieben. Screenreader können sie falsch aussprechen.",
+    en: "Place names in Russian, Ukrainian and Arabic are partly transliterated automatically. Screen readers may pronounce them incorrectly.",
+    ru: "Названия населённых пунктов на русском, украинском и арабском частично транслитерируются автоматически. Экранные дикторы могут произносить их неверно.",
+    uk: "Назви населених пунктів російською, українською та арабською частково транслітеруються автоматично. Екранні диктори можуть вимовляти їх неправильно.",
+    ar: "تُكتب أسماء الأماكن بالروسية والأوكرانية والعربية جزئيًا بنقل حرفي آلي، وقد تنطقها قارئات الشاشة بشكل خاطئ.",
+  },
+  "legal.a11y.gap.speech": {
+    de: "Die Vorlesefunktion nutzt die Sprachausgabe Ihres Geräts. Ohne deutsche Stimme auf dem Gerät funktioniert sie nicht.",
+    en: "Read aloud uses your device's speech output. It does not work if no German voice is installed.",
+    ru: "Озвучивание использует синтез речи вашего устройства. Без немецкого голоса на устройстве оно не работает.",
+    uk: "Озвучення використовує синтез мовлення вашого пристрою. Без німецького голосу на пристрої воно не працює.",
+    ar: "تستخدم ميزة القراءة الصوتية نطق جهازك، ولا تعمل إذا لم يكن صوت ألماني مثبتًا.",
+  },
+  "legal.a11y.gap.language": {
+    de: "Es gibt noch keine Inhalte in Deutscher Gebärdensprache (DGS) und keine Texte in Leichter Sprache.",
+    en: "There is no content in German Sign Language (DGS) and no text in Easy Language (Leichte Sprache) yet.",
+    ru: "Пока нет материалов на немецком жестовом языке (DGS) и текстов на «лёгком языке» (Leichte Sprache).",
+    uk: "Поки немає матеріалів німецькою жестовою мовою (DGS) і текстів «легкою мовою» (Leichte Sprache).",
+    ar: "لا يوجد بعد محتوى بلغة الإشارة الألمانية (DGS) ولا نصوص باللغة المبسطة (Leichte Sprache).",
+  },
+  "legal.a11y.gap.testing": {
+    de: "Die App wurde noch nicht extern geprüft und noch nicht mit Menschen getestet, die Screenreader nutzen.",
+    en: "The app has not yet been audited externally or tested with people who use screen readers.",
+    ru: "Приложение ещё не проходило внешний аудит и не тестировалось людьми, использующими экранные дикторы.",
+    uk: "Застосунок ще не проходив зовнішній аудит і не тестувався людьми, які користуються екранними дикторами.",
+    ar: "لم يخضع التطبيق بعد لتدقيق خارجي ولم يُختبر مع مستخدمي قارئات الشاشة.",
+  },
+  "legal.a11y.method.heading": { de: "Erstellung dieser Erklärung", en: "Preparation of this statement", ru: "Как составлено заявление", uk: "Як складено заяву", ar: "إعداد هذا البيان" },
+  "legal.a11y.method": {
+    de: "Erstellt am 29.11.2026 auf Grundlage einer Selbstbewertung: Bedienung nur mit der Tastatur, automatische Prüfung der Farbkontraste (mindestens 4,5:1) und Prüfung von Sprache und Schreibrichtung.",
+    en: "Prepared on 29 Nov 2026 based on a self-assessment: keyboard-only use, an automated colour contrast check (at least 4.5:1), and a check of language and text direction.",
+    ru: "Составлено 29.11.2026 на основе самооценки: управление только клавиатурой, автоматическая проверка контраста (не ниже 4,5:1), проверка языка и направления текста.",
+    uk: "Складено 29.11.2026 на основі самооцінки: керування лише клавіатурою, автоматична перевірка контрасту (не нижче 4,5:1), перевірка мови та напрямку тексту.",
+    ar: "أُعدّ في 29.11.2026 بناءً على تقييم ذاتي: الاستخدام بلوحة المفاتيح فقط، وفحص آلي لتباين الألوان (4.5:1 على الأقل)، وفحص اللغة واتجاه النص.",
+  },
+  "legal.a11y.feedback.heading": { de: "Feedback und Kontakt", en: "Feedback and contact", ru: "Обратная связь", uk: "Зворотний зв’язок", ar: "الملاحظات والتواصل" },
+  "legal.a11y.feedback": {
+    de: "Ist Ihnen eine Barriere aufgefallen? Melden Sie sie bitte über GitHub Issues oder an die E-Mail-Adresse im Impressum.",
+    en: "Did you notice a barrier? Please report it via GitHub Issues or to the email address in the legal notice.",
+    ru: "Заметили барьер? Сообщите через GitHub Issues или на адрес почты из Impressum.",
+    uk: "Помітили бар’єр? Повідомте через GitHub Issues або на адресу пошти з Impressum.",
+    ar: "هل لاحظت عائقًا؟ يرجى الإبلاغ عنه عبر GitHub Issues أو إلى البريد الإلكتروني المذكور في بيانات الناشر.",
+  },
+  "legal.a11y.enforcement.heading": { de: "Durchsetzungsverfahren", en: "Enforcement procedure", ru: "Процедура обжалования", uk: "Процедура оскарження", ar: "إجراءات التنفيذ" },
+  "legal.a11y.enforcement": {
+    de: "Brandenburg Helfer ist kein Angebot einer öffentlichen Stelle. Das Durchsetzungsverfahren nach dem Brandenburgischen Behindertengleichstellungsgesetz gilt daher nicht. Bitte wenden Sie sich direkt an uns.",
+    en: "Brandenburg Helper is not a service of a public body, so the enforcement procedure under the Brandenburg Disability Equality Act does not apply. Please contact us directly.",
+    ru: "Brandenburg Helfer не является услугой государственного органа, поэтому процедура по закону Бранденбурга о равноправии людей с инвалидностью не применяется. Обращайтесь к нам напрямую.",
+    uk: "Brandenburg Helfer не є послугою державного органу, тому процедура за законом Бранденбургу про рівноправність людей з інвалідністю не застосовується. Звертайтеся до нас напряму.",
+    ar: "Brandenburg Helfer ليس خدمة تابعة لجهة عامة، لذلك لا تنطبق إجراءات التنفيذ وفق قانون براندنبورغ للمساواة لذوي الإعاقة. يرجى التواصل معنا مباشرة.",
+  },
 };
 
 /**
@@ -1377,6 +1484,34 @@ function loadLang(): Lang {
 
 export function restoreSavedLanguage(): Lang {
   return loadLang();
+}
+
+export function isLang(value: unknown): value is Lang {
+  return typeof value === "string" && LANGS.some((l) => l.code === value);
+}
+
+/** Language explicitly chosen earlier on this device, if any. */
+export function savedLanguage(): Lang | null {
+  if (typeof localStorage === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(LANG_KEY) ?? localStorage.getItem(LEGACY_LANG_KEY);
+    return isLang(raw) ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+/** First supported language in an Accept-Language style list, else German. */
+export function pickLang(acceptLanguage: string): Lang {
+  for (const part of acceptLanguage.split(",")) {
+    const code = part.split(";")[0].trim().slice(0, 2).toLowerCase();
+    if (isLang(code)) return code;
+  }
+  return "de";
+}
+
+export function langDir(lang: Lang): "rtl" | "ltr" {
+  return lang === "ar" ? "rtl" : "ltr";
 }
 
 export interface LangState {

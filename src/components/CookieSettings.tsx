@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { t, type Lang } from "@/lib/i18n";
 import { createConsent, type CookieConsent } from "@/lib/cookie-consent";
+import { Modal } from "@/components/Modal";
 
 type OptionalCategory = "analytics" | "marketing" | "functional";
 
@@ -32,10 +33,8 @@ export function CookieSettings({ open, consent, lang, onSave, onClose }: {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center" role="presentation" onMouseDown={(event) => {
-      if (event.target === event.currentTarget) onClose();
-    }}>
-      <section className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-card border border-line bg-surface p-5 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="cookie-settings-title">
+    <Modal onClose={onClose} labelledBy="cookie-settings-title" className="m-auto max-h-[90vh] w-[calc(100%-1.5rem)] max-w-lg rounded-card border border-line p-0 shadow-xl">
+      <section className="bg-surface p-5">
         <h2 id="cookie-settings-title" className="mb-2 text-xl font-bold">{t("cookie.settings.title", lang)}</h2>
         <div className="mb-4 rounded-lg border border-line p-3">
           <label className="flex items-start gap-3">
@@ -63,6 +62,6 @@ export function CookieSettings({ open, consent, lang, onSave, onClose }: {
           <button className="min-h-11 rounded-lg bg-primary px-4 font-bold text-primary-fg" onClick={() => onSave(createConsent(values))}>{t("cookie.settings.save", lang)}</button>
         </div>
       </section>
-    </div>
+    </Modal>
   );
 }

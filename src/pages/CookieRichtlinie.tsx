@@ -1,12 +1,11 @@
 import { LegalPageLayout } from "@/pages/LegalPageLayout";
 import type { Lang } from "@/lib/i18n";
 
-export function CookieRichtlinie({ lang, onClose }: { lang: Lang; onClose: () => void }) {
+export function CookieRichtlinie({ lang }: { lang: Lang }) {
   return (
     <LegalPageLayout
       title="legal.cookies.title"
       lang={lang}
-      onClose={onClose}
       sections={[
         { heading: "legal.cookie.storage.heading", body: "legal.cookies.noCookies" },
         { heading: "legal.cookie.purpose.heading", body: "legal.cookie.purpose" },

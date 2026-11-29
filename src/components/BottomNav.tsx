@@ -16,7 +16,7 @@ export function BottomNav({ active, lang, onSelect }: {
   onSelect: (tab: AppTab) => void;
 }) {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-safe" aria-label={t("ui.home", lang)}>
+    <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-safe" aria-label={t("ui.mainNav", lang)}>
       <ul className="mx-auto grid max-w-xl grid-cols-4">
         {items.map(({ id, key, icon: Icon }) => (
           <li key={id}>

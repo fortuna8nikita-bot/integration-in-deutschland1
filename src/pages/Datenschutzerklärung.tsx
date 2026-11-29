@@ -1,1 +1,0 @@
-export { Datenschutz } from "@/pages/Datenschutz";

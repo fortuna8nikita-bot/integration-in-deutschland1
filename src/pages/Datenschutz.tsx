@@ -1,12 +1,11 @@
 import { LegalPageLayout } from "@/pages/LegalPageLayout";
 import type { Lang } from "@/lib/i18n";
 
-export function Datenschutz({ lang, onClose }: { lang: Lang; onClose: () => void }) {
+export function Datenschutz({ lang }: { lang: Lang }) {
   return (
     <LegalPageLayout
       title="legal.privacy.title"
       lang={lang}
-      onClose={onClose}
       sections={[
         { body: "legal.privacy.art" },
         { heading: "legal.operator.heading", body: "legal.operator" },
