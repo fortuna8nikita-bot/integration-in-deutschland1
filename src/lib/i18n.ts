@@ -1373,6 +1373,13 @@ export const DICT: Record<string, L5> = {
     uk: "Пам’ять для фото на цьому пристрої заповнена. Видаліть старі нотатки з фото.",
     ar: "مساحة تخزين الصور على هذا الجهاز ممتلئة. احذف الملاحظات القديمة التي تحتوي على صور.",
   },
+  "ui.storageFull": {
+    de: "Der Speicher auf diesem Gerät ist voll. Neue Änderungen gehen beim Schließen verloren. Löschen Sie Notizen mit Fotos, um Platz zu schaffen.",
+    en: "Storage on this device is full. New changes will be lost when you close the app. Delete notes with photos to free space.",
+    ru: "Память на этом устройстве заполнена. Новые изменения пропадут после закрытия. Удалите заметки с фото, чтобы освободить место.",
+    uk: "Пам’ять на цьому пристрої заповнена. Нові зміни зникнуть після закриття. Видаліть нотатки з фото, щоб звільнити місце.",
+    ar: "مساحة التخزين على هذا الجهاز ممتلئة. ستضيع التغييرات الجديدة عند الإغلاق. احذف الملاحظات التي تحتوي على صور لتوفير مساحة.",
+  },
   "ui.speechUnavailable": {
     de: "Vorlesen ist auf diesem Gerät nicht verfügbar. Installieren Sie eine deutsche Stimme in den Systemeinstellungen oder zeigen Sie den Text vor.",
     en: "Read aloud is not available on this device. Install a German voice in your system settings, or show the text instead.",

@@ -310,6 +310,11 @@ export function HomePage({ lang }: { lang: Lang }) {
       </header>
 
       <main id="main">
+      {storageFull && (
+        <p role="alert" className="mb-4 rounded-card border border-warn p-3 text-sm font-bold text-warn">
+          {t("ui.storageFull", L)}
+        </p>
+      )}
       {tab === "home" && guideOpen && (
         <section className="mb-6 rounded-card border border-line bg-surface p-4">
           <div className="flex items-center justify-between mb-3">
@@ -548,11 +553,13 @@ export function HomePage({ lang }: { lang: Lang }) {
                 accept="image/*"
                 capture="environment"
                 className="sr-only"
-                onChange={(e) => onPhoto(e.target.files?.[0])}
+                onChange={(e) => {
+                  onPhoto(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
               />
             </label>
             {photoError && <p className="text-sm font-bold text-warn">{photoError}</p>}
-            {storageFull && <p role="alert" className="text-sm font-bold text-warn">{t("ui.photoStorageFull", L)}</p>}
           </form>
           {s.notes.length === 0 && <p className="text-muted">{t("ui.noNotes", L)}</p>}
           <ul className="grid gap-3">
