@@ -1,7 +1,7 @@
-import { createRootRoute, HeadContent, Outlet, Scripts, useParams } from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Link, Outlet, Scripts, useLocation, useParams } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
-import { isLang, langDir, type Lang } from "@/lib/i18n";
+import { isLang, langDir, LANGS, type Lang } from "@/lib/i18n";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "Brandenburg Helfer";
@@ -28,6 +28,7 @@ export const Route = createRootRoute({
 function RootDocument() {
   const params = useParams({ strict: false }) as { lang?: string };
   const lang: Lang = isLang(params.lang) ? params.lang : "de";
+  const isRoot = useLocation({ select: (l) => l.pathname === "/" });
   return (
     <html lang={lang} dir={langDir(lang)} suppressHydrationWarning>
       <head>
@@ -35,6 +36,20 @@ function RootDocument() {
       </head>
       <body>
         <PreviewHostBridge />
+        {isRoot && (
+          // `/` redirects on the client; without JavaScript offer the language homes instead.
+          <noscript>
+            <nav aria-label="Sprache / Language" style={{ padding: "1rem" }}>
+              <ul>
+                {LANGS.map((l) => (
+                  <li key={l.code} lang={l.code} dir={langDir(l.code)}>
+                    <Link to="/$lang" params={{ lang: l.code }}>{l.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </noscript>
+        )}
         <AuthProvider>
                       <Outlet />
                   </AuthProvider>
