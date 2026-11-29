@@ -251,7 +251,7 @@ export function HomePage({ lang }: { lang: Lang }) {
   }
 
   return (
-    <div className="mx-auto min-h-screen max-w-xl px-4 pb-28 pt-6">
+    <div className="mx-auto min-h-screen max-w-xl px-4 pb-[max(7rem,var(--fixed-bottom,0px))] pt-6">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded-card focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-fg">{t("ui.skip", L)}</a>
       <header className="mb-5 flex items-start justify-between gap-3">
         <div>
