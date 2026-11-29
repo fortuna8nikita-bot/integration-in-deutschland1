@@ -25,8 +25,8 @@
   }
   html {
     font-size: 18px;
-    /* keep focused elements clear of the fixed bottom navigation */
-    scroll-padding-bottom: 6rem;
+    /* keep focused elements clear of the fixed bottom navigation and cookie banner */
+    scroll-padding-bottom: var(--fixed-bottom, 6rem);
   }
   :focus-visible {
     outline: 3px solid var(--color-primary);
