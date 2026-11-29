@@ -1322,7 +1322,7 @@ export const DICT: Record<string, L5> = {
   "upload.point.detected": { de: "Erkannter Text wird unten angezeigt.", en: "Extracted text is shown below.", ru: "Распознанный текст показан ниже." },
   "upload.translateNotice": { de: "Der Text wird an Google Translate übermittelt. Nur nach Ihrer Zustimmung.", en: "Text will be sent to Google Translate, only with your consent.", ru: "Текст будет отправлен в Google Translate только с вашего согласия." },
   "webview.external": { de: "In externem Browser öffnen", en: "Open in external browser", ru: "Открыть во внешнем браузере", uk: "Відкрити у зовнішньому браузері", ar: "فتح في متصفح خارجي" },
-  "webview.note": { de: "Einige Websites erlauben keine Einbettung. In diesem Fall kann der Link extern geöffnet werden.", en: "Some websites block embedding. If so, open the link externally.", ru: "Некоторые сайты запрещают встраивание. В таком случае откройте ссылку во внешнем браузере.", uk: "Деякі сайти забороняють вбудовування. У такому разі відкрийте посилання у зовнішньому браузері.", ar: "بعض المواقع تمنع التضمين. عندها افتح الرابط في متصفح خارجي." },
+  "webview.note": { de: "Falls die Seite hier nicht lädt, können Sie die Originalseite extern öffnen.", en: "If the page does not load here, open the original site externally.", ru: "Если страница здесь не загрузится, откройте оригинальный сайт во внешнем браузере.", uk: "Якщо сторінка тут не завантажиться, відкрийте оригінальний сайт у зовнішньому браузері.", ar: "إذا لم تُحمّل الصفحة هنا، يمكنك فتح الموقع الأصلي في متصفح خارجي." },
 };
 
 /**

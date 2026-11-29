@@ -32,15 +32,17 @@ export function WebView() {
           {t("ui.back", lang)}
         </button>
         <p className="min-w-0 flex-1 truncate text-sm font-bold">{page.title}</p>
-        <a className="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-bold text-primary" href={page.url} target="_blank" rel="noreferrer" title={t("webview.external", lang)}>
-          <ExternalLink className="size-4" aria-hidden />
-          <span className="sr-only">{t("webview.external", lang)}</span>
-        </a>
       </header>
       <div className="h-1 bg-line" aria-hidden>
         {loading && <div className="h-1 w-1/3 animate-load bg-primary" />}
       </div>
-      <p className="px-3 py-1 text-sm text-muted">{t("webview.note", lang)}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-soft px-3 py-2">
+        <p className="min-w-0 flex-1 text-sm text-muted">{t("webview.note", lang)}</p>
+        <a className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-primary px-3 font-bold text-primary-fg" href={page.url} target="_blank" rel="noreferrer">
+          <ExternalLink className="size-4" aria-hidden />
+          {t("webview.external", lang)}
+        </a>
+      </div>
       <iframe
         className="min-h-0 w-full flex-1 border-0 bg-surface"
         title={page.title}

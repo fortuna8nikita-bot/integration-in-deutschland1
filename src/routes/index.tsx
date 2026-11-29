@@ -26,6 +26,7 @@ import { Datenschutz } from "@/pages/Datenschutz";
 import { AGB } from "@/pages/AGB";
 import { CookieRichtlinie } from "@/pages/CookieRichtlinie";
 import type { LegalPageId } from "@/pages/types";
+import { calculateMoveInDeadline, formatDateOnly } from "@/lib/move-in-deadline";
 
 export const Route = createFileRoute("/")({ component: HomePage });
 
@@ -146,17 +147,7 @@ function HomePage() {
     setS((prev) => ({ ...prev, ...p }));
   }
 
-  const due = useMemo(() => {
-    if (!s.moveIn) return null;
-    const start = new Date(s.moveIn + "T12:00:00");
-    if (Number.isNaN(start.getTime())) return null;
-    const end = new Date(start);
-    end.setDate(end.getDate() + 14);
-    const today = new Date();
-    today.setHours(12, 0, 0, 0);
-    const days = Math.round((end.getTime() - today.getTime()) / 86400000);
-    return { end, days };
-  }, [s.moveIn]);
+  const due = calculateMoveInDeadline(s.moveIn);
 
   const hits = useMemo(() => {
     const text = letter.toLowerCase();
@@ -290,7 +281,7 @@ function HomePage() {
           <p className="mb-4 text-muted">{t("ui.intro", L)}</p>
           {due && (
             <p className={`mb-4 rounded-card px-4 py-3 text-sm font-bold ${due.days < 0 ? "bg-warn-bg text-warn" : "bg-soft text-primary"}`}>
-              {t("ui.remind", L)}: {due.end.toLocaleDateString(L === "ar" ? "ar" : L === "de" ? "de-DE" : L)} ·{" "}
+              {t("ui.remind", L)}: {formatDateOnly(due.date, L)} ·{" "}
               {due.days < 0 ? t("ui.late", L) : due.days === 0 ? t("ui.today", L) : `${due.days} ${t("ui.daysLeft", L)}`}
             </p>
           )}
@@ -338,7 +329,7 @@ function HomePage() {
               />
               {due && (
                 <span className="mt-2 block text-sm">
-                  {t("ui.remind", L)}: {due.end.toLocaleDateString("de-DE")}
+                  {t("ui.remind", L)}: {formatDateOnly(due.date, L)}
                   {due.days < 0 ? ` — ${t("ui.late", L)}` : due.days === 0 ? ` — ${t("ui.today", L)}` : ` — ${due.days} ${t("ui.daysLeft", L)}`}
                 </span>
               )}

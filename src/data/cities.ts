@@ -440,9 +440,11 @@ export function cityDisplayName(city: City, lang: Lang): string {
   return transliterateCityName(city.name, lang);
 }
 
-function normalizeCitySearch(value: string, lang: Lang): string {
+const CITY_LANGUAGES: Lang[] = ["de", "en", "ru", "uk", "ar"];
+
+function normalizeCitySearch(value: string): string {
   return value
-    .toLocaleLowerCase(lang)
+    .toLocaleLowerCase()
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
@@ -450,17 +452,18 @@ function normalizeCitySearch(value: string, lang: Lang): string {
 }
 
 export function searchCities(query: string, lang: Lang): City[] {
-  const needle = normalizeCitySearch(query, lang);
+  const needle = normalizeCitySearch(query);
   if (!needle) return CITIES;
+  const localizedLanguages = [lang, ...CITY_LANGUAGES.filter((candidate) => candidate !== lang)];
   return CITIES.filter((city) => {
     const names = [
       city.name,
-      cityDisplayName(city, lang),
       city.plz,
       city.kreis,
+      ...localizedLanguages.map((candidate) => cityDisplayName(city, candidate)),
       ...(CITY_SEARCH_ALIASES[city.name] ?? []),
     ];
-    return names.some((name) => normalizeCitySearch(name, lang).includes(needle));
+    return names.some((name) => normalizeCitySearch(name).includes(needle));
   });
 }
 
