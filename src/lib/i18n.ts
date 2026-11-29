@@ -1397,7 +1397,7 @@ export const DICT: Record<string, L5> = {
     ar: "المقسم الرئيسي لإدارة المدينة. سيتم تحويلك إلى القسم المختص.",
   },
   "ui.call": { de: "Anrufen", en: "Call", ru: "Позвонить", uk: "Зателефонувати", ar: "اتصال" },
-  "ui.officeSource": { de: "Quelle, geprüft am", en: "Source, checked on", ru: "Источник, проверено", uk: "Джерело, перевірено", ar: "المصدر، تم التحقق في" },
+  "ui.officeSource": { de: "Quelle, Stand", en: "Source, as of", ru: "Источник, по состоянию на", uk: "Джерело, станом на", ar: "المصدر، بتاريخ" },
   "legal.email": { de: "E-Mail", en: "Email", ru: "Эл. почта", uk: "Ел. пошта", ar: "البريد الإلكتروني" },
   "legal.a11y.title": { de: "Erklärung zur Barrierefreiheit", en: "Accessibility statement", ru: "Заявление о доступности", uk: "Заява про доступність", ar: "بيان إمكانية الوصول" },
   "legal.a11y.intro": {
