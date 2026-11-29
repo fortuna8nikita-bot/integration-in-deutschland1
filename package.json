@@ -1,6 +1,7 @@
 {
   "name": "app-builder-workspace",
   "private": true,
+  "license": "EUPL-1.2",
   "sideEffects": false,
   "type": "module",
   "overrides": {

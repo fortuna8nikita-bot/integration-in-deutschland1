@@ -38,4 +38,4 @@ Angaben für das Impressum stehen in `src/data/operator.ts`.
 
 ## Sicherheit und Lizenz
 
-Siehe [SECURITY.md](SECURITY.md). Der Code steht unter der [MIT-Lizenz](LICENSE).
+Siehe [SECURITY.md](SECURITY.md). Der Code steht unter der [EUPL-1.2](LICENSE). Texte und Übersetzungen (Wörterbuch in `src/lib/i18n.ts`, Rechts- und Hilfetexte) stehen unter [CC BY-SA 4.0](LICENSE-CONTENT).

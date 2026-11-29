@@ -37,4 +37,4 @@ Impressum lives in `src/data/operator.ts`.
 
 ## Security and license
 
-See [SECURITY.md](SECURITY.md). Code is licensed under [MIT](LICENSE).
+See [SECURITY.md](SECURITY.md). Code is licensed under the [EUPL-1.2](LICENSE). Texts and translations (dictionary in `src/lib/i18n.ts`, legal and help texts) are licensed under [CC BY-SA 4.0](LICENSE-CONTENT).
