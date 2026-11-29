@@ -1331,6 +1331,13 @@ export const DICT: Record<string, L5> = {
   "upload.translateError": { de: "Der Übersetzungsdienst hat nicht geantwortet. Bitte versuchen Sie es später erneut.", en: "The translation service did not respond. Please try again later.", ru: "Сервис перевода не ответил. Попробуйте позже.", uk: "Сервіс перекладу не відповів. Спробуйте пізніше.", ar: "لم تستجب خدمة الترجمة. يرجى المحاولة لاحقًا." },
   "upload.translateQuota": { de: "Das Tageslimit des kostenlosen Übersetzungsdienstes ist erreicht. Bitte versuchen Sie es später erneut.", en: "The free translation service has reached its daily limit. Please try again later.", ru: "Достигнут дневной лимит бесплатного сервиса перевода. Попробуйте позже.", uk: "Досягнуто денного ліміту безкоштовного сервісу перекладу. Спробуйте пізніше.", ar: "تم بلوغ الحد اليومي لخدمة الترجمة المجانية. يرجى المحاولة لاحقًا." },
   "upload.translateNetwork": { de: "Keine Verbindung zum Übersetzungsdienst. Prüfen Sie Ihre Internetverbindung.", en: "Could not reach the translation service. Check your internet connection.", ru: "Нет связи с сервисом перевода. Проверьте подключение к интернету.", uk: "Немає зв’язку із сервісом перекладу. Перевірте підключення до інтернету.", ar: "تعذر الاتصال بخدمة الترجمة. تحقق من اتصالك بالإنترنت." },
+  "upload.translatePartial": {
+    de: "Nur ein Teil des Textes wurde übersetzt (unten).",
+    en: "Only part of the text was translated (below).",
+    ru: "Переведена только часть текста (ниже).",
+    uk: "Перекладено лише частину тексту (нижче).",
+    ar: "تمت ترجمة جزء من النص فقط (أدناه).",
+  },
   "upload.translateTooLong": { de: "Der Text überschreitet das kostenlose Übersetzungslimit. Bitte teilen Sie das Dokument in kleinere Abschnitte.", en: "This text exceeds the free translation limit. Split the document into smaller parts.", ru: "Текст превышает лимит бесплатного перевода. Разделите документ на части поменьше.", uk: "Текст перевищує ліміт безкоштовного перекладу. Розділіть документ на менші частини.", ar: "يتجاوز النص حد الترجمة المجانية. قسّم المستند إلى أجزاء أصغر." },
   "upload.storageError": { de: "Datei konnte lokal nicht gespeichert werden.", en: "The file could not be stored locally.", ru: "Не удалось сохранить файл на устройстве.", uk: "Не вдалося зберегти файл на пристрої.", ar: "تعذر حفظ الملف محليًا." },
   "upload.ocrError": { de: "Text konnte nicht ausgelesen werden.", en: "Text extraction failed.", ru: "Не удалось распознать текст.", uk: "Не вдалося розпізнати текст.", ar: "تعذر استخراج النص." },

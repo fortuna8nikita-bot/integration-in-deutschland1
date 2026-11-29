@@ -205,6 +205,16 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
     return "upload.translateError";
   }
 
+  async function keepPartial(base: SavedDocument, error: unknown) {
+    const message = t(translationErrorKey(error), lang);
+    if (error instanceof DocumentTranslationError && error.partial) {
+      await onChange({ ...base, translatedText: error.partial, translatedLang: lang });
+      setError(`${t("upload.translatePartial", lang)} ${message}`);
+    } else {
+      setError(message);
+    }
+  }
+
   async function explain() {
     setBusy(true);
     setError("");
@@ -230,7 +240,7 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
         const translatedText = await translateDocumentText(extractedText, lang);
         await onChange({ ...extractedDocument, translatedText, translatedLang: lang });
       } catch (error) {
-        setError(t(translationErrorKey(error), lang));
+        await keepPartial(extractedDocument, error);
       }
     }
     setBusy(false);
@@ -244,7 +254,7 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
       const translatedText = await translateDocumentText(document.extractedText, lang);
       await onChange({ ...document, translatedText, translatedLang: lang });
     } catch (error) {
-      setError(t(translationErrorKey(error), lang));
+      await keepPartial(document, error);
     } finally {
       setBusy(false);
     }
