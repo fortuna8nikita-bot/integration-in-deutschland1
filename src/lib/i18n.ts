@@ -1366,6 +1366,13 @@ export const DICT: Record<string, L5> = {
   "ui.language": { de: "Sprache", en: "Language", ru: "Язык", uk: "Мова", ar: "اللغة" },
   "ui.mainNav": { de: "Hauptnavigation", en: "Main navigation", ru: "Основная навигация", uk: "Основна навігація", ar: "التنقل الرئيسي" },
   "ui.skip": { de: "Zum Inhalt springen", en: "Skip to content", ru: "Перейти к содержимому", uk: "Перейти до вмісту", ar: "انتقل إلى المحتوى" },
+  "ui.photoStorageFull": {
+    de: "Der Speicher für Fotos auf diesem Gerät ist voll. Löschen Sie ältere Notizen mit Fotos.",
+    en: "Photo storage on this device is full. Delete older notes with photos.",
+    ru: "Память для фото на этом устройстве заполнена. Удалите старые заметки с фото.",
+    uk: "Пам’ять для фото на цьому пристрої заповнена. Видаліть старі нотатки з фото.",
+    ar: "مساحة تخزين الصور على هذا الجهاز ممتلئة. احذف الملاحظات القديمة التي تحتوي على صور.",
+  },
   "ui.speechUnavailable": {
     de: "Vorlesen ist auf diesem Gerät nicht verfügbar. Installieren Sie eine deutsche Stimme in den Systemeinstellungen oder zeigen Sie den Text vor.",
     en: "Read aloud is not available on this device. Install a German voice in your system settings, or show the text instead.",

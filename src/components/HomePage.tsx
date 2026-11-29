@@ -26,6 +26,8 @@ import { calculateMoveInDeadline, formatDateOnly } from "@/lib/move-in-deadline"
 
 // OCR/PDF libraries are heavy; load them only when the letter tab is opened.
 const DRAFTS_KEY = "bb-helfer-drafts";
+// localStorage usually allows about 5 MB; leave room for the rest of the app state.
+const MAX_PHOTO_STORAGE = 2_000_000;
 const PhotoUploader = lazy(() => import("@/components/PhotoUploader").then((m) => ({ default: m.PhotoUploader })));
 
 const KEY = "bb-helfer-v1";
@@ -144,8 +146,14 @@ export function HomePage({ lang }: { lang: Lang }) {
 
   useEffect(() => {
     if (!ready) return;
-    localStorage.setItem(KEY, JSON.stringify(s));
-    localStorage.setItem(CITY_KEY, s.cityName);
+    try {
+      localStorage.setItem(KEY, JSON.stringify(s));
+      localStorage.setItem(CITY_KEY, s.cityName);
+      setStorageFull(false);
+    } catch {
+      // Quota exceeded (usually photos): keep working in memory and tell the user.
+      setStorageFull(true);
+    }
   }, [s, ready]);
 
   useEffect(() => {
@@ -175,6 +183,7 @@ export function HomePage({ lang }: { lang: Lang }) {
 
   const due = calculateMoveInDeadline(s.moveIn);
 
+  const [storageFull, setStorageFull] = useState(false);
   const [speechFailed, setSpeechFailed] = useState<string | null>(null);
   const hits = useMemo(() => {
     const text = letter.toLowerCase();
@@ -200,6 +209,13 @@ export function HomePage({ lang }: { lang: Lang }) {
     const title = draftTitle.trim();
     const body = draftBody.trim();
     if (!title && !body && !image) return;
+    if (image) {
+      const stored = s.notes.reduce((sum, n) => sum + (n.image?.length ?? 0), 0);
+      if (stored + image.length > MAX_PHOTO_STORAGE) {
+        setPhotoError(t("ui.photoStorageFull", L));
+        return;
+      }
+    }
     const note: Note = {
       id: crypto.randomUUID(),
       title: title || t("ui.notes", L),
@@ -536,6 +552,7 @@ export function HomePage({ lang }: { lang: Lang }) {
               />
             </label>
             {photoError && <p className="text-sm font-bold text-warn">{photoError}</p>}
+            {storageFull && <p role="alert" className="text-sm font-bold text-warn">{t("ui.photoStorageFull", L)}</p>}
           </form>
           {s.notes.length === 0 && <p className="text-muted">{t("ui.noNotes", L)}</p>}
           <ul className="grid gap-3">
