@@ -445,9 +445,9 @@ export function HomePage({ lang }: { lang: Lang }) {
                   <Volume2 className="size-5" aria-hidden />
                   {t("ui.listen", L)}
                 </button>
-                {speechFailed === p.id && (
-                  <p role="status" className="text-sm text-muted">{t("ui.speechUnavailable", L)}</p>
-                )}
+                <p role="status" className="text-sm text-muted empty:hidden">
+                  {speechFailed === p.id ? t("ui.speechUnavailable", L) : null}
+                </p>
               </li>
             ))}
           </ul>
