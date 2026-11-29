@@ -197,18 +197,43 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
   const [translateConsent, setTranslateConsent] = useState(false);
   const [viewerOpen, setViewerOpen] = useState(false);
 
+  function translationErrorKey(error: unknown) {
+    if (!(error instanceof DocumentTranslationError)) return "upload.translateError";
+    if (error.reason === "quota") return "upload.translateQuota";
+    if (error.reason === "tooLong") return "upload.translateTooLong";
+    if (error.reason === "network") return "upload.translateNetwork";
+    return "upload.translateError";
+  }
+
   async function explain() {
     setBusy(true);
     setError("");
+    let extractedText = "";
     try {
-      const extractedText = await extractText(document.blob, document.type, lang);
-      await onChange({ ...document, extractedText, translatedText: undefined, translatedLang: undefined });
-      if (!extractedText) setError(t("upload.noText", lang));
+      extractedText = await extractText(document.blob, document.type, lang);
     } catch {
       setError(t("upload.ocrError", lang));
-    } finally {
       setBusy(false);
+      return;
     }
+
+    const extractedDocument = { ...document, extractedText, translatedText: undefined, translatedLang: undefined };
+    await onChange(extractedDocument);
+    if (!extractedText) {
+      setError(t("upload.noText", lang));
+      setBusy(false);
+      return;
+    }
+
+    if (translateConsent) {
+      try {
+        const translatedText = await translateDocumentText(extractedText, lang);
+        await onChange({ ...extractedDocument, translatedText, translatedLang: lang });
+      } catch (error) {
+        setError(t(translationErrorKey(error), lang));
+      }
+    }
+    setBusy(false);
   }
 
   async function translate() {
@@ -219,13 +244,7 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
       const translatedText = await translateDocumentText(document.extractedText, lang);
       await onChange({ ...document, translatedText, translatedLang: lang });
     } catch (error) {
-      const key = error instanceof DocumentTranslationError
-        ? error.reason === "quota" ? "upload.translateQuota"
-          : error.reason === "tooLong" ? "upload.translateTooLong"
-          : error.reason === "network" ? "upload.translateNetwork"
-            : "upload.translateError"
-        : "upload.translateError";
-      setError(t(key, lang));
+      setError(t(translationErrorKey(error), lang));
     } finally {
       setBusy(false);
     }
@@ -240,6 +259,11 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
         <span className="text-sm font-bold text-primary">{t("upload.open", lang)}</span>
       </button>
       <p className="break-words font-bold">{document.name}</p>
+      <label className="flex items-start gap-2 text-sm">
+        <input className="mt-1 size-4 accent-primary" type="checkbox" checked={translateConsent} onChange={(event) => setTranslateConsent(event.target.checked)} />
+        <span>{t("upload.consent", lang)}</span>
+      </label>
+      <p className="text-xs text-muted">{t("upload.translateNotice", lang)}</p>
       <div className="flex flex-wrap gap-2">
         <button className="min-h-11 rounded-lg bg-primary px-3 font-bold text-primary-fg disabled:opacity-60" disabled={busy} onClick={explain}>
           {busy ? t("upload.extracting", lang) : t("upload.explain", lang)}
@@ -255,25 +279,17 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
       {document.extractedText && summary && (
         <>
           <div className="rounded-lg bg-soft p-3" lang={lang}>
-            <h3 className="mb-1 font-bold">{t("upload.summary", lang)}</h3>
+            <h3 className="mb-1 font-bold">{t("upload.documentType", lang)}</h3>
             <p className="mb-2 font-bold">{summary.kind}</p>
-            <ul className="list-disc space-y-1 ps-5 text-sm">
-              {summary.points.map((point, index) => <li key={`${index}-${point}`}>{point}</li>)}
-            </ul>
             <p className="mt-2 text-xs text-muted">{t("upload.explainHint", lang)}</p>
           </div>
           <details className="rounded-lg border border-line p-3">
             <summary className="cursor-pointer font-bold">{t("upload.text", lang)}</summary>
             <p className="mt-2 whitespace-pre-wrap text-sm">{document.extractedText}</p>
           </details>
-          <label className="flex items-start gap-2 text-sm">
-            <input className="mt-1 size-4 accent-primary" type="checkbox" checked={translateConsent} onChange={(event) => setTranslateConsent(event.target.checked)} />
-            <span>{t("upload.consent", lang)}</span>
-          </label>
-          <p className="text-xs text-muted">{t("upload.translateNotice", lang)}</p>
           {document.translatedText && document.translatedLang === lang && (
             <div className="rounded-lg border border-line p-3" lang={lang}>
-              <h3 className="mb-1 font-bold">{t("upload.translate", lang)}</h3>
+              <h3 className="mb-1 font-bold">{t("upload.fullLetter", lang)}</h3>
               <p className="whitespace-pre-wrap text-sm">{document.translatedText}</p>
             </div>
           )}
