@@ -25,6 +25,7 @@ import { officeFor, telHref } from "@/data/offices";
 import { calculateMoveInDeadline, formatDateOnly } from "@/lib/move-in-deadline";
 
 // OCR/PDF libraries are heavy; load them only when the letter tab is opened.
+const DRAFTS_KEY = "bb-helfer-drafts";
 const PhotoUploader = lazy(() => import("@/components/PhotoUploader").then((m) => ({ default: m.PhotoUploader })));
 
 const KEY = "bb-helfer-v1";
@@ -79,6 +80,31 @@ export function HomePage({ lang }: { lang: Lang }) {
   const [letter, setLetter] = useState("");
   const [draftTitle, setDraftTitle] = useState("");
   const [draftBody, setDraftBody] = useState("");
+  const [draftsLoaded, setDraftsLoaded] = useState(false);
+
+  // Keep unfinished text when the user visits a legal page and comes back.
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(DRAFTS_KEY) ?? "null") as { letter?: string; title?: string; body?: string } | null;
+      if (saved) {
+        setLetter(saved.letter ?? "");
+        setDraftTitle(saved.title ?? "");
+        setDraftBody(saved.body ?? "");
+      }
+    } catch {
+      // storage unavailable or corrupt: start empty
+    }
+    setDraftsLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!draftsLoaded) return;
+    try {
+      sessionStorage.setItem(DRAFTS_KEY, JSON.stringify({ letter, title: draftTitle, body: draftBody }));
+    } catch {
+      // storage unavailable: drafts stay in memory only
+    }
+  }, [draftsLoaded, letter, draftTitle, draftBody]);
   const [photoError, setPhotoError] = useState("");
   const [guideOpen, setGuideOpen] = useState(true);
   const [cookieConsent, setCookieConsent] = useState<CookieConsent | null>(null);
