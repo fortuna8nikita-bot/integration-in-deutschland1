@@ -1359,6 +1359,13 @@ export const DICT: Record<string, L5> = {
   "ui.language": { de: "Sprache", en: "Language", ru: "Язык", uk: "Мова", ar: "اللغة" },
   "ui.mainNav": { de: "Hauptnavigation", en: "Main navigation", ru: "Основная навигация", uk: "Основна навігація", ar: "التنقل الرئيسي" },
   "ui.skip": { de: "Zum Inhalt springen", en: "Skip to content", ru: "Перейти к содержимому", uk: "Перейти до вмісту", ar: "انتقل إلى المحتوى" },
+  "ui.speechUnavailable": {
+    de: "Vorlesen ist auf diesem Gerät nicht verfügbar. Installieren Sie eine deutsche Stimme in den Systemeinstellungen oder zeigen Sie den Text vor.",
+    en: "Read aloud is not available on this device. Install a German voice in your system settings, or show the text instead.",
+    ru: "Озвучивание недоступно на этом устройстве. Установите немецкий голос в настройках системы или покажите текст.",
+    uk: "Озвучування недоступне на цьому пристрої. Встановіть німецький голос у налаштуваннях системи або покажіть текст.",
+    ar: "القراءة بصوت عالٍ غير متاحة على هذا الجهاز. ثبّت صوتًا ألمانيًا من إعدادات النظام أو اعرض النص بدلًا من ذلك.",
+  },
   "ui.loading": { de: "Wird geladen …", en: "Loading …", ru: "Загрузка …", uk: "Завантаження …", ar: "جارٍ التحميل …" },
   "ui.office": { de: "Kontakt vor Ort", en: "Local contact", ru: "Контакт на месте", uk: "Контакт на місці", ar: "جهة الاتصال المحلية" },
   "ui.officeCityHall": {

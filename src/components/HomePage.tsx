@@ -175,16 +175,24 @@ export function HomePage({ lang }: { lang: Lang }) {
 
   const due = calculateMoveInDeadline(s.moveIn);
 
+  const [speechFailed, setSpeechFailed] = useState<string | null>(null);
   const hits = useMemo(() => {
     const text = letter.toLowerCase();
     return GLOSSARY.filter((g) => text.includes(g.de.toLowerCase()));
   }, [letter]);
 
-  function speak(text: string) {
-    if (typeof speechSynthesis === "undefined") return;
+  function speak(id: string, text: string) {
+    setSpeechFailed(null);
+    if (typeof speechSynthesis === "undefined") {
+      setSpeechFailed(id);
+      return;
+    }
     speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "de-DE";
+    utterance.onerror = (event) => {
+      if (event.error !== "canceled" && event.error !== "interrupted") setSpeechFailed(id);
+    };
     speechSynthesis.speak(utterance);
   }
 
@@ -433,10 +441,13 @@ export function HomePage({ lang }: { lang: Lang }) {
               <li key={p.id} className="rounded-card border border-line bg-surface px-4 py-3">
                 <p className="font-bold">{p.de}</p>
                 <p className="text-sm text-muted">{t(p.tr, L)}</p>
-                <button className="mt-2 inline-flex min-h-11 items-center gap-2 font-bold text-primary" onClick={() => speak(p.de)}>
+                <button className="mt-2 inline-flex min-h-11 items-center gap-2 font-bold text-primary" onClick={() => speak(p.id, p.de)}>
                   <Volume2 className="size-5" aria-hidden />
                   {t("ui.listen", L)}
                 </button>
+                {speechFailed === p.id && (
+                  <p role="status" className="text-sm text-muted">{t("ui.speechUnavailable", L)}</p>
+                )}
               </li>
             ))}
           </ul>
