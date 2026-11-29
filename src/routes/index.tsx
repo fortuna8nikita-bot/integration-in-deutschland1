@@ -459,7 +459,6 @@ function HomePage() {
       {tab === "notes" && (
         <section>
           <p className="mb-3 text-muted">{t("ui.notesHelp", L)}</p>
-          <PhotoUploader lang={L} />
           <form
             className="mb-4 grid gap-2 rounded-card border border-line bg-surface p-4"
             onSubmit={(e) => {

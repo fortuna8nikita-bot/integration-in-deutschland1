@@ -1,5 +1,11 @@
 import { create } from "zustand";
 
+declare global {
+  interface Window {
+    ReactNativeWebView?: { postMessage: (message: string) => void };
+  }
+}
+
 export type OpenPage = { url: string; title: string } | null;
 type WebViewState = { page: OpenPage; setPage: (page: OpenPage) => void };
 
@@ -12,10 +18,15 @@ export function openUrl(url: string, options?: { title?: string }) {
   try {
     const parsed = new URL(url);
     if (parsed.protocol !== "https:") return;
-    useWebViewStore.getState().setPage({
+    const page = {
       url: parsed.toString(),
       title: options?.title?.trim() || parsed.hostname,
-    });
+    };
+    if (typeof window !== "undefined" && window.ReactNativeWebView?.postMessage) {
+      window.ReactNativeWebView.postMessage(JSON.stringify({ type: "openExternalUrl", ...page }));
+      return;
+    }
+    useWebViewStore.getState().setPage(page);
   } catch {
     return;
   }

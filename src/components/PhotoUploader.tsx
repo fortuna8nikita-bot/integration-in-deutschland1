@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { FileText, Trash2, Upload } from "lucide-react";
 import { t, type Lang } from "@/lib/i18n";
+import { DocumentTranslationError, translateDocumentText } from "@/lib/document-translation";
 
 const DB_NAME = "brandenburg-helfer-documents";
 const STORE_NAME = "documents";
@@ -99,20 +100,6 @@ function summaryFor(text: string, lang: Lang): string {
   return `${points.join(" ")}\n\n${excerpt}`;
 }
 
-function parseTranslation(payload: unknown): string {
-  if (!Array.isArray(payload) || !Array.isArray(payload[0])) throw new Error("Invalid translation response");
-  return payload[0]
-    .map((segment: unknown) => Array.isArray(segment) && typeof segment[0] === "string" ? segment[0] : "")
-    .join("");
-}
-
-async function translateText(text: string, lang: Lang): Promise<string> {
-  const query = new URLSearchParams({ client: "gtx", sl: "auto", tl: lang, dt: "t", q: text.slice(0, 4500) });
-  const response = await fetch(`https://translate.googleapis.com/translate_a/single?${query}`);
-  if (!response.ok) throw new Error("Translation request failed");
-  return parseTranslation(await response.json());
-}
-
 function DocumentPreview({ document }: { document: SavedDocument }) {
   const [url, setUrl] = useState("");
 
@@ -198,10 +185,16 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
     setBusy(true);
     setError("");
     try {
-      const translatedText = await translateText(document.extractedText, lang);
+      const translatedText = await translateDocumentText(document.extractedText, lang);
       await onChange({ ...document, translatedText, translatedLang: lang });
-    } catch {
-      setError(t("upload.translateError", lang));
+    } catch (error) {
+      const key = error instanceof DocumentTranslationError
+        ? error.reason === "quota" ? "upload.translateQuota"
+          : error.reason === "tooLong" ? "upload.translateTooLong"
+          : error.reason === "network" ? "upload.translateNetwork"
+            : "upload.translateError"
+        : "upload.translateError";
+      setError(t(key, lang));
     } finally {
       setBusy(false);
     }

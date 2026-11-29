@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isAllowed, isStartUrl } from "./policy.ts";
+import { isAllowed, isInternalUrl, isStartUrl } from "./policy.ts";
 
 test("https pages are allowed", () => {
   assert.equal(isAllowed("https://www.ausweisapp.bund.de/"), true);
@@ -21,4 +21,11 @@ test("mail and phone links stay allowed", () => {
 test("placeholder start url is not ready", () => {
   assert.equal(isStartUrl("https://REPLACE-WITH-PUBLISHED-SITE"), false);
   assert.equal(isStartUrl("https://example.com/app"), true);
+});
+
+test("same-origin app routes stay in the WebView while external HTTPS uses Custom Tabs", () => {
+  const startUrl = "https://helper.example.dev/";
+  assert.equal(isInternalUrl("https://helper.example.dev/letter", startUrl), true);
+  assert.equal(isInternalUrl("https://other.example/", startUrl), false);
+  assert.equal(isInternalUrl("http://helper.example.dev/", startUrl), false);
 });

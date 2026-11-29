@@ -11,3 +11,13 @@ export function isAllowed(url: string) {
 export function isStartUrl(url: string) {
   return url.startsWith("https://") && !url.includes("REPLACE-WITH-PUBLISHED-SITE");
 }
+
+export function isInternalUrl(url: string, startUrl: string) {
+  try {
+    const target = new URL(url);
+    const app = new URL(startUrl);
+    return target.protocol === "https:" && target.origin === app.origin;
+  } catch {
+    return false;
+  }
+}

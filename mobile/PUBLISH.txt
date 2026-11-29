@@ -15,4 +15,4 @@
 6. Подписанный тестовый APK: npx eas-cli build -p android --profile preview
 7. Подписанный файл для Google Play: npx eas-cli build -p android --profile production
 
-WebView открывает только https, блокирует смешанный контент и сторонние cookie, показывает индикатор загрузки. Почта (mailto) и звонок (tel) разрешены.
+Приложение держит сайт и его внутренние маршруты в WebView. Внешние HTTPS-ссылки открываются через expo-web-browser (Chrome Custom Tabs на Android); mailto/tel передаются системным приложениям. Смешанный контент и сторонние cookie запрещены.
