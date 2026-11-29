@@ -11,7 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { BottomNav, type AppTab } from "@/components/BottomNav";
-import { CITIES, adviceSearch, cityFormsSearch, cityWebsite, terminSearch, type City } from "@/data/cities";
+import { CITIES, adviceSearch, cityDisplayName, cityFormsSearch, cityWebsite, searchCities, terminSearch, type City } from "@/data/cities";
 import { DOCS, GLOSSARY, PHRASES, SERVICES, type ServiceId } from "@/data/content";
 import { Lang, LANGS, t, useLangStore } from "@/lib/i18n";
 import { WebView } from "@/components/WebView";
@@ -137,13 +137,10 @@ function HomePage() {
   }, []);
 
   const filtered = useMemo(() => {
-    const q = cityQuery.trim().toLowerCase();
-    return CITIES.filter((c) => {
-      if (kreis !== "all" && c.kreis !== kreis) return false;
-      if (!q) return true;
-      return c.name.toLowerCase().includes(q) || c.plz.startsWith(q) || c.kreis.toLowerCase().includes(q);
-    }).slice(0, 40);
-  }, [cityQuery, kreis]);
+    return searchCities(cityQuery, L)
+      .filter((c) => kreis === "all" || c.kreis === kreis)
+      .slice(0, 40);
+  }, [cityQuery, kreis, L]);
 
   function patch(p: Partial<Saved>) {
     setS((prev) => ({ ...prev, ...p }));
@@ -529,7 +526,12 @@ function HomePage() {
         <section>
           <CityBar city={city} L={L} onChange={() => { setTab("home"); setPicking(true); }} />
           <p className="mb-4">{t("ui.helpText", L)}</p>
-          <FrameButton className="mb-3 bg-primary text-primary-fg" title={`${t("ui.advice", L)} · ${city.name}`} url={adviceSearch(city)} onOpen={openFrame} />
+          <div className="mb-4 grid gap-2">
+            <FrameButton className="border border-line bg-surface" title={t("help.caritas", L)} url="https://www.caritas.de/" onOpen={openFrame} />
+            <FrameButton className="border border-line bg-surface" title={t("help.diakonie", L)} url="https://www.diakonie.de/" onOpen={openFrame} />
+            <FrameButton className="border border-line bg-surface" title={t("help.awo", L)} url="https://awo.org/" onOpen={openFrame} />
+          </div>
+          <FrameButton className="mb-3 bg-primary text-primary-fg" title={`${t("ui.advice", L)} · ${cityDisplayName(city, L)}`} url={adviceSearch(city)} onOpen={openFrame} />
           <FrameButton className="mb-3 border border-line bg-surface" title={t("ui.book", L)} url={terminSearch(city)} onOpen={openFrame} />
           <FrameButton className="mb-3 border border-line bg-surface" title={t("ui.forms", L)} url={cityFormsSearch(city)} onOpen={openFrame} />
           <FrameButton className="border border-line bg-surface" title={t("ui.site", L)} url={cityWebsite(city)} onOpen={openFrame} />
@@ -581,7 +583,7 @@ function HomePage() {
                         setCityQuery("");
                       }}
                     >
-                      <span className="font-bold">{c.name}</span>
+                      <span className="font-bold">{cityDisplayName(c, L)}</span>
                       <span className="block text-sm text-muted">PLZ {c.plz} · {c.kreis}</span>
                     </button>
                   </li>
@@ -633,7 +635,7 @@ function CityBar({ city, L, onChange }: { city: City; L: Lang; onChange: () => v
     <div className="mb-4 flex items-center justify-between gap-3 rounded-card bg-soft px-4 py-3">
       <div>
         <p className="text-sm text-muted">{t("ui.city", L)}</p>
-        <p className="font-bold">{city.name}</p>
+        <p className="font-bold">{cityDisplayName(city, L)}</p>
         <p className="text-sm">PLZ {city.plz}</p>
       </div>
       <button className="min-h-11 font-bold text-primary" onClick={onChange}>
