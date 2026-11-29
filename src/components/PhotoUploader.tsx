@@ -18,6 +18,7 @@ type SavedDocument = {
   extractedText?: string;
   translatedText?: string;
   translatedLang?: Lang;
+  translatedPartial?: boolean;
 };
 
 function database(): Promise<IDBDatabase> {
@@ -207,9 +208,10 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
 
   async function keepPartial(base: SavedDocument, error: unknown) {
     const message = t(translationErrorKey(error), lang);
-    if (error instanceof DocumentTranslationError && error.partial) {
-      await onChange({ ...base, translatedText: error.partial, translatedLang: lang });
-      setError(`${t("upload.translatePartial", lang)} ${message}`);
+    const hasComplete = base.translatedText && base.translatedLang === lang && !base.translatedPartial;
+    if (error instanceof DocumentTranslationError && error.partial && !hasComplete) {
+      await onChange({ ...base, translatedText: error.partial, translatedLang: lang, translatedPartial: true });
+      setError(message);
     } else {
       setError(message);
     }
@@ -227,7 +229,7 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
       return;
     }
 
-    const extractedDocument = { ...document, extractedText, translatedText: undefined, translatedLang: undefined };
+    const extractedDocument = { ...document, extractedText, translatedText: undefined, translatedLang: undefined, translatedPartial: undefined };
     await onChange(extractedDocument);
     if (!extractedText) {
       setError(t("upload.noText", lang));
@@ -238,7 +240,7 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
     if (translateConsent) {
       try {
         const translatedText = await translateDocumentText(extractedText, lang);
-        await onChange({ ...extractedDocument, translatedText, translatedLang: lang });
+        await onChange({ ...extractedDocument, translatedText, translatedLang: lang, translatedPartial: false });
       } catch (error) {
         await keepPartial(extractedDocument, error);
       }
@@ -252,7 +254,7 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
     setError("");
     try {
       const translatedText = await translateDocumentText(document.extractedText, lang);
-      await onChange({ ...document, translatedText, translatedLang: lang });
+      await onChange({ ...document, translatedText, translatedLang: lang, translatedPartial: false });
     } catch (error) {
       await keepPartial(document, error);
     } finally {
@@ -300,6 +302,9 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
           {document.translatedText && document.translatedLang === lang && (
             <div className="rounded-lg border border-line p-3" lang={lang}>
               <h3 className="mb-1 font-bold">{t("upload.fullLetter", lang)}</h3>
+              {document.translatedPartial && (
+                <p className="mb-1 text-sm font-bold text-warn">{t("upload.translatePartial", lang)}</p>
+              )}
               <p className="whitespace-pre-wrap text-sm">{document.translatedText}</p>
             </div>
           )}
