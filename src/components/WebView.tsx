@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ExternalLink, X } from "lucide-react";
 import { t, useLangStore } from "@/lib/i18n";
 import { useWebViewStore } from "@/lib/webview";
+import { Modal } from "@/components/Modal";
 
 // eslint-disable-next-line react-refresh/only-export-components
 export { openUrl } from "@/lib/webview";
@@ -25,7 +26,8 @@ export function WebView() {
   if (!page) return null;
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-bg pt-safe" role="dialog" aria-modal="true" aria-label={page.title}>
+    <Modal onClose={() => setPage(null)} label={page.title} className="m-0 h-full max-h-none w-full max-w-none p-0">
+      <div className="flex h-full flex-col pt-safe">
       <header className="flex min-h-14 items-center gap-3 border-b border-line px-3 py-2">
         <button className="inline-flex min-h-11 shrink-0 items-center gap-2 font-bold text-primary" onClick={() => setPage(null)}>
           <X className="size-5" aria-hidden />
@@ -52,6 +54,7 @@ export function WebView() {
         onLoad={() => setLoading(false)}
         onError={() => setLoading(false)}
       />
-    </div>
+      </div>
+    </Modal>
   );
 }

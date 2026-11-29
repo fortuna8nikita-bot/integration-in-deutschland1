@@ -579,7 +579,7 @@ export const DICT: Record<string, L5> = {
     de: "Fiktionsbescheinigung und viele Papierdokumente haben keinen Online-Ausweis.",
     en: "Fiktionsbescheinigung and many paper documents do not have Online ID.",
     ru: "Fiktionsbescheinigung и многие бумажные документы не дают Online-Ausweis.",
-    uk: "Fiktionsbescheinification і багато паперових документів не дають Online-Ausweis.",
+    uk: "Fiktionsbescheinigung і багато паперових документів не дають Online-Ausweis.",
     ar: "شهادة الانتظار وكثير من الأوراق لا تحتوي على هوية إلكترونية.",
   },
   "doc.pin.name": { de: "PIN-Brief", en: "PIN letter", ru: "Письмо с PIN", uk: "Лист із PIN", ar: "رسالة الرقم السري" },
@@ -1134,11 +1134,11 @@ export const DICT: Record<string, L5> = {
   },
   "legal.contact": { de: "Kontakt", en: "Contact", ru: "Контакты", uk: "Контакти", ar: "الاتصال" },
   "legal.product": {
-    de: "Brandenburg Helfer ist ein unabhängiger Prototyp und kein Angebot einer Behörde.",
-    en: "Brandenburg Helper is an independent prototype and is not a government service.",
-    ru: "Brandenburg Helfer — независимый прототип, а не государственная услуга.",
-    uk: "Brandenburg Helfer — незалежний прототип, а не державна послуга.",
-    ar: "Brandenburg Helfer نموذج أولي مستقل وليس خدمة حكومية.",
+    de: "Brandenburg Helfer ist ein unabhängiges Pilotprojekt und kein Behördenangebot.",
+    en: "Brandenburg Helper is an independent pilot and not a government service.",
+    ru: "Brandenburg Helfer — независимый пилотный проект, а не государственная услуга.",
+    uk: "Brandenburg Helfer — незалежний пілотний проєкт, а не державна послуга.",
+    ar: "Brandenburg Helfer مشروع تجريبي مستقل وليس خدمة حكومية.",
   },
   "legal.privacy.data": {
     de: "Die App speichert Sprache, Stadt, Einstellungen, Checklisten, Notizen und hochgeladene Dokumente lokal im Browser (localStorage und IndexedDB). Es gibt keine Konten und keinen eigenen Server für diese Inhalte.",
@@ -1190,11 +1190,11 @@ export const DICT: Record<string, L5> = {
     ar: "تُجرى معالجة OCR واستخراج نص PDF في المتصفح؛ وقد تُنزّل بيانات لغة OCR من jsDelivr عند الحاجة. لا يُرسل النص المستخرج إلى MyMemory (api.mymemory.translated.net) إلا عند اختيار الترجمة صراحةً. لا ترسل إلى هذه الخدمة معلومات لا ترغب في مشاركتها. ولا يرسل التطبيق المستندات إلى أطراف ثالثة في غير ذلك.",
   },
   "legal.terms.service": {
-    de: "Der Prototyp bietet allgemeine Hinweise, Checklisten, lokale Notizen und eine Orientierung zu Behördenabläufen in Brandenburg.",
-    en: "This prototype provides general guidance, checklists, local notes and orientation for public-service processes in Brandenburg.",
-    ru: "Прототип предоставляет общие сведения, списки дел, локальные заметки и ориентиры по взаимодействию с учреждениями Бранденбурга.",
-    uk: "Прототип надає загальну інформацію, списки справ, локальні нотатки й орієнтири щодо взаємодії з установами Бранденбургу.",
-    ar: "يوفر هذا النموذج الأولي إرشادات عامة وقوائم مهام وملاحظات محلية ومعلومات استرشادية حول الإجراءات لدى الجهات العامة في براندنبورغ.",
+    de: "Das Pilotprojekt bietet allgemeine Hinweise, Checklisten, lokale Notizen und eine Orientierung zu Behördenabläufen in Brandenburg.",
+    en: "This pilot provides general guidance, checklists, local notes and orientation for public-service processes in Brandenburg.",
+    ru: "Пилотный проект предоставляет общие сведения, списки дел, локальные заметки и ориентиры по взаимодействию с учреждениями Бранденбурга.",
+    uk: "Пілотний проєкт надає загальну інформацію, списки справ, локальні нотатки й орієнтири щодо взаємодії з установами Бранденбургу.",
+    ar: "يوفر هذا المشروع التجريبي إرشادات عامة وقوائم مهام وملاحظات محلية ومعلومات استرشادية حول الإجراءات لدى الجهات العامة في براندنبورغ.",
   },
   "legal.terms.liability": {
     de: "Alle Inhalte dienen nur der allgemeinen Information. Sie sind keine Rechtsberatung, keine verbindliche Auskunft und keine Garantie für Vollständigkeit oder Aktualität. Prüfen Sie Fristen und Anforderungen bei der zuständigen Stelle.",
@@ -1284,17 +1284,17 @@ export const DICT: Record<string, L5> = {
     ar: "يمكنك تغيير الموافقة الاختيارية أو سحبها في أي وقت من «إعدادات ملفات تعريف الارتباط» أسفل الصفحة.",
   },
   "legal.cookies.noCookies": {
-    de: "Diese Prototype-Version setzt keine HTTP-Cookies und verwendet keine Analyse- oder Marketing-Tracker. Der Browser speichert notwendige App-Daten lokal.",
-    en: "This prototype does not set HTTP cookies or use analytics or marketing trackers. The browser stores necessary app data locally.",
-    ru: "Эта версия прототипа не устанавливает HTTP-cookie и не использует аналитические или рекламные трекеры. Необходимые данные приложения хранятся локально в браузере.",
-    uk: "Ця версія прототипу не встановлює HTTP-cookie і не використовує аналітичні чи рекламні трекери. Необхідні дані застосунку зберігаються локально в браузері.",
+    de: "Diese Pilotversion setzt keine HTTP-Cookies und verwendet keine Analyse- oder Marketing-Tracker. Der Browser speichert notwendige App-Daten lokal.",
+    en: "This pilot does not set HTTP cookies or use analytics or marketing trackers. The browser stores necessary app data locally.",
+    ru: "Эта пилотная версия не устанавливает HTTP-cookie и не использует аналитические или рекламные трекеры. Необходимые данные приложения хранятся локально в браузере.",
+    uk: "Ця пілотна версія не встановлює HTTP-cookie і не використовує аналітичні чи рекламні трекери. Необхідні дані застосунку зберігаються локально в браузері.",
     ar: "لا يضع هذا الإصدار التجريبي ملفات HTTP cookie ولا يستخدم أدوات تتبع للتحليل أو التسويق. تُحفظ بيانات التطبيق الضرورية محليًا في المتصفح.",
   },
   "legal.disclaimer": { de: "Keine Rechtsberatung. Keine offizielle Übersetzung. Kein Behördenangebot.", en: "Not legal advice. Not an official translation. Not a government service.", ru: "Не юридическая консультация. Не официальный перевод. Не государственная услуга.", uk: "Не юридична консультація. Не офіційний переклад. Не державна послуга.", ar: "ليست استشارة قانونية. ليست ترجمة رسمية. ليست خدمة حكومية." },
   "cookie.settings.button": { de: "Einstellungen", en: "Settings", ru: "Настройки", uk: "Налаштування", ar: "الإعدادات" },
   "cookie.settings.cancel": { de: "Abbrechen", en: "Cancel", ru: "Отмена", uk: "Скасувати", ar: "إلغاء" },
   "cookie.banner.close": { de: "Schließen", en: "Close", ru: "Закрыть", uk: "Закрити", ar: "إغلاق" },
-  "footer.legal": { de: "Rechtliches", en: "Legal" },
+  "footer.legal": { de: "Rechtliches", en: "Legal", ru: "Правовая информация", uk: "Правова інформація", ar: "معلومات قانونية" },
   "upload.title": { de: "Dokument erklären", en: "Explain a document", ru: "Объяснить документ", uk: "Пояснити документ", ar: "شرح المستند" },
   "upload.open": { de: "Dokument öffnen", en: "Open document", ru: "Открыть документ", uk: "Відкрити документ", ar: "فتح المستند" },
   "upload.close": { de: "Schließen", en: "Close", ru: "Закрыть", uk: "Закрити", ar: "إغلاق" },
@@ -1331,6 +1331,13 @@ export const DICT: Record<string, L5> = {
   "upload.translateError": { de: "Der Übersetzungsdienst hat nicht geantwortet. Bitte versuchen Sie es später erneut.", en: "The translation service did not respond. Please try again later.", ru: "Сервис перевода не ответил. Попробуйте позже.", uk: "Сервіс перекладу не відповів. Спробуйте пізніше.", ar: "لم تستجب خدمة الترجمة. يرجى المحاولة لاحقًا." },
   "upload.translateQuota": { de: "Das Tageslimit des kostenlosen Übersetzungsdienstes ist erreicht. Bitte versuchen Sie es später erneut.", en: "The free translation service has reached its daily limit. Please try again later.", ru: "Достигнут дневной лимит бесплатного сервиса перевода. Попробуйте позже.", uk: "Досягнуто денного ліміту безкоштовного сервісу перекладу. Спробуйте пізніше.", ar: "تم بلوغ الحد اليومي لخدمة الترجمة المجانية. يرجى المحاولة لاحقًا." },
   "upload.translateNetwork": { de: "Keine Verbindung zum Übersetzungsdienst. Prüfen Sie Ihre Internetverbindung.", en: "Could not reach the translation service. Check your internet connection.", ru: "Нет связи с сервисом перевода. Проверьте подключение к интернету.", uk: "Немає зв’язку із сервісом перекладу. Перевірте підключення до інтернету.", ar: "تعذر الاتصال بخدمة الترجمة. تحقق من اتصالك بالإنترنت." },
+  "upload.translatePartial": {
+    de: "Nur ein Teil des Textes wurde übersetzt (unten).",
+    en: "Only part of the text was translated (below).",
+    ru: "Переведена только часть текста (ниже).",
+    uk: "Перекладено лише частину тексту (нижче).",
+    ar: "تمت ترجمة جزء من النص فقط (أدناه).",
+  },
   "upload.translateTooLong": { de: "Der Text überschreitet das kostenlose Übersetzungslimit. Bitte teilen Sie das Dokument in kleinere Abschnitte.", en: "This text exceeds the free translation limit. Split the document into smaller parts.", ru: "Текст превышает лимит бесплатного перевода. Разделите документ на части поменьше.", uk: "Текст перевищує ліміт безкоштовного перекладу. Розділіть документ на менші частини.", ar: "يتجاوز النص حد الترجمة المجانية. قسّم المستند إلى أجزاء أصغر." },
   "upload.storageError": { de: "Datei konnte lokal nicht gespeichert werden.", en: "The file could not be stored locally.", ru: "Не удалось сохранить файл на устройстве.", uk: "Не вдалося зберегти файл на пристрої.", ar: "تعذر حفظ الملف محليًا." },
   "upload.ocrError": { de: "Text konnte nicht ausgelesen werden.", en: "Text extraction failed.", ru: "Не удалось распознать текст.", uk: "Не вдалося розпізнати текст.", ar: "تعذر استخراج النص." },
@@ -1347,6 +1354,134 @@ export const DICT: Record<string, L5> = {
   "upload.translateNotice": { de: "Der erkannte Text wird nur mit Ihrer Zustimmung an MyMemory übermittelt.", en: "Extracted text is sent to MyMemory only with your consent.", ru: "Распознанный текст будет отправлен в MyMemory только с вашего согласия.", uk: "Розпізнаний текст буде надіслано до MyMemory лише за вашою згодою.", ar: "لن يُرسل النص المستخرج إلى MyMemory إلا بموافقتك." },
   "webview.external": { de: "In externem Browser öffnen", en: "Open in external browser", ru: "Открыть во внешнем браузере", uk: "Відкрити у зовнішньому браузері", ar: "فتح في متصفح خارجي" },
   "webview.note": { de: "Falls die Seite hier nicht lädt, können Sie die Originalseite extern öffnen.", en: "If the page does not load here, open the original site externally.", ru: "Если страница здесь не загрузится, откройте оригинальный сайт во внешнем браузере.", uk: "Якщо сторінка тут не завантажиться, відкрийте оригінальний сайт у зовнішньому браузері.", ar: "إذا لم تُحمّل الصفحة هنا، يمكنك فتح الموقع الأصلي في متصفح خارجي." },
+
+  // ---------- 0.2 ----------
+  "meta.description": {
+    de: "Einfache Hilfe für Anmeldung, Ummeldung und Behörden in Brandenburg.",
+    en: "Simple help with registration and public offices in Brandenburg.",
+    ru: "Простая помощь с регистрацией и ведомствами в Бранденбурге.",
+    uk: "Проста допомога з реєстрацією та установами в Бранденбурзі.",
+    ar: "مساعدة بسيطة في التسجيل والدوائر الرسمية في براندنبورغ.",
+  },
+  "ui.language": { de: "Sprache", en: "Language", ru: "Язык", uk: "Мова", ar: "اللغة" },
+  "ui.mainNav": { de: "Hauptnavigation", en: "Main navigation", ru: "Основная навигация", uk: "Основна навігація", ar: "التنقل الرئيسي" },
+  "ui.skip": { de: "Zum Inhalt springen", en: "Skip to content", ru: "Перейти к содержимому", uk: "Перейти до вмісту", ar: "انتقل إلى المحتوى" },
+  "ui.photoStorageFull": {
+    de: "Der Speicher für Fotos auf diesem Gerät ist voll. Löschen Sie ältere Notizen mit Fotos.",
+    en: "Photo storage on this device is full. Delete older notes with photos.",
+    ru: "Память для фото на этом устройстве заполнена. Удалите старые заметки с фото.",
+    uk: "Пам’ять для фото на цьому пристрої заповнена. Видаліть старі нотатки з фото.",
+    ar: "مساحة تخزين الصور على هذا الجهاز ممتلئة. احذف الملاحظات القديمة التي تحتوي على صور.",
+  },
+  "ui.storageFull": {
+    de: "Der Speicher auf diesem Gerät ist voll. Neue Änderungen gehen beim Schließen verloren. Löschen Sie Notizen mit Fotos, um Platz zu schaffen.",
+    en: "Storage on this device is full. New changes will be lost when you close the app. Delete notes with photos to free space.",
+    ru: "Память на этом устройстве заполнена. Новые изменения пропадут после закрытия. Удалите заметки с фото, чтобы освободить место.",
+    uk: "Пам’ять на цьому пристрої заповнена. Нові зміни зникнуть після закриття. Видаліть нотатки з фото, щоб звільнити місце.",
+    ar: "مساحة التخزين على هذا الجهاز ممتلئة. ستضيع التغييرات الجديدة عند الإغلاق. احذف الملاحظات التي تحتوي على صور لتوفير مساحة.",
+  },
+  "ui.speechUnavailable": {
+    de: "Vorlesen ist auf diesem Gerät nicht verfügbar. Installieren Sie eine deutsche Stimme in den Systemeinstellungen oder zeigen Sie den Text vor.",
+    en: "Read aloud is not available on this device. Install a German voice in your system settings, or show the text instead.",
+    ru: "Озвучивание недоступно на этом устройстве. Установите немецкий голос в настройках системы или покажите текст.",
+    uk: "Озвучування недоступне на цьому пристрої. Встановіть німецький голос у налаштуваннях системи або покажіть текст.",
+    ar: "القراءة بصوت عالٍ غير متاحة على هذا الجهاز. ثبّت صوتًا ألمانيًا من إعدادات النظام أو اعرض النص بدلًا من ذلك.",
+  },
+  "ui.loading": { de: "Wird geladen …", en: "Loading …", ru: "Загрузка …", uk: "Завантаження …", ar: "جارٍ التحميل …" },
+  "ui.office": { de: "Kontakt vor Ort", en: "Local contact", ru: "Контакт на месте", uk: "Контакт на місці", ar: "جهة الاتصال المحلية" },
+  "ui.officeCityHall": {
+    de: "Zentrale der Stadtverwaltung. Dort werden Sie weiterverbunden.",
+    en: "City administration switchboard. They will connect you.",
+    ru: "Центральный номер администрации города. Вас соединят с нужным отделом.",
+    uk: "Центральний номер міської адміністрації. Вас з’єднають із потрібним відділом.",
+    ar: "المقسم الرئيسي لإدارة المدينة. سيتم تحويلك إلى القسم المختص.",
+  },
+  "ui.call": { de: "Anrufen", en: "Call", ru: "Позвонить", uk: "Зателефонувати", ar: "اتصال" },
+  "ui.officeSource": { de: "Quelle, Stand", en: "Source, as of", ru: "Источник, по состоянию на", uk: "Джерело, станом на", ar: "المصدر، بتاريخ" },
+  "legal.email": { de: "E-Mail", en: "Email", ru: "Эл. почта", uk: "Ел. пошта", ar: "البريد الإلكتروني" },
+  "legal.a11y.title": { de: "Erklärung zur Barrierefreiheit", en: "Accessibility statement", ru: "Заявление о доступности", uk: "Заява про доступність", ar: "بيان إمكانية الوصول" },
+  "legal.a11y.intro": {
+    de: "Wir möchten, dass Brandenburg Helfer für alle Menschen nutzbar ist. Diese Erklärung beschreibt, wie weit die App die Web Content Accessibility Guidelines (WCAG) 2.1, Stufe AA, erfüllt.",
+    en: "We want Brandenburg Helper to be usable by everyone. This statement describes how far the app meets the Web Content Accessibility Guidelines (WCAG) 2.1, level AA.",
+    ru: "Мы хотим, чтобы Brandenburg Helfer был удобен для всех. Это заявление описывает, насколько приложение соответствует WCAG 2.1 уровня AA.",
+    uk: "Ми хочемо, щоб Brandenburg Helfer був зручним для всіх. Ця заява описує, наскільки застосунок відповідає WCAG 2.1 рівня AA.",
+    ar: "نريد أن يكون Brandenburg Helfer قابلًا للاستخدام من قبل الجميع. يصف هذا البيان مدى توافق التطبيق مع إرشادات WCAG 2.1 بالمستوى AA.",
+  },
+  "legal.a11y.status.heading": { de: "Stand der Vereinbarkeit", en: "Compliance status", ru: "Степень соответствия", uk: "Стан відповідності", ar: "حالة التوافق" },
+  "legal.a11y.status": {
+    de: "Die App ist teilweise barrierefrei. Die unten genannten Inhalte sind noch nicht oder nicht vollständig barrierefrei.",
+    en: "The app is partially accessible. The content listed below is not yet, or not fully, accessible.",
+    ru: "Приложение доступно частично. Перечисленное ниже пока недоступно или доступно не полностью.",
+    uk: "Застосунок доступний частково. Перелічене нижче поки недоступне або доступне не повністю.",
+    ar: "التطبيق متاح جزئيًا. المحتويات المذكورة أدناه ليست متاحة بعد أو ليست متاحة بالكامل.",
+  },
+  "legal.a11y.gaps.heading": { de: "Nicht barrierefreie Inhalte", en: "Content that is not accessible", ru: "Недоступное содержимое", uk: "Недоступний вміст", ar: "محتوى غير متاح" },
+  "legal.a11y.gap.external": {
+    de: "Externe Seiten von Behörden und Beratungsstellen, die in der App angezeigt werden, liegen nicht in unserer Verantwortung und sind oft nicht barrierefrei. Sie können jede Seite auch im eigenen Browser öffnen.",
+    en: "External websites of authorities and advice services shown in the app are outside our control and are often not accessible. You can open every page in your own browser instead.",
+    ru: "Внешние сайты ведомств и консультаций, которые открываются в приложении, нам не подконтрольны и часто недоступны. Любую страницу можно открыть в своём браузере.",
+    uk: "Зовнішні сайти установ і консультацій, що відкриваються в застосунку, нам не підконтрольні й часто недоступні. Будь-яку сторінку можна відкрити у своєму браузері.",
+    ar: "المواقع الخارجية للدوائر وخدمات الاستشارة المعروضة في التطبيق خارج سيطرتنا وغالبًا ما تكون غير متاحة. يمكنك فتح أي صفحة في متصفحك الخاص.",
+  },
+  "legal.a11y.gap.ocr": {
+    de: "Die Texterkennung (OCR) für Fotos und PDFs kann Fehler enthalten. Die PDF-Vorschau ist ein Bild ohne Textalternative; der erkannte Text steht darunter.",
+    en: "Text recognition (OCR) for photos and PDFs may contain errors. The PDF preview is an image without a text alternative; the extracted text is shown below it.",
+    ru: "Распознавание текста (OCR) на фото и в PDF может ошибаться. Превью PDF — изображение без текстовой альтернативы; распознанный текст показан ниже.",
+    uk: "Розпізнавання тексту (OCR) на фото та в PDF може містити помилки. Попередній перегляд PDF — зображення без текстової альтернативи; розпізнаний текст наведено нижче.",
+    ar: "قد يحتوي التعرف على النص (OCR) في الصور وملفات PDF على أخطاء. معاينة PDF صورة بلا بديل نصي؛ ويظهر النص المستخرج أسفلها.",
+  },
+  "legal.a11y.gap.translit": {
+    de: "Ortsnamen auf Russisch, Ukrainisch und Arabisch werden teilweise automatisch umgeschrieben. Screenreader können sie falsch aussprechen.",
+    en: "Place names in Russian, Ukrainian and Arabic are partly transliterated automatically. Screen readers may pronounce them incorrectly.",
+    ru: "Названия населённых пунктов на русском, украинском и арабском частично транслитерируются автоматически. Экранные дикторы могут произносить их неверно.",
+    uk: "Назви населених пунктів російською, українською та арабською частково транслітеруються автоматично. Екранні диктори можуть вимовляти їх неправильно.",
+    ar: "تُكتب أسماء الأماكن بالروسية والأوكرانية والعربية جزئيًا بنقل حرفي آلي، وقد تنطقها قارئات الشاشة بشكل خاطئ.",
+  },
+  "legal.a11y.gap.speech": {
+    de: "Die Vorlesefunktion nutzt die Sprachausgabe Ihres Geräts. Ohne deutsche Stimme auf dem Gerät funktioniert sie nicht.",
+    en: "Read aloud uses your device's speech output. It does not work if no German voice is installed.",
+    ru: "Озвучивание использует синтез речи вашего устройства. Без немецкого голоса на устройстве оно не работает.",
+    uk: "Озвучення використовує синтез мовлення вашого пристрою. Без німецького голосу на пристрої воно не працює.",
+    ar: "تستخدم ميزة القراءة الصوتية نطق جهازك، ولا تعمل إذا لم يكن صوت ألماني مثبتًا.",
+  },
+  "legal.a11y.gap.language": {
+    de: "Es gibt noch keine Inhalte in Deutscher Gebärdensprache (DGS) und keine Texte in Leichter Sprache.",
+    en: "There is no content in German Sign Language (DGS) and no text in Easy Language (Leichte Sprache) yet.",
+    ru: "Пока нет материалов на немецком жестовом языке (DGS) и текстов на «лёгком языке» (Leichte Sprache).",
+    uk: "Поки немає матеріалів німецькою жестовою мовою (DGS) і текстів «легкою мовою» (Leichte Sprache).",
+    ar: "لا يوجد بعد محتوى بلغة الإشارة الألمانية (DGS) ولا نصوص باللغة المبسطة (Leichte Sprache).",
+  },
+  "legal.a11y.gap.testing": {
+    de: "Die App wurde noch nicht extern geprüft und noch nicht mit Menschen getestet, die Screenreader nutzen.",
+    en: "The app has not yet been audited externally or tested with people who use screen readers.",
+    ru: "Приложение ещё не проходило внешний аудит и не тестировалось людьми, использующими экранные дикторы.",
+    uk: "Застосунок ще не проходив зовнішній аудит і не тестувався людьми, які користуються екранними дикторами.",
+    ar: "لم يخضع التطبيق بعد لتدقيق خارجي ولم يُختبر مع مستخدمي قارئات الشاشة.",
+  },
+  "legal.a11y.method.heading": { de: "Erstellung dieser Erklärung", en: "Preparation of this statement", ru: "Как составлено заявление", uk: "Як складено заяву", ar: "إعداد هذا البيان" },
+  "legal.a11y.method": {
+    de: "Erstellt am 29.11.2026 auf Grundlage einer Selbstbewertung: Bedienung nur mit der Tastatur, automatische Prüfung der Farbkontraste (mindestens 4,5:1) und Prüfung von Sprache und Schreibrichtung.",
+    en: "Prepared on 29 Nov 2026 based on a self-assessment: keyboard-only use, an automated colour contrast check (at least 4.5:1), and a check of language and text direction.",
+    ru: "Составлено 29.11.2026 на основе самооценки: управление только клавиатурой, автоматическая проверка контраста (не ниже 4,5:1), проверка языка и направления текста.",
+    uk: "Складено 29.11.2026 на основі самооцінки: керування лише клавіатурою, автоматична перевірка контрасту (не нижче 4,5:1), перевірка мови та напрямку тексту.",
+    ar: "أُعدّ في 29.11.2026 بناءً على تقييم ذاتي: الاستخدام بلوحة المفاتيح فقط، وفحص آلي لتباين الألوان (4.5:1 على الأقل)، وفحص اللغة واتجاه النص.",
+  },
+  "legal.a11y.feedback.heading": { de: "Feedback und Kontakt", en: "Feedback and contact", ru: "Обратная связь", uk: "Зворотний зв’язок", ar: "الملاحظات والتواصل" },
+  "legal.a11y.feedback": {
+    de: "Ist Ihnen eine Barriere aufgefallen? Melden Sie sie bitte über GitHub Issues oder an die E-Mail-Adresse im Impressum.",
+    en: "Did you notice a barrier? Please report it via GitHub Issues or to the email address in the legal notice.",
+    ru: "Заметили барьер? Сообщите через GitHub Issues или на адрес почты из Impressum.",
+    uk: "Помітили бар’єр? Повідомте через GitHub Issues або на адресу пошти з Impressum.",
+    ar: "هل لاحظت عائقًا؟ يرجى الإبلاغ عنه عبر GitHub Issues أو إلى البريد الإلكتروني المذكور في بيانات الناشر.",
+  },
+  "legal.a11y.enforcement.heading": { de: "Durchsetzungsverfahren", en: "Enforcement procedure", ru: "Процедура обжалования", uk: "Процедура оскарження", ar: "إجراءات التنفيذ" },
+  "legal.a11y.enforcement": {
+    de: "Brandenburg Helfer ist kein Angebot einer öffentlichen Stelle. Das Durchsetzungsverfahren nach dem Brandenburgischen Behindertengleichstellungsgesetz gilt daher nicht. Bitte wenden Sie sich direkt an uns.",
+    en: "Brandenburg Helper is not a service of a public body, so the enforcement procedure under the Brandenburg Disability Equality Act does not apply. Please contact us directly.",
+    ru: "Brandenburg Helfer не является услугой государственного органа, поэтому процедура по закону Бранденбурга о равноправии людей с инвалидностью не применяется. Обращайтесь к нам напрямую.",
+    uk: "Brandenburg Helfer не є послугою державного органу, тому процедура за законом Бранденбургу про рівноправність людей з інвалідністю не застосовується. Звертайтеся до нас напряму.",
+    ar: "Brandenburg Helfer ليس خدمة تابعة لجهة عامة، لذلك لا تنطبق إجراءات التنفيذ وفق قانون براندنبورغ للمساواة لذوي الإعاقة. يرجى التواصل معنا مباشرة.",
+  },
 };
 
 /**
@@ -1377,6 +1512,40 @@ function loadLang(): Lang {
 
 export function restoreSavedLanguage(): Lang {
   return loadLang();
+}
+
+export function isLang(value: unknown): value is Lang {
+  return typeof value === "string" && LANGS.some((l) => l.code === value);
+}
+
+/** Language explicitly chosen earlier on this device, if any. */
+export function savedLanguage(): Lang | null {
+  if (typeof localStorage === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(LANG_KEY) ?? localStorage.getItem(LEGACY_LANG_KEY);
+    return isLang(raw) ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+/** First supported language in an Accept-Language style list, else German. */
+export function pickLang(acceptLanguage: string): Lang {
+  const ranked = acceptLanguage
+    .split(",")
+    .map((part, index) => {
+      const [tag, ...params] = part.trim().split(";");
+      const q = params.map((p) => p.trim()).find((p) => p.startsWith("q="));
+      const weight = q ? Number(q.slice(2)) : 1;
+      return { code: tag.trim().slice(0, 2).toLowerCase(), weight: Number.isFinite(weight) ? weight : 0, index };
+    })
+    .filter((entry) => entry.weight > 0 && isLang(entry.code))
+    .sort((a, b) => b.weight - a.weight || a.index - b.index);
+  return ranked.length ? (ranked[0].code as Lang) : "de";
+}
+
+export function langDir(lang: Lang): "rtl" | "ltr" {
+  return lang === "ar" ? "rtl" : "ltr";
 }
 
 export interface LangState {

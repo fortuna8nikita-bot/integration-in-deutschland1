@@ -65,7 +65,23 @@ test("refuses empty and over-limit text instead of silently truncating", async (
     (error) => error instanceof DocumentTranslationError && error.reason === "empty",
   );
   await assert.rejects(
-    translateDocumentText("x".repeat(4501), "ru", fetch),
+    translateDocumentText("x".repeat(20001), "ru", fetch),
     (error) => error instanceof DocumentTranslationError && error.reason === "tooLong",
+  );
+});
+
+test("keeps already translated paragraphs when the quota runs out", async () => {
+  let calls = 0;
+  const fetcher = (async () => {
+    calls += 1;
+    if (calls > 1) return new Response("", { status: 429 });
+    return Response.json({ responseStatus: 200, responseData: { translatedText: "Первый абзац" } });
+  }) as typeof fetch;
+  await assert.rejects(
+    translateDocumentText("Erster Absatz\n\nZweiter Absatz", "ru", fetcher),
+    (error) =>
+      error instanceof DocumentTranslationError &&
+      error.reason === "quota" &&
+      error.partial === "Первый абзац",
   );
 });

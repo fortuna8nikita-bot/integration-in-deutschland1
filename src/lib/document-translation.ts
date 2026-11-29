@@ -1,7 +1,9 @@
 import type { Lang } from "@/lib/i18n";
 
 const ENDPOINT = "https://api.mymemory.translated.net/get";
-const MAX_SOURCE_LENGTH = 4500;
+// MyMemory's anonymous quota is about 5000 characters a day; longer letters are
+// still sent paragraph by paragraph and whatever was translated is kept.
+const MAX_SOURCE_LENGTH = 20000;
 const MAX_CHUNK_LENGTH = 450;
 const REQUEST_TIMEOUT_MS = 12000;
 
@@ -9,11 +11,14 @@ export type TranslationFailure = "network" | "quota" | "provider" | "empty" | "t
 
 export class DocumentTranslationError extends Error {
   readonly reason: TranslationFailure;
+  /** Paragraphs translated before the failure, if any. */
+  readonly partial?: string;
 
-  constructor(reason: TranslationFailure) {
+  constructor(reason: TranslationFailure, partial?: string) {
     super(reason);
     this.name = "DocumentTranslationError";
     this.reason = reason;
+    this.partial = partial;
   }
 }
 
@@ -130,8 +135,15 @@ export async function translateDocumentText(
   const translatedParagraphs: string[] = [];
   for (const paragraph of paragraphs) {
     const translatedChunks: string[] = [];
-    for (const chunk of chunksOf(paragraph)) {
-      translatedChunks.push(await translateChunk(chunk, lang, fetcher));
+    try {
+      for (const chunk of chunksOf(paragraph)) {
+        translatedChunks.push(await translateChunk(chunk, lang, fetcher));
+      }
+    } catch (error) {
+      if (!(error instanceof DocumentTranslationError)) throw error;
+      if (translatedChunks.length) translatedParagraphs.push(translatedChunks.join(" "));
+      const partial = translatedParagraphs.join("\n\n");
+      throw new DocumentTranslationError(error.reason, partial || undefined);
     }
     translatedParagraphs.push(translatedChunks.join(" "));
   }
