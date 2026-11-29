@@ -40,4 +40,6 @@ test("pickLang maps Accept-Language to a supported language", () => {
   assert.equal(pickLang("fr-FR,ar;q=0.5"), "ar");
   assert.equal(pickLang("fr-FR"), "de");
   assert.equal(pickLang(""), "de");
+  assert.equal(pickLang("fr;q=1,en;q=0.2,ru;q=0.9"), "ru");
+  assert.equal(pickLang("en;q=0,uk"), "uk");
 });

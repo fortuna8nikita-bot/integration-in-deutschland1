@@ -1503,11 +1503,17 @@ export function savedLanguage(): Lang | null {
 
 /** First supported language in an Accept-Language style list, else German. */
 export function pickLang(acceptLanguage: string): Lang {
-  for (const part of acceptLanguage.split(",")) {
-    const code = part.split(";")[0].trim().slice(0, 2).toLowerCase();
-    if (isLang(code)) return code;
-  }
-  return "de";
+  const ranked = acceptLanguage
+    .split(",")
+    .map((part, index) => {
+      const [tag, ...params] = part.trim().split(";");
+      const q = params.map((p) => p.trim()).find((p) => p.startsWith("q="));
+      const weight = q ? Number(q.slice(2)) : 1;
+      return { code: tag.trim().slice(0, 2).toLowerCase(), weight: Number.isFinite(weight) ? weight : 0, index };
+    })
+    .filter((entry) => entry.weight > 0 && isLang(entry.code))
+    .sort((a, b) => b.weight - a.weight || a.index - b.index);
+  return ranked.length ? (ranked[0].code as Lang) : "de";
 }
 
 export function langDir(lang: Lang): "rtl" | "ltr" {
