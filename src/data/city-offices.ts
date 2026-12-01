@@ -33,7 +33,7 @@ export const CITY_OFFICES: CityOffice[] = [
       place: "Potsdam",
       hours: "Mo 10–18, Di–Do 8–18, Fr 8–14, Sa 8–12 nur mit Termin",
       phone: "0331 289-4444",
-      url: "https://termin.potsdam.de",
+      url: "https://www.potsdam.de/de/buergerservicecenter",
     },
     migrationsberatung: {
       name: "DRK Migrationsberatung (MBE)",

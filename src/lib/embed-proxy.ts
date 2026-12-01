@@ -59,25 +59,12 @@ function bootstrap(targetUrl: string, appOrigin: string) {
 }
 
 function rewriteHtml(html: string, targetUrl: string, appOrigin: string) {
-  const inject = bootstrap(targetUrl, appOrigin);
+  const targetDir = new URL(".", targetUrl).href;
+  const inject = `<base href="${targetDir}">${bootstrap(targetUrl, appOrigin)}`;
   if (/<head[^>]*>/i.test(html)) {
-    html = html.replace(/<head[^>]*>/i, (match) => `${match}${inject}`);
-  } else {
-    html = inject + html;
+    return html.replace(/<head[^>]*>/i, (match) => `${match}${inject}`);
   }
-  html = html.replace(/\s(href|src|action)=["']([^"']+)["']/gi, (full, attr, value) => {
-    if (value.startsWith("data:") || value.startsWith("mailto:") || value.startsWith("tel:") || value.startsWith("#") || value.startsWith("javascript:")) {
-      return full;
-    }
-    try {
-      const absolute = new URL(value, targetUrl).href;
-      if (!absolute.startsWith("https://")) return full;
-      return ` ${attr}="${proxyPath(appOrigin, absolute)}"`;
-    } catch {
-      return full;
-    }
-  });
-  return html;
+  return inject + html;
 }
 
 export async function proxyEmbed(request: Request): Promise<Response> {
