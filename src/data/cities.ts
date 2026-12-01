@@ -456,7 +456,7 @@ function transliterateCityName(name: string, lang: "ru" | "uk" | "ar"): string {
 }
 
 const CITY_SEARCH_ALIASES: Record<string, string[]> = {
-  "Cottbus / Chóśebuz": ["Kottbus", "Коттбусс", "كوتブッس"],
+  "Cottbus / Chóśebuz": ["Kottbus", "Коттбусс", "كوت بوس"],
 };
 
 export function cityDisplayName(city: City, lang: Lang): string {

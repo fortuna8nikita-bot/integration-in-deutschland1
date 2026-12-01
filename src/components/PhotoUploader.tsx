@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { ExternalLink, FileText, Trash2, Upload, X } from "lucide-react";
 import { t, type Lang } from "@/lib/i18n";
 import { DocumentTranslationError, translateDocumentText } from "@/lib/document-translation";
@@ -64,10 +63,18 @@ async function removeDocument(id: string): Promise<void> {
   });
 }
 
+async function loadPdfJs() {
+  const [{ default: workerSrc }, pdfjs] = await Promise.all([
+    import("pdfjs-dist/build/pdf.worker.min.mjs?url"),
+    import("pdfjs-dist"),
+  ]);
+  pdfjs.GlobalWorkerOptions.workerSrc = workerSrc;
+  return pdfjs;
+}
+
 async function extractText(file: Blob, type: string, lang: Lang): Promise<string> {
   if (type === "application/pdf") {
-    const pdfjs = await import("pdfjs-dist");
-    pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+    const pdfjs = await loadPdfJs();
     const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
     const pages: string[] = [];
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
@@ -129,8 +136,7 @@ function PdfPreview({ blob, name }: { blob: Blob; name: string }) {
     let active = true;
     blob.arrayBuffer()
       .then(async (data) => {
-        const pdfjs = await import("pdfjs-dist");
-        pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+        const pdfjs = await loadPdfJs();
         return pdfjs.getDocument({ data }).promise;
       })
       .then(async (pdf) => {

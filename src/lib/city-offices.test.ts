@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import { CITY_OFFICES, officeBySlug } from "../data/city-offices.ts";
 
 test("ten pilot cities have Bürgeramt address, hours, appointment URL and MBE phone", () => {
@@ -11,4 +12,10 @@ test("ten pilot cities have Bürgeramt address, hours, appointment URL and MBE p
     assert.ok(/\d/.test(office.migrationsberatung.phone));
     assert.ok(officeBySlug(office.slug)?.cityName === office.cityName);
   }
+});
+
+test("Cottbus Arabic search alias is كوت بوس, not a mixed-script token", () => {
+  const source = readFileSync(new URL("../data/cities.ts", import.meta.url), "utf8");
+  assert.match(source, /"Cottbus \/ Chóśebuz": \["Kottbus", "Коттбусс", "كوت بوس"\]/u);
+  assert.doesNotMatch(source, /كوتブ/u);
 });

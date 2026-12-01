@@ -59,13 +59,41 @@ test("reports provider quota and offline errors", async () => {
   );
 });
 
-test("refuses empty and over-limit text instead of silently truncating", async () => {
+test("refuses empty OCR and over-limit text instead of silently truncating", async () => {
+  let calls = 0;
+  const fetcher = async () => {
+    calls += 1;
+    return Response.json({ responseStatus: 200, responseData: { translatedText: "x" } });
+  };
   await assert.rejects(
-    translateDocumentText("  ", "ru", fetch),
+    translateDocumentText("", "ru", fetcher),
     (error) => error instanceof DocumentTranslationError && error.reason === "empty",
   );
   await assert.rejects(
-    translateDocumentText("x".repeat(4501), "ru", fetch),
+    translateDocumentText("  \n\n\t", "uk", fetcher),
+    (error) => error instanceof DocumentTranslationError && error.reason === "empty",
+  );
+  await assert.rejects(
+    translateDocumentText("x".repeat(4501), "ru", fetcher),
     (error) => error instanceof DocumentTranslationError && error.reason === "tooLong",
+  );
+  assert.equal(calls, 0);
+
+  const pieces: string[] = [];
+  const full = `${"a".repeat(4499)}b`;
+  await translateDocumentText(full, "en", async (input) => {
+    pieces.push(new URL(String(input)).searchParams.get("q") ?? "");
+    return Response.json({ responseStatus: 200, responseData: { translatedText: "ok" } });
+  });
+  assert.equal(pieces.join(""), full);
+  assert.ok(pieces.every((piece) => piece.length <= 450));
+});
+
+test("treats empty OCR provider results as a user-visible failure", async () => {
+  await assert.rejects(
+    translateDocumentText("Einladung zum Termin", "ar", async () =>
+      Response.json({ responseStatus: 200, responseData: { translatedText: "   " } }),
+    ),
+    (error) => error instanceof DocumentTranslationError && error.reason === "empty",
   );
 });

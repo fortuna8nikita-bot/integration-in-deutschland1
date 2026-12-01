@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import {
   ChevronLeft,
   Mail,
@@ -17,7 +17,6 @@ import { isLang, Lang, LANGS, t, useLangStore } from "@/lib/i18n";
 import { langFromPathname, withLocale } from "@/lib/locale-path";
 import { WebView } from "@/components/WebView";
 import { openUrl } from "@/lib/webview";
-import { PhotoUploader } from "@/components/PhotoUploader";
 import { CookieBanner } from "@/components/CookieBanner";
 import { CookieSettings } from "@/components/CookieSettings";
 import { createConsent, loadConsent, type CookieConsent } from "@/lib/cookie-consent";
@@ -32,6 +31,11 @@ import { calculateMoveInDeadline, formatDateOnly } from "@/lib/move-in-deadline"
 import { officeByCityName } from "@/data/city-offices";
 import { CityOfficeCard } from "@/components/CityOfficeCard";
 import { postNative } from "@/lib/native-bridge";
+
+const PhotoUploader = lazy(async () => {
+  const module = await import("@/components/PhotoUploader");
+  return { default: module.PhotoUploader };
+});
 
 export const Route = createFileRoute("/")({
   head: () => ({ links: [{ rel: "canonical", href: "/de" }] }),
@@ -203,17 +207,35 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
   }
 
   function onPhoto(file: File | undefined) {
-    if (!file) return;
-    if (file.size > 400_000) {
-      setPhotoError(t("ui.photoBig", L));
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const data = typeof reader.result === "string" ? reader.result : "";
+    if (!file || !file.type.startsWith("image/")) return;
+    const objectUrl = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      const canvas = document.createElement("canvas");
+      const maxEdge = 1280;
+      const scale = Math.min(1, maxEdge / Math.max(image.width, image.height));
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      const context = canvas.getContext("2d");
+      if (!context) {
+        URL.revokeObjectURL(objectUrl);
+        setPhotoError(t("ui.photoBig", L));
+        return;
+      }
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(objectUrl);
+      const data = canvas.toDataURL("image/jpeg", 0.72);
+      if (data.length > 700_000) {
+        setPhotoError(t("ui.photoBig", L));
+        return;
+      }
       addNote(data);
     };
-    reader.readAsDataURL(file);
+    image.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      setPhotoError(t("ui.photoBig", L));
+    };
+    image.src = objectUrl;
   }
 
   const checkedKey = (id: string) => (sv ? `${sv.id}:${id}` : id);
@@ -451,7 +473,9 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
       {tab === "letter" && (
         <section>
           <p className="mb-3 text-muted">{t("ui.letterHelp", L)}</p>
-          <PhotoUploader lang={L} />
+          <Suspense fallback={<p className="mb-3 text-sm text-muted">{t("upload.choose", L)}</p>}>
+            <PhotoUploader lang={L} />
+          </Suspense>
           <label className="mb-3 block">
             <span className="mb-1 block font-bold">{t("ui.letter", L)}</span>
             <textarea

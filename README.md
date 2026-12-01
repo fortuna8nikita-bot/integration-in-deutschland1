@@ -71,6 +71,12 @@ WebView / WKWebView / Android WebView sind in Deutschland nicht verboten. Maßge
 - Inhalte der Amtsseite: Impressum, Datenschutz und Barrierefreiheit des jeweiligen Anbieters. Sie fallen nicht unter die Erklärung zur Barrierefreiheit dieses Prototyps.
 - Native App und lokale Funktionen (Checkliste, Notizen, Glossar) sind unabhängig vom WebView.
 
+## Konten
+
+**Konten: nein.**
+
+Keine Nutzerkonten, keine Anmeldung, keine serverseitige Speicherung von Checklisten, Notizen oder Dokumenten. Dateien `src/lib/auth`, `src/lib/db.ts`, pglite/pg/kysely/better-auth und `migrations/` gehören zum unveränderten Plattform-Gerüst und werden vom Produkt nicht genutzt (`VITE_AUTH_ENABLED=false`). Sie sind keine geplante Kontofunktion.
+
 ## Betrieb
 
 Ziel: DE-Hosting (Hetzner/IONOS), C5-fähig.
