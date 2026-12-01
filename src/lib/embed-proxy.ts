@@ -1,3 +1,12 @@
+/**
+ * Same-origin HTML-Proxy nur für den Web-Prototyp (iframe, X-Frame-Options).
+ * Kein Tracking, keine Cookie-Weitergabe, keine Speicherung der Ziel-URL in App-Code.
+ * Die Ziel-URL steht in der Query (`u`) und kann in Server-Access-Logs landen —
+ * vor produktivem Betrieb Query-Strings in Logs unterdrücken.
+ * Native App: Drittseiten direkt im WebView laden, diesen Proxy nicht nutzen.
+ * DSGVO: Transparenz in Datenschutzerklärung / README; Art. 6 Abs. 1 lit. b/f nur für
+ * die vom Nutzer ausdrücklich geöffnete https-Seite. Nur https, keine Tracker einfügen.
+ */
 const MAX_BYTES = 8_000_000;
 
 export function isSafeHttpsUrl(raw: string) {

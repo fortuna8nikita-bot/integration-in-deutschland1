@@ -14,6 +14,7 @@ export const useWebViewStore = create<WebViewState>((set) => ({
   setPage: (page) => set({ page }),
 }));
 
+/** Web: Drittseite über /api/embed (siehe embed-proxy.ts). Native: direkter WebView. */
 export function embedSrc(url: string) {
   return `/api/embed?u=${encodeURIComponent(url)}`;
 }

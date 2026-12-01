@@ -1251,12 +1251,26 @@ export const DICT: Record<string, L5> = {
     uk: "Ви маєте право подати скаргу до наглядового органу із захисту даних, зокрема в країні ЄС, де ви проживаєте, працюєте або де ймовірно сталося порушення.",
     ar: "يحق لك تقديم شكوى إلى سلطة إشرافية لحماية البيانات، ولا سيما في دولة الاتحاد الأوروبي التي تقيم أو تعمل فيها أو التي يُشتبه بوقوع الانتهاك فيها.",
   },
+  "legal.privacy.webview.heading": {
+    de: "Drittseiten und WebView",
+    en: "Third-party pages and WebView",
+    ru: "Сторонние сайты и WebView",
+    uk: "Сторонні сайти та WebView",
+    ar: "صفحات خارجية وWebView",
+  },
+  "legal.privacy.webview": {
+    de: "Deutsche Vorschriften verbieten WebView nicht. Drittseiten (Bürgeramt, Termin, Beratung) werden nur nach Ihrer Aktion geöffnet, nur per https. In der nativen App lädt der System-WebView die Seite direkt; der Betreiber sieht diesen Verkehr nicht. Im Web-Prototyp wird die Ziel-URL über /api/embed angefragt, damit die Seite trotz X-Frame-Options im App-Rahmen sichtbar bleibt. Es werden keine Analyse- oder Marketing-Tracker eingefügt. Upstream-Cookies werden nicht übernommen. Die Ziel-URL kann in Serverprotokollen stehen; vor Produktivbetrieb sind Query-Strings in Logs zu unterdrücken. Inhalte der Drittseite unterliegen deren Impressum, Datenschutz und Barrierefreiheit, nicht der BITV-Erklärung dieses Prototyps.",
+    en: "German law does not prohibit WebView. Third-party pages open only after you act, HTTPS only. In the native app the system WebView loads the page directly; the operator does not see that traffic. In the web prototype the target URL is requested via /api/embed so the page can display despite X-Frame-Options. No analytics or marketing trackers are injected. Upstream cookies are not stored. The target URL may appear in server logs; suppress query strings before production. Third-party content follows that site’s legal and accessibility rules, not this prototype’s BITV statement.",
+    ru: "Немецкое право не запрещает WebView. Сторонние страницы открываются только по вашему действию, только https. В нативном приложении системный WebView загружает страницу напрямую. В веб-прототипе URL запрашивается через /api/embed. Трекеры не внедряются. Cookie сайта не сохраняются. URL может попасть в логи сервера. Контент стороннего сайта не входит в BITV-заявление этого прототипа.",
+    uk: "Німецьке право не забороняє WebView. Сторонні сторінки відкриваються лише після вашої дії, лише https. У нативному застосунку системний WebView завантажує сторінку напряму. У вебпрототипі URL запитується через /api/embed. Трекери не впроваджуються. Cookie сайту не зберігаються. URL може потрапити в логи. Контент стороннього сайту не входить до заяви BITV цього прототипу.",
+    ar: "لا يحظر القانون الألماني WebView. تُفتح الصفحات الخارجية فقط بعد إجراء منك وعبر https فقط. في التطبيق الأصلي يحمّل WebView الصفحة مباشرة. في نموذج الويب يُطلب العنوان عبر /api/embed. لا تُدرج أدوات تتبع. لا تُحفظ ملفات تعريف الارتباط للموقع الخارجي. قد يظهر العنوان في سجلات الخادم. محتوى الطرف الثالث خارج بيان BITV لهذا النموذج.",
+  },
   "legal.privacy.thirdparty": {
-    de: "OCR und PDF-Textextraktion laufen im Browser; OCR-Sprachdaten werden bei Bedarf von jsDelivr geladen. Nur wenn Sie ausdrücklich „Übersetzen“ wählen, wird der extrahierte Text an MyMemory (api.mymemory.translated.net) gesendet. Übermitteln Sie keine Daten, die Sie diesem Dienst nicht anvertrauen möchten. Die App sendet sonst keine Dokumente an Dritte.",
-    en: "OCR and PDF text extraction run in your browser; OCR language data may be downloaded from jsDelivr. Only if you explicitly choose Translate is extracted text sent to MyMemory (api.mymemory.translated.net). Do not submit information you do not want to share with this service. The app does not otherwise send documents to third parties.",
-    ru: "OCR и извлечение текста из PDF выполняются в браузере; языковые данные OCR при необходимости загружаются с jsDelivr. Распознанный текст отправляется MyMemory (api.mymemory.translated.net) только при явном выборе перевода. Не передавайте этому сервису данные, которыми не хотите делиться. В остальных случаях приложение не отправляет документы третьим лицам.",
-    uk: "OCR і вилучення тексту з PDF виконуються в браузері; мовні дані OCR за потреби завантажуються з jsDelivr. Розпізнаний текст надсилається MyMemory (api.mymemory.translated.net) лише після явного вибору перекладу. Не передавайте цьому сервісу дані, якими не хочете ділитися. В інших випадках застосунок не надсилає документи третім особам.",
-    ar: "تُجرى معالجة OCR واستخراج نص PDF في المتصفح؛ وقد تُنزّل بيانات لغة OCR من jsDelivr عند الحاجة. لا يُرسل النص المستخرج إلى MyMemory (api.mymemory.translated.net) إلا عند اختيار الترجمة صراحةً. لا ترسل إلى هذه الخدمة معلومات لا ترغب في مشاركتها. ولا يرسل التطبيق المستندات إلى أطراف ثالثة في غير ذلك.",
+    de: "OCR und PDF-Textextraktion laufen im Browser; OCR-Sprachdaten werden bei Bedarf von jsDelivr geladen. Nur wenn Sie ausdrücklich „Übersetzen“ wählen, wird der extrahierte Text an MyMemory (api.mymemory.translated.net) gesendet. Schriften werden derzeit von Google Fonts geladen (Drittlandbezug, vor DE-Hosting zu ersetzen). Übermitteln Sie keine Daten, die Sie einem Drittdienst nicht anvertrauen möchten. Die App setzt keine Analyse- oder Marketing-Tracker.",
+    en: "OCR and PDF text extraction run in the browser; OCR language data may load from jsDelivr. Extracted text is sent to MyMemory only if you choose Translate. Fonts currently load from Google Fonts (third country; replace before DE hosting). Do not send data you do not want to share with a third party. No analytics or marketing trackers.",
+    ru: "OCR и PDF выполняются в браузере; языковые данные OCR могут загружаться с jsDelivr. Текст уходит в MyMemory только при выборе перевода. Шрифты сейчас с Google Fonts (третья страна, заменить до DE-хостинга). Трекеров аналитики и рекламы нет.",
+    uk: "OCR і PDF виконуються в браузері; мовні дані OCR можуть завантажуватися з jsDelivr. Текст іде до MyMemory лише після вибору перекладу. Шрифти зараз з Google Fonts (третя країна, замінити до DE-хостингу). Трекерів аналітики та реклами немає.",
+    ar: "تُجرى معالجة OCR وPDF في المتصفح وقد تُحمَّل بيانات اللغة من jsDelivr. لا يُرسل النص إلى MyMemory إلا عند اختيار الترجمة. تُحمَّل الخطوط حاليًا من Google Fonts (دولة ثالثة، يجب استبدالها قبل الاستضافة في ألمانيا). لا توجد أدوات تتبع للتحليل أو التسويق.",
   },
   "legal.terms.service": {
     de: "Der Prototyp bietet allgemeine Hinweise, Checklisten, lokale Notizen und eine Orientierung zu Behördenabläufen in Brandenburg.",
@@ -1522,6 +1536,13 @@ export const DICT: Record<string, L5> = {
   },
   "webview.back": { de: "Seite zurück", en: "Page back", ru: "Назад по страницам", uk: "Назад по сторінках", ar: "رجوع في الصفحات" },
   "webview.forward": { de: "Seite vor", en: "Page forward", ru: "Вперёд по страницам", uk: "Вперед по сторінках", ar: "تقدم في الصفحات" },
+  "webview.legalnote": {
+    de: "Drittangebot. Kein Tracking durch Brandenburg Helfer. Native App: direkter WebView. Web: Abruf über den App-Server (Ziel-URL), ohne Übernahme von Cookies der Drittseite.",
+    en: "Third-party site. Brandenburg Helfer does not add tracking. Native app: direct WebView. Web: fetched via the app server (target URL), without storing that site’s cookies.",
+    ru: "Сторонний сайт. Brandenburg Helfer не добавляет трекинг. Нативное приложение: прямой WebView. Веб: запрос через сервер приложения (URL), cookie сайта не сохраняются.",
+    uk: "Сторонній сайт. Brandenburg Helfer не додає трекінг. Нативний застосунок: прямий WebView. Веб: запит через сервер застосунку (URL), cookie сайту не зберігаються.",
+    ar: "موقع خارجي. لا يضيف Brandenburg Helfer تتبّعًا. التطبيق الأصلي: WebView مباشر. الويب: طلب عبر خادم التطبيق دون حفظ ملفات تعريف الارتباط للموقع.",
+  },
 };
 
 /**

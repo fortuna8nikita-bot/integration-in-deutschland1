@@ -55,7 +55,21 @@ Der Prototyp setzt keine Analyse- oder Marketing-Tracker. HTTP-Cookies für Trac
 
 Erkannter Dokumenttext wird nur nach ausdrücklicher Einwilligung an MyMemory (`api.mymemory.translated.net`) gesendet. Die Einwilligung kann abgelehnt oder widerrufen werden.
 
+Schriften werden derzeit von Google Fonts geladen (Drittland). Vor DE-Hosting/C5 sind die Dateien lokal auszuliefern.
+
 Vor einem produktiven Betrieb müssen Verantwortliche Stelle, vollständige Datenschutzerklärung und Hosting-AVV nach DSGVO nachgezogen werden.
+
+Öffentliche Texte: `/impressum`, `/datenschutz`, `/barrierefreiheit` (und sprachpräfigierte Pfade).
+
+## WebView und Drittseiten
+
+WebView / WKWebView / Android WebView sind in Deutschland nicht verboten. Maßgeblich sind DSGVO, BITV 2.0 / EN 301 549, Impressum/Datenschutz und — bei Store-Vertrieb — dass die App keine bloße Website-Hülle ist (offline Checkliste, Notizen, Kamera, lokale Fristbenachrichtigungen).
+
+- Nur https. `mailto:` / `tel:` gehen an das System, nicht in den Viewer.
+- Native App: Drittseite läuft direkt im System-WebView. Der Betreiber sieht diesen Verkehr nicht.
+- Web-Prototyp: Route `/api/embed` lädt die Ziel-URL, damit die Seite trotz `X-Frame-Options` im App-Rahmen bleibt. Keine Tracker, keine Übernahme von Upstream-Cookies. Die Ziel-URL steht in der Query und kann in Access-Logs erscheinen; vor Produktivbetrieb Query-Strings in Logs unterdrücken.
+- Inhalte der Amtsseite: Impressum, Datenschutz und Barrierefreiheit des jeweiligen Anbieters. Sie fallen nicht unter die Erklärung zur Barrierefreiheit dieses Prototyps.
+- Native App und lokale Funktionen (Checkliste, Notizen, Glossar) sind unabhängig vom WebView.
 
 ## Betrieb
 

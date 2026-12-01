@@ -187,6 +187,7 @@ function AppBody() {
     });
   }
 
+  /** Drittseiten nur https, direkt im System-WebView, ohne Custom Tabs und ohne /api/embed. */
   async function openInAppBrowser(rawUrl: string) {
     if (rawUrl.startsWith("mailto:") || rawUrl.startsWith("tel:")) {
       await Linking.openURL(rawUrl);

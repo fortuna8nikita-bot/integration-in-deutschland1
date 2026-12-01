@@ -16,6 +16,7 @@ export function Datenschutz({ lang, onClose }: { lang: Lang; onClose?: () => voi
         { heading: "legal.rights.heading", body: "legal.privacy.rights" },
         { heading: "legal.complaint.heading", body: "legal.privacy.complaint" },
         { heading: "legal.thirdparty.heading", body: "legal.privacy.thirdparty" },
+        { heading: "legal.privacy.webview.heading", body: "legal.privacy.webview" },
       ]}
     />
   );

@@ -49,6 +49,7 @@ export function WebView() {
         <p className="min-w-0 flex-1 truncate text-sm font-bold">{page.title}</p>
       </header>
       <p className="truncate border-b border-line bg-soft px-3 py-1 text-xs text-muted" title={page.url}>{page.url}</p>
+      <p className="border-b border-line px-3 py-2 text-xs text-muted">{t("webview.legalnote", lang)}</p>
       <div className="h-1 bg-line" aria-hidden>
         {loading && <div className="h-1 w-1/3 animate-load bg-primary" />}
       </div>
