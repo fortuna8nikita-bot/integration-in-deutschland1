@@ -1,1 +1,1 @@
-export type LegalPageId = "impressum" | "privacy" | "terms" | "cookies";
+export type LegalPageId = "impressum" | "privacy" | "terms" | "cookies" | "a11y";

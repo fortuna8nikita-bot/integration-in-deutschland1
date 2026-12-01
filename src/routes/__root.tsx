@@ -2,7 +2,10 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-r
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import { useRouterState } from "@tanstack/react-router";
 import { useLangStore } from "@/lib/i18n";
+import { LANG_BOOTSTRAP_SCRIPT } from "@/lib/lang-bootstrap";
+import { langFromPathname } from "@/lib/locale-path";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "Brandenburg Helfer";
@@ -28,10 +31,13 @@ export const Route = createRootRoute({
 });
 
 function RootDocument() {
-  const lang = useLangStore((state) => state.lang);
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const stored = useLangStore((state) => state.lang);
+  const lang = langFromPathname(pathname) ?? stored;
   return (
     <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: LANG_BOOTSTRAP_SCRIPT }} />
         <HeadContent />
       </head>
       <body>

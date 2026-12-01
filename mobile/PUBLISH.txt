@@ -1,18 +1,13 @@
-Публикация Android через Expo
+Brandenburg Helfer — native shell (Expo)
 
-Подпись APK уже создана локально:
-- mobile/upload.keystore — ключ подписи
-- mobile/credentials.json — этот ключ подхватывает EAS (credentialsSource: local)
-- mobile/keystore.properties — пароль и alias upload
+Test-Keystore, wird vor Release ersetzt. Do not commit upload.keystore, credentials.json or keystore.properties.
 
-Ключ не выкладывайте в открытый доступ. Без этого файла обновление в Google Play с той же подписью будет невозможно.
+1. Publish the website on DE hosting and set extra.appUrl (https only) or EXPO_PUBLIC_APP_URL.
+2. Node.js 22, Expo account.
+3. In mobile/: npm install
+4. Policy test: npm test
+5. npx eas-cli login
+6. Preview APK: npx eas-cli build -p android --profile preview
+7. Production: npx eas-cli build --platform all --profile production
 
-1. Опубликуйте сайт в Grok и вставьте ссылку в mobile/app.json → extra.appUrl (только https).
-2. Установите Node.js 22 и аккаунт на https://expo.dev
-3. В папке mobile выполните: npm install
-4. Проверка WebView без телефона: node --experimental-strip-types --test policy.test.ts
-5. Войдите: npx eas-cli login
-6. Подписанный тестовый APK: npx eas-cli build -p android --profile preview
-7. Подписанный файл для Google Play: npx eas-cli build -p android --profile production
-
-Приложение держит сайт и его внутренние маршруты в WebView. Внешние HTTPS-ссылки открываются через expo-web-browser (Chrome Custom Tabs на Android); mailto/tel передаются системным приложениям. Смешанный контент и сторонние cookie запрещены.
+The shell keeps city offices and emergency numbers without a network, stores checklist/notes on the device, uses the camera for letter capture, and schedules local deadline notifications.

@@ -24,6 +24,7 @@ export function BottomNav({ active, lang, onSelect }: {
               className={`flex min-h-16 w-full flex-col items-center justify-center gap-1 text-xs font-bold ${active === id ? "text-primary" : "text-muted"}`}
               onClick={() => onSelect(id)}
               aria-current={active === id ? "page" : undefined}
+              aria-label={t(key, lang)}
             >
               <Icon className="size-5" aria-hidden />
               {t(key, lang)}

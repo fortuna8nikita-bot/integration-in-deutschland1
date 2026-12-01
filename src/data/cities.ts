@@ -1,9 +1,10 @@
 import type { Lang } from "@/lib/i18n";
+import { officeByCityName } from "@/data/city-offices";
 
 export type City = { name: string; plz: string; kreis: string };
 
-/** Große und kleinere Orte in ganz Brandenburg. Keine erfundenen Telefonnummern. */
-export const CITIES: City[] = [
+/** Vollständige Ortsliste. Die Oberfläche nutzt nur `CITIES` (Pilot). */
+const ALL_PLACES: City[] = [
   { name: "Potsdam", plz: "14467", kreis: "kreisfrei" },
   { name: "Cottbus / Chóśebuz", plz: "03046", kreis: "kreisfrei" },
   { name: "Brandenburg an der Havel", plz: "14770", kreis: "kreisfrei" },
@@ -359,6 +360,31 @@ export const CITIES: City[] = [
   { name: "Gransee Ort", plz: "16775", kreis: "Oberhavel" },
 ];
 
+const PILOT_NAMES = [
+  "Potsdam",
+  "Cottbus / Chóśebuz",
+  "Brandenburg an der Havel",
+  "Frankfurt (Oder)",
+  "Oranienburg",
+  "Falkensee",
+  "Eberswalde",
+  "Bernau bei Berlin",
+  "Königs Wusterhausen",
+  "Neuruppin",
+] as const;
+
+/** 10 Pilotstädte mit Amt, Termin-URL und Migrationsberatung. */
+export const CITIES: City[] = PILOT_NAMES.map((name) => {
+  const city = ALL_PLACES.find((item) => item.name === name);
+  if (!city) throw new Error(`Pilot city missing: ${name}`);
+  return city;
+});
+
+/** Übrige Orte, noch ohne geprüfte Amtsdaten. Nicht in der Suche. */
+export const CITIES_LATER: City[] = ALL_PLACES.filter(
+  (city) => !PILOT_NAMES.includes(city.name as (typeof PILOT_NAMES)[number]),
+);
+
 const CITY_LOCALIZED_NAMES: Record<string, Partial<Record<Lang, string>>> = {
   Potsdam: { ru: "Потсдам", uk: "Потсдам", ar: "بوتسدام" },
   "Cottbus / Chóśebuz": { en: "Cottbus", ru: "Котбус", uk: "Котбус", ar: "كوتبوس" },
@@ -467,29 +493,25 @@ export function searchCities(query: string, lang: Lang): City[] {
   });
 }
 
-/** Direct city websites we are confident about. Every other city falls back to
- * a Google search so we never invent a URL. */
-const CITY_WEBSITES: Record<string, string> = {
-  Potsdam: "https://www.potsdam.de",
-  "Cottbus / Chóśebuz": "https://cottbus.de",
-};
+const STATE_SERVICE = "https://service.brandenburg.de";
 
+/** Pilotstädte: nur hinterlegte Amts-URLs, kein Suchmaschinen-Link. */
 export function cityWebsite(city: City) {
-  return CITY_WEBSITES[city.name] ?? "https://www.google.com/search?q=" + encodeURIComponent(`Stadt ${city.name} offizielle Website`);
+  return officeByCityName(city.name)?.website ?? STATE_SERVICE;
 }
 
 export function terminSearch(city: City) {
-  return "https://www.google.com/search?q=" + encodeURIComponent(`Bürgeramt Termin ${city.name} Brandenburg`);
+  return officeByCityName(city.name)?.buergeramt.url ?? cityWebsite(city);
 }
 
 export function cityFormsSearch(city: City) {
-  return "https://www.google.com/search?q=" + encodeURIComponent(`Bürgeramt Anmeldung Formular ${city.name} Brandenburg`);
+  return officeByCityName(city.name)?.buergeramt.url ?? cityWebsite(city);
 }
 
 export function citySiteSearch(city: City) {
-  return "https://www.google.com/search?q=" + encodeURIComponent(`Stadt ${city.name} offizielle Website`);
+  return cityWebsite(city);
 }
 
 export function adviceSearch(city: City) {
-  return "https://www.google.com/search?q=" + encodeURIComponent(`Migrationsberatung ${city.name} Brandenburg`);
+  return officeByCityName(city.name)?.migrationsberatung.url ?? cityWebsite(city);
 }

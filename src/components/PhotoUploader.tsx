@@ -343,14 +343,23 @@ export function PhotoUploader({ lang }: { lang: Lang }) {
       <h2 className="mb-1 text-lg font-bold">{t("upload.title", lang)}</h2>
       <p className="mb-3 text-sm text-muted">{t("upload.description", lang)}</p>
       <p className="mb-3 text-xs text-muted">{t("upload.offline", lang)}</p>
-      <label className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-card bg-primary px-4 font-bold text-primary-fg">
-        <Upload className="size-5" aria-hidden />
-        {t("upload.choose", lang)}
-        <input className="sr-only" type="file" accept="image/*,application/pdf" multiple onChange={(event) => {
-          void addFiles(event.currentTarget.files);
-          event.currentTarget.value = "";
-        }} />
-      </label>
+      <div className="flex flex-wrap gap-2">
+        <label className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-card bg-primary px-4 font-bold text-primary-fg">
+          <Upload className="size-5" aria-hidden />
+          {t("upload.choose", lang)}
+          <input className="sr-only" type="file" accept="image/*,application/pdf" multiple onChange={(event) => {
+            void addFiles(event.currentTarget.files);
+            event.currentTarget.value = "";
+          }} />
+        </label>
+        <label className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-card border border-line px-4 font-bold">
+          {t("upload.camera", lang)}
+          <input className="sr-only" type="file" accept="image/*" capture="environment" onChange={(event) => {
+            void addFiles(event.currentTarget.files);
+            event.currentTarget.value = "";
+          }} />
+        </label>
+      </div>
       {error && <p className="mt-2 text-sm font-bold text-warn" role="alert">{error}</p>}
       {documents.length > 0 && (
         <>

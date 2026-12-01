@@ -3,15 +3,47 @@
     "name": "Brandenburg Helfer",
     "slug": "brandenburg-helfer",
     "scheme": "bbhelfer",
-    "version": "1.0.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
-    "android": {
-      "package": "de.brandenburg.helfer",
-      "permissions": ["INTERNET"],
-      "softwareKeyboardLayoutMode": "resize"
+    "splash": {
+      "backgroundColor": "#0c6b52",
+      "resizeMode": "contain"
     },
+    "android": {
+      "package": "de.brandenburghelfer.app",
+      "versionCode": 1,
+      "permissions": ["INTERNET", "CAMERA", "POST_NOTIFICATIONS"],
+      "softwareKeyboardLayoutMode": "resize",
+      "adaptiveIcon": {
+        "backgroundColor": "#0c6b52"
+      },
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": false,
+          "data": [
+            { "scheme": "bbhelfer", "host": "city", "pathPrefix": "/" }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
+    },
+    "ios": {
+      "bundleIdentifier": "de.brandenburghelfer.app",
+      "buildNumber": "1",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Die Kamera liest Behördenschreiben auf diesem Gerät.",
+        "NSPhotoLibraryUsageDescription": "Fotos von Schreiben werden nur lokal gespeichert."
+      }
+    },
+    "plugins": [
+      "expo-localization",
+      "expo-notifications",
+      "expo-splash-screen"
+    ],
     "extra": {
       "appUrl": "https://REPLACE-WITH-PUBLISHED-SITE"
     }

@@ -59,8 +59,8 @@ export function CookieSettings({ open, consent, lang, onSave, onClose }: {
           ))}
         </div>
         <div className="mt-5 flex flex-wrap justify-end gap-2">
-          <button className="min-h-11 rounded-lg border border-line px-4 font-bold" onClick={onClose}>{t("cookie.settings.cancel", lang)}</button>
-          <button className="min-h-11 rounded-lg bg-primary px-4 font-bold text-primary-fg" onClick={() => onSave(createConsent(values))}>{t("cookie.settings.save", lang)}</button>
+          <button type="button" className="min-h-11 rounded-lg border border-line px-4 font-bold" onClick={onClose}>{t("cookie.settings.cancel", lang)}</button>
+          <button type="button" className="min-h-11 rounded-lg bg-primary px-4 font-bold text-primary-fg" onClick={() => onSave(createConsent(values))}>{t("cookie.settings.save", lang)}</button>
         </div>
       </section>
     </div>

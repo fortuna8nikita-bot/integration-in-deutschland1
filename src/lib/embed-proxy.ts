@@ -1,0 +1,128 @@
+const MAX_BYTES = 8_000_000;
+
+export function isSafeHttpsUrl(raw: string) {
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== "https:") return false;
+    const host = parsed.hostname.toLowerCase();
+    if (host === "localhost" || host.endsWith(".local") || host.endsWith(".localhost")) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function embedSrc(url: string) {
+  return `/api/embed?u=${encodeURIComponent(url)}`;
+}
+
+function proxyPath(origin: string, absoluteUrl: string) {
+  const next = new URL("/api/embed", origin);
+  next.searchParams.set("u", absoluteUrl);
+  return next.pathname + next.search;
+}
+
+function bootstrap(targetUrl: string, appOrigin: string) {
+  return `<script data-app-embed="1">(function(){
+    var TARGET=${JSON.stringify(targetUrl)};
+    var ORIGIN=${JSON.stringify(appOrigin)};
+    function abs(url){
+      try { return new URL(url, TARGET).href; } catch(e){ return String(url||""); }
+    }
+    function proxied(url){
+      var href = abs(url);
+      if (href.indexOf("/api/embed") !== -1) return href;
+      if (href.slice(0, 8) !== "https://") return url;
+      return ORIGIN + "/api/embed?u=" + encodeURIComponent(href);
+    }
+    var fetchOrig = window.fetch;
+    window.fetch = function(input, init){
+      if (typeof input === "string") input = proxied(input);
+      else if (input && typeof input === "object" && "url" in input) input = new Request(proxied(input.url), input);
+      return fetchOrig.call(this, input, init);
+    };
+    var openOrig = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function(method, url){
+      arguments[1] = proxied(url);
+      return openOrig.apply(this, arguments);
+    };
+    document.addEventListener("click", function(event){
+      var node = event.target;
+      while (node && node.tagName !== "A") node = node.parentElement;
+      if (!node || !node.href) return;
+      if (node.target === "_blank") {
+        event.preventDefault();
+        location.href = proxied(node.href);
+      }
+    }, true);
+  })();</script>`;
+}
+
+function rewriteHtml(html: string, targetUrl: string, appOrigin: string) {
+  const inject = bootstrap(targetUrl, appOrigin);
+  if (/<head[^>]*>/i.test(html)) {
+    html = html.replace(/<head[^>]*>/i, (match) => `${match}${inject}`);
+  } else {
+    html = inject + html;
+  }
+  html = html.replace(/\s(href|src|action)=["']([^"']+)["']/gi, (full, attr, value) => {
+    if (value.startsWith("data:") || value.startsWith("mailto:") || value.startsWith("tel:") || value.startsWith("#") || value.startsWith("javascript:")) {
+      return full;
+    }
+    try {
+      const absolute = new URL(value, targetUrl).href;
+      if (!absolute.startsWith("https://")) return full;
+      return ` ${attr}="${proxyPath(appOrigin, absolute)}"`;
+    } catch {
+      return full;
+    }
+  });
+  return html;
+}
+
+export async function proxyEmbed(request: Request): Promise<Response> {
+  const incoming = new URL(request.url);
+  const target = incoming.searchParams.get("u") ?? "";
+  if (!isSafeHttpsUrl(target)) {
+    return new Response("unsupported url", { status: 400 });
+  }
+
+  const headers = new Headers();
+  const accept = request.headers.get("accept");
+  const contentType = request.headers.get("content-type");
+  if (accept) headers.set("accept", accept);
+  if (contentType) headers.set("content-type", contentType);
+  headers.set("user-agent", request.headers.get("user-agent") ?? "BrandenburgHelfer/0.2");
+
+  const method = request.method.toUpperCase();
+  const upstream = await fetch(target, {
+    method,
+    headers,
+    redirect: "manual",
+    body: method === "GET" || method === "HEAD" ? undefined : await request.arrayBuffer(),
+  });
+
+  if (upstream.status >= 300 && upstream.status < 400) {
+    const location = upstream.headers.get("location");
+    if (location) {
+      const next = new URL(location, target).href;
+      if (!isSafeHttpsUrl(next)) return new Response("unsupported redirect", { status: 400 });
+      return Response.redirect(`${incoming.origin}${proxyPath(incoming.origin, next)}`, upstream.status);
+    }
+  }
+
+  const out = new Headers();
+  const type = upstream.headers.get("content-type") ?? "application/octet-stream";
+  out.set("content-type", type);
+  out.set("cache-control", "no-store");
+  out.set("x-frame-options", "SAMEORIGIN");
+
+  if (type.includes("text/html")) {
+    const html = rewriteHtml(await upstream.text(), target, incoming.origin);
+    return new Response(html, { status: upstream.status, headers: out });
+  }
+
+  const body = await upstream.arrayBuffer();
+  if (body.byteLength > MAX_BYTES) return new Response("too large", { status: 413 });
+  return new Response(body, { status: upstream.status, headers: out });
+}

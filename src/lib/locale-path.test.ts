@@ -1,0 +1,20 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { langFromPathname, localeHeadLinks, withLocale } from "./locale-path.ts";
+
+test("locale path keeps the page and swaps only the language", () => {
+  assert.equal(withLocale("/de/impressum", "ar"), "/ar/impressum");
+  assert.equal(withLocale("/ru", "en"), "/en");
+  assert.equal(langFromPathname("/uk/city/potsdam"), "uk");
+  const links = localeHeadLinks("ar", "/ar/datenschutz");
+  assert.equal(links[0]?.href, "/ar/datenschutz");
+  assert.equal(links.find((link) => link.hrefLang === "de")?.href, "/de/datenschutz");
+  assert.equal(links.find((link) => link.hrefLang === "x-default")?.href, "/de/datenschutz");
+});
+
+test("city list no longer sends localities to a search engine", () => {
+  const source = readFileSync(new URL("../data/cities.ts", import.meta.url), "utf8");
+  assert.equal(source.includes("google.com"), false);
+  assert.match(source, /export const CITIES_LATER/);
+});

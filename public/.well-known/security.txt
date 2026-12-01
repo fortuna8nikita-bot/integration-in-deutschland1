@@ -1,0 +1,4 @@
+Contact: mailto:fortuna8nikita@gmail.com
+Expires: 2027-12-31T00:00:00.000Z
+Preferred-Languages: de, en
+Canonical: https://raw.githubusercontent.com/fortuna8nikita-bot/integration-in-deutschland1/main/public/.well-known/security.txt

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   ChevronLeft,
@@ -13,7 +13,8 @@ import {
 import { BottomNav, type AppTab } from "@/components/BottomNav";
 import { CITIES, adviceSearch, cityDisplayName, cityFormsSearch, cityWebsite, searchCities, terminSearch, type City } from "@/data/cities";
 import { DOCS, GLOSSARY, PHRASES, SERVICES, type ServiceId } from "@/data/content";
-import { Lang, LANGS, t, useLangStore } from "@/lib/i18n";
+import { isLang, Lang, LANGS, t, useLangStore } from "@/lib/i18n";
+import { langFromPathname, withLocale } from "@/lib/locale-path";
 import { WebView } from "@/components/WebView";
 import { openUrl } from "@/lib/webview";
 import { PhotoUploader } from "@/components/PhotoUploader";
@@ -25,10 +26,21 @@ import { Impressum } from "@/pages/Impressum";
 import { Datenschutz } from "@/pages/Datenschutz";
 import { AGB } from "@/pages/AGB";
 import { CookieRichtlinie } from "@/pages/CookieRichtlinie";
+import { Barrierefreiheit } from "@/pages/Barrierefreiheit";
 import type { LegalPageId } from "@/pages/types";
 import { calculateMoveInDeadline, formatDateOnly } from "@/lib/move-in-deadline";
+import { officeByCityName } from "@/data/city-offices";
+import { CityOfficeCard } from "@/components/CityOfficeCard";
+import { postNative } from "@/lib/native-bridge";
 
-export const Route = createFileRoute("/")({ component: HomePage });
+export const Route = createFileRoute("/")({
+  head: () => ({ links: [{ rel: "canonical", href: "/de" }] }),
+  component: HomeRoute,
+});
+
+function HomeRoute() {
+  return <HomePage />;
+}
 
 const KEY = "bb-helfer-v1";
 const CITY_KEY = "brandenburg_helfer_city";
@@ -72,9 +84,11 @@ function load(): Saved {
   }
 }
 
-function HomePage() {
+export function HomePage({ initialCityName }: { initialCityName?: string } = {}) {
   const [ready, setReady] = useState(false);
-  const [s, setS] = useState<Saved>(empty);
+  const [s, setS] = useState<Saved>(() => (
+    initialCityName ? { ...empty, cityName: initialCityName } : empty
+  ));
   const [tab, setTab] = useState<Tab>("home");
   const [cityQuery, setCityQuery] = useState("");
   const [kreis, setKreis] = useState("all");
@@ -89,8 +103,11 @@ function HomePage() {
   const [cookieSettingsOpen, setCookieSettingsOpen] = useState(false);
   const [legalPage, setLegalPage] = useState<LegalPageId | null>(null);
 
-  const L = useLangStore((store) => store.lang);
+  const storeLang = useLangStore((store) => store.lang);
   const setLang = useLangStore((store) => store.setLang);
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const navigate = useNavigate();
+  const L = langFromPathname(pathname) ?? storeLang;
 
   function closeGuide() {
     setGuideOpen(false);
@@ -102,7 +119,8 @@ function HomePage() {
   }
 
   useEffect(() => {
-    setS(load());
+    const loaded = load();
+    setS(initialCityName ? { ...loaded, cityName: initialCityName } : loaded);
     setReady(true);
     try {
       if (localStorage.getItem(GUIDE_KEY) === "true" || localStorage.getItem(LEGACY_GUIDE_KEY) === "1") setGuideOpen(false);
@@ -116,11 +134,21 @@ function HomePage() {
     setConsentLoaded(true);
   }, []);
 
+  const due = calculateMoveInDeadline(s.moveIn);
+
   useEffect(() => {
     if (!ready) return;
     localStorage.setItem(KEY, JSON.stringify(s));
     localStorage.setItem(CITY_KEY, s.cityName);
+    const selected = officeByCityName(s.cityName);
+    postNative({ type: "warmup", cityName: s.cityName, slug: selected?.slug ?? "" });
+    postNative({ type: "ready" });
   }, [s, ready]);
+
+  useEffect(() => {
+    if (!ready || !due) return;
+    postNative({ type: "scheduleDeadline", isoDate: due.date, cityName: s.cityName });
+  }, [ready, due, s.cityName]);
 
   useEffect(() => {
     if (!ready) return;
@@ -131,6 +159,7 @@ function HomePage() {
 
   const sv = SERVICES.find((x) => x.id === s.service) ?? null;
   const city = CITIES.find((c) => c.name === s.cityName) ?? CITIES[0];
+  const office = officeByCityName(city.name);
 
   const kreise = useMemo(() => {
     const set = new Set(CITIES.map((c) => c.kreis));
@@ -146,8 +175,6 @@ function HomePage() {
   function patch(p: Partial<Saved>) {
     setS((prev) => ({ ...prev, ...p }));
   }
-
-  const due = calculateMoveInDeadline(s.moveIn);
 
   const hits = useMemo(() => {
     const text = letter.toLowerCase();
@@ -223,6 +250,7 @@ function HomePage() {
 
   return (
     <div className="mx-auto min-h-screen max-w-xl px-4 pb-28 pt-6">
+      <a className="skip-link" href="#main">{t("ui.skip", L)}</a>
       <header className="mb-5 flex items-start justify-between gap-3">
         <div>
           <p className="text-sm font-bold text-primary">{t("ui.app", L)}</p>
@@ -241,11 +269,16 @@ function HomePage() {
             </button>
           )}
           <label className="shrink-0">
-            <span className="sr-only">{t("ui.app", L)}</span>
+            <span className="sr-only">{t("ui.language", L)}</span>
             <select
               className="min-h-11 rounded-card border border-line bg-surface px-3 text-base font-bold"
               value={L}
-              onChange={(e) => setLang(e.target.value as Lang)}
+              onChange={(e) => {
+                const next = e.target.value;
+                if (!isLang(next)) return;
+                setLang(next);
+                void navigate({ href: withLocale(pathname, next) });
+              }}
             >
               {LANGS.map((l) => (
                 <option key={l.code} value={l.code}>{l.label}</option>
@@ -255,6 +288,7 @@ function HomePage() {
         </div>
       </header>
 
+      <main id="main" tabIndex={-1}>
       {tab === "home" && guideOpen && (
         <section className="mb-6 rounded-card border border-line bg-surface p-4">
           <div className="flex items-center justify-between mb-3">
@@ -286,6 +320,7 @@ function HomePage() {
             </p>
           )}
           <CityBar city={city} L={L} onChange={() => setPicking(true)} />
+          {office && <CityOfficeCard office={office} lang={L} />}
           <ul className="grid gap-3">
             {SERVICES.map((sv) => (
               <li key={sv.id}>
@@ -318,6 +353,7 @@ function HomePage() {
           <p className="mb-3 text-muted">{t(sv.sub, L)}</p>
           <p className="mb-4 rounded-card bg-warn-bg px-4 py-3 font-bold text-warn">{t(sv.deadline, L)}</p>
           <CityBar city={city} L={L} onChange={() => setPicking(true)} />
+          {office && <CityOfficeCard office={office} lang={L} />}
           {(sv.id === "ummeldung" || sv.id === "anmeldung") && (
             <label className="mb-4 block rounded-card border border-line bg-surface p-4">
               <span className="mb-2 block font-bold">{t("ui.move", L)}</span>
@@ -416,12 +452,15 @@ function HomePage() {
         <section>
           <p className="mb-3 text-muted">{t("ui.letterHelp", L)}</p>
           <PhotoUploader lang={L} />
-          <textarea
-            className="mb-3 min-h-40 w-full rounded-card border border-line bg-surface p-3"
-            placeholder={t("ui.placeholder", L)}
-            value={letter}
-            onChange={(e) => setLetter(e.target.value)}
-          />
+          <label className="mb-3 block">
+            <span className="mb-1 block font-bold">{t("ui.letter", L)}</span>
+            <textarea
+              className="min-h-40 w-full rounded-card border border-line bg-surface p-3"
+              placeholder={t("ui.placeholder", L)}
+              value={letter}
+              onChange={(e) => setLetter(e.target.value)}
+            />
+          </label>
           <h2 className="mb-2 font-bold">{t("ui.found", L)}</h2>
           {hits.length === 0 ? (
             <p className="mb-4 text-sm text-muted">{t("ui.none", L)}</p>
@@ -466,18 +505,22 @@ function HomePage() {
               addNote();
             }}
           >
-            <input
-              className="min-h-11 rounded-lg border border-line bg-bg px-3"
-              placeholder={t("ui.noteTitle", L)}
-              value={draftTitle}
-              onChange={(e) => setDraftTitle(e.target.value)}
-            />
-            <textarea
-              className="min-h-24 rounded-lg border border-line bg-bg p-3"
-              placeholder={t("ui.noteBody", L)}
-              value={draftBody}
-              onChange={(e) => setDraftBody(e.target.value)}
-            />
+            <label>
+              <span className="mb-1 block text-sm font-bold">{t("ui.noteTitle", L)}</span>
+              <input
+                className="min-h-11 w-full rounded-lg border border-line bg-bg px-3"
+                value={draftTitle}
+                onChange={(e) => setDraftTitle(e.target.value)}
+              />
+            </label>
+            <label>
+              <span className="mb-1 block text-sm font-bold">{t("ui.noteBody", L)}</span>
+              <textarea
+                className="min-h-24 w-full rounded-lg border border-line bg-bg p-3"
+                value={draftBody}
+                onChange={(e) => setDraftBody(e.target.value)}
+              />
+            </label>
             <button className="min-h-12 rounded-card bg-primary font-bold text-primary-fg" type="submit">
               {t("ui.add", L)}
             </button>
@@ -499,7 +542,7 @@ function HomePage() {
               <li key={n.id} className="rounded-card border border-line bg-surface p-4">
                 <p className="font-bold">{n.title}</p>
                 {n.body && <p className="mt-1 whitespace-pre-wrap">{n.body}</p>}
-                {n.image && <img src={n.image} alt="" className="mt-2 max-h-48 rounded-lg" />}
+                {n.image && <img src={n.image} alt={n.title || t("ui.photoAdd", L)} className="mt-2 max-h-48 rounded-lg" />}
                 <button
                   className="mt-2 font-bold text-warn"
                   onClick={() => patch({ notes: s.notes.filter((x) => x.id !== n.id) })}
@@ -515,6 +558,7 @@ function HomePage() {
       {tab === "help" && (
         <section>
           <CityBar city={city} L={L} onChange={() => { setTab("home"); setPicking(true); }} />
+          {office && <CityOfficeCard office={office} lang={L} />}
           <p className="mb-4">{t("ui.helpText", L)}</p>
           <div className="mb-4 grid gap-2">
             <FrameButton className="border border-line bg-surface" title={t("help.caritas", L)} url="https://www.caritas.de/" onOpen={openFrame} />
@@ -531,24 +575,27 @@ function HomePage() {
       )}
 
       {picking && (
-        <div className="fixed inset-0 z-30 flex justify-center bg-bg" role="dialog" aria-modal>
+        <div className="fixed inset-0 z-30 flex justify-center bg-bg" role="dialog" aria-modal="true" aria-labelledby="city-picker-title">
           <div className="flex h-full w-full max-w-xl flex-col">
             <div className="sticky top-0 z-10 border-b border-line bg-bg px-4 pb-3 pt-4">
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-lg font-bold">{t("ui.city", L)}</h2>
+                <h2 id="city-picker-title" className="text-lg font-bold">{t("ui.city", L)}</h2>
                 <button className="min-h-11 font-bold text-primary" onClick={() => setPicking(false)}>
                   {t("ui.back", L)}
                 </button>
               </div>
               <div className="relative mb-2">
                 <Search className="pointer-events-none absolute start-3 top-3 size-5 text-muted" aria-hidden />
-                <input
-                  autoFocus
-                  className="min-h-12 w-full rounded-card border border-line bg-surface ps-10 pe-3"
-                  placeholder={t("ui.pickCity", L)}
-                  value={cityQuery}
-                  onChange={(e) => setCityQuery(e.target.value)}
-                />
+                <label className="block">
+                  <span className="sr-only">{t("ui.pickCity", L)}</span>
+                  <input
+                    autoFocus
+                    className="min-h-12 w-full rounded-card border border-line bg-surface ps-10 pe-3"
+                    placeholder={t("ui.pickCity", L)}
+                    value={cityQuery}
+                    onChange={(e) => setCityQuery(e.target.value)}
+                  />
+                </label>
               </div>
               <label className="block text-sm">
                 {t("ui.kreis", L)}
@@ -585,6 +632,7 @@ function HomePage() {
       )}
 
       <Footer lang={L} onLegal={setLegalPage} onCookieSettings={() => setCookieSettingsOpen(true)} />
+      </main>
       {consentLoaded && (
         <CookieBanner
           consent={cookieConsent}
@@ -605,6 +653,7 @@ function HomePage() {
       {legalPage === "privacy" && <Datenschutz lang={L} onClose={() => setLegalPage(null)} />}
       {legalPage === "terms" && <AGB lang={L} onClose={() => setLegalPage(null)} />}
       {legalPage === "cookies" && <CookieRichtlinie lang={L} onClose={() => setLegalPage(null)} />}
+      {legalPage === "a11y" && <Barrierefreiheit lang={L} onClose={() => setLegalPage(null)} />}
       <WebView />
 
       <BottomNav active={tab} onSelect={setTab} lang={L} />
@@ -642,7 +691,9 @@ function Settings({ s, patch, L }: { s: Saved; patch: (p: Partial<Saved>) => voi
       <div className="mb-4 flex gap-2">
         {(["sm", "md", "lg"] as Size[]).map((size) => (
           <button
+            type="button"
             key={size}
+            aria-pressed={s.size === size}
             className={`min-h-11 flex-1 rounded-lg border font-bold ${s.size === size ? "border-primary bg-primary text-primary-fg" : "border-line"}`}
             onClick={() => patch({ size })}
           >
@@ -652,13 +703,13 @@ function Settings({ s, patch, L }: { s: Saved; patch: (p: Partial<Saved>) => voi
       </div>
       <p className="mb-2 font-bold">{t("ui.theme", L)}</p>
       <div className="flex gap-2">
-        <button className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg border font-bold ${s.theme === "light" ? "border-primary bg-primary text-primary-fg" : "border-line"}`} onClick={() => patch({ theme: "light" })}>
+        <button type="button" aria-pressed={s.theme === "light"} className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg border font-bold ${s.theme === "light" ? "border-primary bg-primary text-primary-fg" : "border-line"}`} onClick={() => patch({ theme: "light" })}>
           <Sun className="size-4" aria-hidden /> {t("ui.light", L)}
         </button>
-        <button className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg border font-bold ${s.theme === "dark" ? "border-primary bg-primary text-primary-fg" : "border-line"}`} onClick={() => patch({ theme: "dark" })}>
+        <button type="button" aria-pressed={s.theme === "dark"} className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg border font-bold ${s.theme === "dark" ? "border-primary bg-primary text-primary-fg" : "border-line"}`} onClick={() => patch({ theme: "dark" })}>
           <Moon className="size-4" aria-hidden /> {t("ui.dark", L)}
         </button>
-        <button className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg border font-bold ${s.theme === "contrast" ? "border-primary bg-primary text-primary-fg" : "border-line"}`} onClick={() => patch({ theme: "contrast" })}>
+        <button type="button" aria-pressed={s.theme === "contrast"} className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg border font-bold ${s.theme === "contrast" ? "border-primary bg-primary text-primary-fg" : "border-line"}`} onClick={() => patch({ theme: "contrast" })}>
           <Contrast className="size-4" aria-hidden /> {t("ui.contrast", L)}
         </button>
       </div>

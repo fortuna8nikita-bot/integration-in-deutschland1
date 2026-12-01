@@ -14,6 +14,10 @@ export const useWebViewStore = create<WebViewState>((set) => ({
   setPage: (page) => set({ page }),
 }));
 
+export function embedSrc(url: string) {
+  return `/api/embed?u=${encodeURIComponent(url)}`;
+}
+
 export function openUrl(url: string, options?: { title?: string }) {
   try {
     const parsed = new URL(url);
@@ -23,7 +27,7 @@ export function openUrl(url: string, options?: { title?: string }) {
       title: options?.title?.trim() || parsed.hostname,
     };
     if (typeof window !== "undefined" && window.ReactNativeWebView?.postMessage) {
-      window.ReactNativeWebView.postMessage(JSON.stringify({ type: "openExternalUrl", ...page }));
+      window.ReactNativeWebView.postMessage(JSON.stringify({ type: "openInAppBrowser", ...page }));
       return;
     }
     useWebViewStore.getState().setPage(page);

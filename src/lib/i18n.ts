@@ -3,6 +3,10 @@ import { create } from "zustand";
 /** UI languages. German stays the default; English is the fallback for uk/ar. */
 export type Lang = "de" | "en" | "ru" | "uk" | "ar";
 
+export function isLang(value: string | undefined | null): value is Lang {
+  return !!value && LANGS.some((item) => item.code === value);
+}
+
 export const LANGS: { code: Lang; label: string }[] = [
   { code: "de", label: "Deutsch" },
   { code: "en", label: "English" },
@@ -1121,16 +1125,81 @@ export const DICT: Record<string, L5> = {
     uk: "Папір, який щось підтверджує.",
     ar: "ورقة تثبت أمرًا.",
   },
+  "office.title": {
+    de: "Amt vor Ort",
+    en: "Local office",
+    ru: "Ведомство на месте",
+    uk: "Установа на місці",
+    ar: "المكتب المحلي",
+  },
+  "office.buergeramt": {
+    de: "Bürgeramt",
+    en: "Citizens' office",
+    ru: "Bürgeramt",
+    uk: "Bürgeramt",
+    ar: "مكتب المواطنين",
+  },
+  "office.mbe": {
+    de: "Migrationsberatung",
+    en: "Migration counselling",
+    ru: "Консультация по миграции",
+    uk: "Консультація з міграції",
+    ar: "استشارة الهجرة",
+  },
+  "office.hours": { de: "Zeiten", en: "Hours", ru: "Часы", uk: "Години", ar: "الساعات" },
+  "office.phone": { de: "Telefon", en: "Phone", ru: "Телефон", uk: "Телефон", ar: "هاتف" },
+  "office.link": {
+    de: "Termin oder Quelle öffnen",
+    en: "Open appointment or source",
+    ru: "Открыть запись или источник",
+    uk: "Відкрити запис або джерело",
+    ar: "فتح الموعد أو المصدر",
+  },
+  "office.emergency": {
+    de: "Notruf (bundesweit)",
+    en: "Emergency numbers (nationwide)",
+    ru: "Экстренные номера",
+    uk: "Екстрені номери",
+    ar: "أرقام الطوارئ",
+  },
+  "office.source": {
+    de: "Angaben laut öffentlicher Webseiten, Stand",
+    en: "From public websites, dated",
+    ru: "По открытым сайтам, дата",
+    uk: "З відкритих сайтів, дата",
+    ar: "من مواقع عامة، بتاريخ",
+  },
+  "office.unknown": {
+    de: "Stadt nicht im Pilot",
+    en: "City not in the pilot",
+    ru: "Города нет в пилоте",
+    uk: "Міста немає в пілоті",
+    ar: "المدينة ليست في التجربة",
+  },
+  "office.unknownHelp": {
+    de: "Dieser Link führt nicht ins Leere. Wählen Sie eine der zehn Städte mit geprüften Angaben.",
+    en: "This link is not a dead end. Choose one of the ten cities with sourced data.",
+    ru: "Ссылка не тупиковая. Выберите один из десяти городов.",
+    uk: "Посилання не тупикове. Оберіть одне з десяти міст.",
+    ar: "هذا الرابط ليس طريقًا مسدودًا. اختر إحدى المدن العشر.",
+  },
+  "upload.camera": {
+    de: "Kamera",
+    en: "Camera",
+    ru: "Камера",
+    uk: "Камера",
+    ar: "الكاميرا",
+  },
   "legal.impressum.title": { de: "Impressum", en: "Legal notice", ru: "Сведения об ответственном лице", uk: "Відомості про відповідальну особу", ar: "بيانات الجهة المسؤولة" },
   "legal.privacy.title": { de: "Datenschutzerklärung", en: "Privacy policy", ru: "Политика конфиденциальности", uk: "Політика конфіденційності", ar: "سياسة الخصوصية" },
   "legal.terms.title": { de: "AGB", en: "Terms of service", ru: "Условия использования", uk: "Умови використання", ar: "شروط الاستخدام" },
   "legal.cookies.title": { de: "Cookie-Richtlinie", en: "Cookie policy", ru: "Политика cookie", uk: "Політика cookie", ar: "سياسة ملفات تعريف الارتباط" },
   "legal.operator": {
-    de: "Verantwortliche Person: Die Angaben zur verantwortlichen Person, Anschrift und Kontakt fehlen derzeit und müssen vor einem offiziellen Betrieb ergänzt werden. Es werden keine Kontaktdaten erfunden.",
-    en: "Responsible operator: the operator's name, address and contact details are currently missing and must be added before official operation. No contact details are invented.",
-    ru: "Ответственное лицо: имя, адрес и контактные данные оператора пока не указаны и должны быть добавлены до официального запуска. Контактные данные не выдумываются.",
-    uk: "Відповідальна особа: ім’я, адреса та контактні дані оператора наразі відсутні й мають бути додані до офіційного запуску. Контактні дані не вигадуються.",
-    ar: "الجهة المسؤولة: اسم المشغّل وعنوانه وبيانات الاتصال غير متوفرة حاليًا ويجب إضافتها قبل التشغيل الرسمي. لم تُختلق أي بيانات اتصال.",
+    de: "Träger in Gründung. Verantwortlich ist die unten genannte natürliche Person. Eine ladungsfähige Anschrift (Straße, Hausnummer, PLZ, Ort) muss vom Betreiber bestätigt werden, sobald sie feststeht.",
+    en: "Organisation in formation. The natural person named below is responsible. A serviceable postal address (street, number, postcode, city) must be confirmed by the operator once it is fixed.",
+    ru: "Träger in Gründung. Ответственное физическое лицо указано ниже. Пригодный для вручения адрес (улица, дом, индекс, город) должен подтвердить оператор.",
+    uk: "Träger in Gründung. Відповідальну фізичну особу зазначено нижче. Придатну для вручення адресу має підтвердити оператор.",
+    ar: "جهة قيد التأسيس. الشخص المسؤول مذكور أدناه. يجب أن يؤكد المشغّل عنوانًا صالحًا للتبليغ.",
   },
   "legal.contact": { de: "Kontakt", en: "Contact", ru: "Контакты", uk: "Контакти", ar: "الاتصال" },
   "legal.product": {
@@ -1294,7 +1363,106 @@ export const DICT: Record<string, L5> = {
   "cookie.settings.button": { de: "Einstellungen", en: "Settings", ru: "Настройки", uk: "Налаштування", ar: "الإعدادات" },
   "cookie.settings.cancel": { de: "Abbrechen", en: "Cancel", ru: "Отмена", uk: "Скасувати", ar: "إلغاء" },
   "cookie.banner.close": { de: "Schließen", en: "Close", ru: "Закрыть", uk: "Закрити", ar: "إغلاق" },
-  "footer.legal": { de: "Rechtliches", en: "Legal" },
+  "footer.legal": { de: "Rechtliches", en: "Legal", ru: "Правовая информация", uk: "Правова інформація", ar: "معلومات قانونية" },
+  "ui.skip": {
+    de: "Zum Inhalt springen",
+    en: "Skip to content",
+    ru: "К содержанию",
+    uk: "До змісту",
+    ar: "تخطي إلى المحتوى",
+  },
+  "ui.language": {
+    de: "Sprache",
+    en: "Language",
+    ru: "Язык",
+    uk: "Мова",
+    ar: "اللغة",
+  },
+  "legal.a11y.title": {
+    de: "Erklärung zur Barrierefreiheit",
+    en: "Accessibility statement",
+    ru: "Заявление о доступности",
+    uk: "Заява про доступність",
+    ar: "بيان إمكانية الوصول",
+  },
+  "legal.a11y.scope.heading": {
+    de: "Geltungsbereich",
+    en: "Scope",
+    ru: "Область применения",
+    uk: "Сфера застосування",
+    ar: "النطاق",
+  },
+  "legal.a11y.scope": {
+    de: "Diese Erklärung gilt für den Web-Prototyp Brandenburg Helfer in diesem Repository (Pilot, nicht produktiv). Nicht erfasst sind verlinkte Fremdangebote (zum Beispiel städtische Websites, AusweisApp, BundID) und die Anzeige solcher Seiten in der eingebetteten Webansicht.",
+    en: "This statement covers the Brandenburg Helper web prototype in this repository (pilot, not production). Linked third-party sites and the embedded web view are out of scope.",
+    ru: "Это заявление относится к веб-прототипу Brandenburg Helfer в этом репозитории (пилот, не продуктив). Сторонние сайты не входят в область.",
+    uk: "Ця заява стосується вебпрототипу Brandenburg Helfer у цьому репозиторії (пілот, не продуктив). Сторонні сайти не входять до сфери.",
+    ar: "يغطي هذا البيان النموذج الأولي على الويب في هذا المستودع (تجريبي، غير إنتاجي). المواقع الخارجية خارج النطاق.",
+  },
+  "legal.a11y.status.heading": {
+    de: "Stand der Vereinbarkeit mit EN 301 549",
+    en: "Compatibility with EN 301 549",
+    ru: "Совместимость с EN 301 549",
+    uk: "Сумісність з EN 301 549",
+    ar: "التوافق مع EN 301 549",
+  },
+  "legal.a11y.status": {
+    de: "Dieser Prototyp ist mit der harmonisierten europäischen Norm EN 301 549 (aktuelle Fassung, Kern: WCAG 2.1 AA) nur teilweise vereinbar. Es gibt keine unabhängige BITV-Prüfung.",
+    en: "This prototype is only partially compatible with EN 301 549 (current version; core: WCAG 2.1 AA). There is no independent BITV audit.",
+    ru: "Прототип лишь частично совместим с EN 301 549. Независимой проверки BITV нет.",
+    uk: "Прототип лише частково сумісний з EN 301 549. Незалежної перевірки BITV немає.",
+    ar: "هذا النموذج الأولي متوافق جزئيًا فقط مع EN 301 549. لا يوجد تدقيق BITV مستقل.",
+  },
+  "legal.a11y.gaps.heading": {
+    de: "Bekannte Einschränkungen",
+    en: "Known limitations",
+    ru: "Известные ограничения",
+    uk: "Відомі обмеження",
+    ar: "القيود المعروفة",
+  },
+  "legal.a11y.gaps": {
+    de: "1. Keine unabhängige BITV-/EN-301-549-Prüfung, nur Selbstbewertung am 2. Dezember 2026.\n2. Dialoge (Stadtauswahl, Cookie-Einstellungen, Rechtsseiten) ohne vollständigen Tastatur-Fokusfang und ohne gesicherte Rückgabe des Fokus.\n3. Eingebettete Fremdseiten und OCR-/Übersetzungsausgaben sind nicht barrierefrei geprüft; automatisch erkannter Text kann für Screenreader unbrauchbar sein.\n4. Keine Gebärdensprache, keine Leichte Sprache, keine geprüfte Vorlesefunktion jenseits der Geräte-TTS für hinterlegte Sätze.\n5. Schriften werden von Google Fonts geladen (Drittanbieter).\n6. Cookie-Hinweis und untere Navigation können sich auf kleinen Viewports überlagern.\n7. Ladungsfähige Anschrift im Impressum ist noch nicht vom Betreiber bestätigt.",
+    en: "1. No independent BITV/EN 301 549 audit; self-assessment on 2 December 2026.\n2. Dialogs lack a complete keyboard focus trap and focus restore.\n3. Embedded third-party pages and OCR/translation output are not audited.\n4. No sign language, no Easy Language, no tested read-aloud beyond device TTS for stored phrases.\n5. Fonts load from Google Fonts.\n6. Cookie banner and bottom navigation may overlap on small viewports.\n7. A serviceable postal address in the legal notice is not yet confirmed by the operator.",
+    ru: "1. Нет независимой проверки BITV.\n2. Диалоги без полного клавиатурного фокуса.\n3. Встроенные чужие сайты и OCR не проверены.\n4. Нет жестового языка и Leichte Sprache.\n5. Шрифты с Google Fonts.\n6. Баннер cookie и нижняя навигация могут пересекаться.\n7. Адрес в Impressum ещё не подтверждён.",
+    uk: "1. Немає незалежної перевірки BITV.\n2. Діалоги без повного клавіатурного фокуса.\n3. Вбудовані сторонні сайти та OCR не перевірені.\n4. Немає жестової мови і Leichte Sprache.\n5. Шрифти з Google Fonts.\n6. Банер cookie і нижня навігація можуть накладатися.\n7. Адресу в Impressum ще не підтверджено.",
+    ar: "1. لا يوجد تدقيق BITV مستقل.\n2. الحوارات بلا حاجز تركيز كامل للوحة المفاتيح.\n3. الصفحات الخارجية وOCR غير مختبرة.\n4. لا لغة إشارة ولا لغة مبسطة.\n5. تُحمَّل الخطوط من Google Fonts.\n6. قد يتداخل شريط ملفات تعريف الارتباط مع التنقل السفلي.\n7. عنوان الإشعار القانوني غير مؤكد بعد.",
+  },
+  "legal.a11y.date.heading": {
+    de: "Erstellung dieser Erklärung",
+    en: "Preparation of this statement",
+    ru: "Дата этого заявления",
+    uk: "Дата цієї заяви",
+    ar: "إعداد هذا البيان",
+  },
+  "legal.a11y.date": {
+    de: "Methode: Selbstbewertung (WCAG 2.1 AA, Tastatur, Kontrast hell/dunkel, Zoom 200 %). Datum der letzten Überprüfung: 2. Dezember 2026. Die Erklärung ist bei wesentlichen Änderungen und mindestens jährlich zu aktualisieren.",
+    en: "Method: self-assessment (WCAG 2.1 AA, keyboard, light/dark contrast, 200 % zoom). Last review: 2 December 2026. Update after substantial changes and at least yearly.",
+    ru: "Метод: самооценка (WCAG 2.1 AA). Дата: 2 декабря 2026. Обновлять при существенных изменениях и не реже раза в год.",
+    uk: "Метод: самооцінка (WCAG 2.1 AA). Дата: 2 грудня 2026. Оновлювати після істотних змін і щонайменше раз на рік.",
+    ar: "الطريقة: تقييم ذاتي (WCAG 2.1 AA). التاريخ: 2 ديسمبر 2026. يُحدَّث بعد التغييرات الجوهرية ومرة كل سنة على الأقل.",
+  },
+  "legal.a11y.contact.heading": {
+    de: "Kontakt für Meldungen zu Barrieren",
+    en: "Contact for accessibility reports",
+    ru: "Контакт по барьерам",
+    uk: "Контакт щодо бар’єрів",
+    ar: "جهة الاتصال لتقارير الإتاحة",
+  },
+  "legal.a11y.enforcement.heading": {
+    de: "Durchsetzungs- und Schlichtungsverfahren",
+    en: "Enforcement and conciliation",
+    ru: "Надзор и примирение",
+    uk: "Нагляд і примирення",
+    ar: "الإنفاذ والتوفيق",
+  },
+  "legal.a11y.enforcement": {
+    de: "Wenn Sie innerhalb von drei Wochen keine zufriedenstellende Antwort erhalten, können Sie die Durchsetzungsstelle des Landes Brandenburg anrufen (Landesbehindertenbeauftragte): https://masgz.brandenburg.de/masgz/de/beauftragte/landesbehindertenbeauftragter/durchsetzungsstelle/\n\nZusätzlich besteht das Schlichtungsverfahren nach dem BGG bei der Schlichtungsstelle BGG: https://www.schlichtungsstelle-bgg.de/\n\nHinweis: Brandenburg Helfer ist ein unabhängiger Prototyp, keine öffentliche Stelle. Die genannten Verfahren gelten verbindlich für öffentliche Stellen; die Links werden der Transparenz halber genannt.",
+    en: "If you do not receive a satisfactory reply within three weeks, you may contact Brandenburg’s enforcement body: https://masgz.brandenburg.de/masgz/de/beauftragte/landesbehindertenbeauftragter/durchsetzungsstelle/\n\nThere is also the federal BGG conciliation procedure: https://www.schlichtungsstelle-bgg.de/\n\nNote: Brandenburg Helper is an independent prototype, not a public body. Those procedures bind public bodies; the links are provided for transparency.",
+    ru: "Если за три недели нет ответа, можно обратиться в надзорный орган земли Бранденбург и в Schlichtungsstelle BGG. Brandenburg Helfer — независимый прототип, не публичное учреждение.",
+    uk: "Якщо за три тижні немає відповіді, можна звернутися до наглядового органу землі Бранденбург і до Schlichtungsstelle BGG. Brandenburg Helfer — незалежний прототип, не публічна установа.",
+    ar: "إذا لم يصلك رد كافٍ خلال ثلاثة أسابيع يمكنك الاتصال بجهة الإنفاذ في براندنبورغ وبـ Schlichtungsstelle BGG. Brandenburg Helfer نموذج أولي مستقل وليس هيئة عامة.",
+  },
+  "legal.a11y.operator.heading": { de: "Anbieter", en: "Operator", ru: "Поставщик", uk: "Постачальник", ar: "المزوّد" },
   "upload.title": { de: "Dokument erklären", en: "Explain a document", ru: "Объяснить документ", uk: "Пояснити документ", ar: "شرح المستند" },
   "upload.open": { de: "Dokument öffnen", en: "Open document", ru: "Открыть документ", uk: "Відкрити документ", ar: "فتح المستند" },
   "upload.close": { de: "Schließen", en: "Close", ru: "Закрыть", uk: "Закрити", ar: "إغلاق" },
@@ -1345,8 +1513,15 @@ export const DICT: Record<string, L5> = {
   "upload.point.generic": { de: "Lesen Sie das Original vollständig und prüfen Sie alle Fristen selbst.", en: "Read the full original and verify all deadlines yourself.", ru: "Прочитайте оригинал полностью и проверьте все сроки самостоятельно.", uk: "Прочитайте оригінал повністю та самостійно перевірте всі строки.", ar: "اقرأ المستند كاملًا وتحقق بنفسك من جميع المواعيد النهائية." },
   "upload.point.detected": { de: "Erkannter Text wird unten angezeigt.", en: "Extracted text is shown below.", ru: "Распознанный текст показан ниже.", uk: "Розпізнаний текст наведено нижче.", ar: "يظهر النص المستخرج أدناه." },
   "upload.translateNotice": { de: "Der erkannte Text wird nur mit Ihrer Zustimmung an MyMemory übermittelt.", en: "Extracted text is sent to MyMemory only with your consent.", ru: "Распознанный текст будет отправлен в MyMemory только с вашего согласия.", uk: "Розпізнаний текст буде надіслано до MyMemory лише за вашою згодою.", ar: "لن يُرسل النص المستخرج إلى MyMemory إلا بموافقتك." },
-  "webview.external": { de: "In externem Browser öffnen", en: "Open in external browser", ru: "Открыть во внешнем браузере", uk: "Відкрити у зовнішньому браузері", ar: "فتح في متصفح خارجي" },
-  "webview.note": { de: "Falls die Seite hier nicht lädt, können Sie die Originalseite extern öffnen.", en: "If the page does not load here, open the original site externally.", ru: "Если страница здесь не загрузится, откройте оригинальный сайт во внешнем браузере.", uk: "Якщо сторінка тут не завантажиться, відкрийте оригінальний сайт у зовнішньому браузері.", ar: "إذا لم تُحمّل الصفحة هنا، يمكنك فتح الموقع الأصلي في متصفح خارجي." },
+  "webview.browser": {
+    de: "Im App-Browser",
+    en: "In-app browser",
+    ru: "Браузер в приложении",
+    uk: "Браузер у застосунку",
+    ar: "متصفح داخل التطبيق",
+  },
+  "webview.back": { de: "Seite zurück", en: "Page back", ru: "Назад по страницам", uk: "Назад по сторінках", ar: "رجوع في الصفحات" },
+  "webview.forward": { de: "Seite vor", en: "Page forward", ru: "Вперёд по страницам", uk: "Вперед по сторінках", ar: "تقدم في الصفحات" },
 };
 
 /**
@@ -1361,8 +1536,10 @@ export function t(key: string, lang: Lang = useLangStore.getState().lang): strin
   return key;
 }
 
-const LANG_KEY = "brandenburg_helfer_lang";
-const LEGACY_LANG_KEY = "bb-helfer-lang";
+export const LANG_STORAGE_KEY = "brandenburg_helfer_lang";
+export const LANG_STORAGE_KEY_LEGACY = "bb-helfer-lang";
+const LANG_KEY = LANG_STORAGE_KEY;
+const LEGACY_LANG_KEY = LANG_STORAGE_KEY_LEGACY;
 
 function loadLang(): Lang {
   if (typeof localStorage === "undefined") return "de";

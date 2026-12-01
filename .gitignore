@@ -1,6 +1,14 @@
 node_modules
 .vercel/
-.vercel/
-.vercel/
-.vercel/
-.vercel
+
+# Duplicate binary packages of this repository
+/brandenburg-helfer.rar
+/brandenburg-helfer-src.zip
+/brandenburg-helfer-install.rar
+*.rar
+*.zip
+
+# Signing material (Test-Keystore, wird vor Release ersetzt)
+mobile/upload.keystore
+mobile/credentials.json
+mobile/keystore.properties

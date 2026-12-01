@@ -10,33 +10,173 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LangRouteImport } from './routes/$lang'
+import { Route as BarrierefreiheitRouteImport } from './routes/barrierefreiheit'
+import { Route as DatenschutzRouteImport } from './routes/datenschutz'
+import { Route as ImpressumRouteImport } from './routes/impressum'
+import { Route as LangIndexRouteImport } from './routes/$lang/index'
+import { Route as LangBarrierefreiheitRouteImport } from './routes/$lang/barrierefreiheit'
+import { Route as LangDatenschutzRouteImport } from './routes/$lang/datenschutz'
+import { Route as LangImpressumRouteImport } from './routes/$lang/impressum'
+import { Route as ApiEmbedRouteImport } from './routes/api/embed'
+import { Route as CitySlugRouteImport } from './routes/city.$slug'
+import { Route as LangCitySlugRouteImport } from './routes/$lang/city.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LangRoute = LangRouteImport.update({
+  id: '/$lang',
+  path: '/$lang',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BarrierefreiheitRoute = BarrierefreiheitRouteImport.update({
+  id: '/barrierefreiheit',
+  path: '/barrierefreiheit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DatenschutzRoute = DatenschutzRouteImport.update({
+  id: '/datenschutz',
+  path: '/datenschutz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImpressumRoute = ImpressumRouteImport.update({
+  id: '/impressum',
+  path: '/impressum',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LangIndexRoute = LangIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LangRoute,
+} as any)
+const LangBarrierefreiheitRoute = LangBarrierefreiheitRouteImport.update({
+  id: '/barrierefreiheit',
+  path: '/barrierefreiheit',
+  getParentRoute: () => LangRoute,
+} as any)
+const LangDatenschutzRoute = LangDatenschutzRouteImport.update({
+  id: '/datenschutz',
+  path: '/datenschutz',
+  getParentRoute: () => LangRoute,
+} as any)
+const LangImpressumRoute = LangImpressumRouteImport.update({
+  id: '/impressum',
+  path: '/impressum',
+  getParentRoute: () => LangRoute,
+} as any)
+const ApiEmbedRoute = ApiEmbedRouteImport.update({
+  id: '/api/embed',
+  path: '/api/embed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CitySlugRoute = CitySlugRouteImport.update({
+  id: '/city/$slug',
+  path: '/city/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LangCitySlugRoute = LangCitySlugRouteImport.update({
+  id: '/city/$slug',
+  path: '/city/$slug',
+  getParentRoute: () => LangRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$lang': typeof LangRouteWithChildren
+  '/barrierefreiheit': typeof BarrierefreiheitRoute
+  '/datenschutz': typeof DatenschutzRoute
+  '/impressum': typeof ImpressumRoute
+  '/$lang/barrierefreiheit': typeof LangBarrierefreiheitRoute
+  '/$lang/datenschutz': typeof LangDatenschutzRoute
+  '/$lang/impressum': typeof LangImpressumRoute
+  '/api/embed': typeof ApiEmbedRoute
+  '/city/$slug': typeof CitySlugRoute
+  '/$lang/': typeof LangIndexRoute
+  '/$lang/city/$slug': typeof LangCitySlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/barrierefreiheit': typeof BarrierefreiheitRoute
+  '/datenschutz': typeof DatenschutzRoute
+  '/impressum': typeof ImpressumRoute
+  '/$lang/barrierefreiheit': typeof LangBarrierefreiheitRoute
+  '/$lang/datenschutz': typeof LangDatenschutzRoute
+  '/$lang/impressum': typeof LangImpressumRoute
+  '/api/embed': typeof ApiEmbedRoute
+  '/city/$slug': typeof CitySlugRoute
+  '/$lang': typeof LangIndexRoute
+  '/$lang/city/$slug': typeof LangCitySlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$lang': typeof LangRouteWithChildren
+  '/barrierefreiheit': typeof BarrierefreiheitRoute
+  '/datenschutz': typeof DatenschutzRoute
+  '/impressum': typeof ImpressumRoute
+  '/$lang/barrierefreiheit': typeof LangBarrierefreiheitRoute
+  '/$lang/datenschutz': typeof LangDatenschutzRoute
+  '/$lang/impressum': typeof LangImpressumRoute
+  '/api/embed': typeof ApiEmbedRoute
+  '/city/$slug': typeof CitySlugRoute
+  '/$lang/': typeof LangIndexRoute
+  '/$lang/city/$slug': typeof LangCitySlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/$lang'
+    | '/barrierefreiheit'
+    | '/datenschutz'
+    | '/impressum'
+    | '/$lang/barrierefreiheit'
+    | '/$lang/datenschutz'
+    | '/$lang/impressum'
+    | '/api/embed'
+    | '/city/$slug'
+    | '/$lang/'
+    | '/$lang/city/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/barrierefreiheit'
+    | '/datenschutz'
+    | '/impressum'
+    | '/$lang/barrierefreiheit'
+    | '/$lang/datenschutz'
+    | '/$lang/impressum'
+    | '/api/embed'
+    | '/city/$slug'
+    | '/$lang'
+    | '/$lang/city/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/$lang'
+    | '/barrierefreiheit'
+    | '/datenschutz'
+    | '/impressum'
+    | '/$lang/barrierefreiheit'
+    | '/$lang/datenschutz'
+    | '/$lang/impressum'
+    | '/api/embed'
+    | '/city/$slug'
+    | '/$lang/'
+    | '/$lang/city/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LangRoute: typeof LangRouteWithChildren
+  BarrierefreiheitRoute: typeof BarrierefreiheitRoute
+  DatenschutzRoute: typeof DatenschutzRoute
+  ImpressumRoute: typeof ImpressumRoute
+  ApiEmbedRoute: typeof ApiEmbedRoute
+  CitySlugRoute: typeof CitySlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +188,112 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$lang': {
+      id: '/$lang'
+      path: '/$lang'
+      fullPath: '/$lang'
+      preLoaderRoute: typeof LangRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/barrierefreiheit': {
+      id: '/barrierefreiheit'
+      path: '/barrierefreiheit'
+      fullPath: '/barrierefreiheit'
+      preLoaderRoute: typeof BarrierefreiheitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/datenschutz': {
+      id: '/datenschutz'
+      path: '/datenschutz'
+      fullPath: '/datenschutz'
+      preLoaderRoute: typeof DatenschutzRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/impressum': {
+      id: '/impressum'
+      path: '/impressum'
+      fullPath: '/impressum'
+      preLoaderRoute: typeof ImpressumRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$lang/': {
+      id: '/$lang/'
+      path: '/'
+      fullPath: '/$lang/'
+      preLoaderRoute: typeof LangIndexRouteImport
+      parentRoute: typeof LangRoute
+    }
+    '/$lang/barrierefreiheit': {
+      id: '/$lang/barrierefreiheit'
+      path: '/barrierefreiheit'
+      fullPath: '/$lang/barrierefreiheit'
+      preLoaderRoute: typeof LangBarrierefreiheitRouteImport
+      parentRoute: typeof LangRoute
+    }
+    '/$lang/datenschutz': {
+      id: '/$lang/datenschutz'
+      path: '/datenschutz'
+      fullPath: '/$lang/datenschutz'
+      preLoaderRoute: typeof LangDatenschutzRouteImport
+      parentRoute: typeof LangRoute
+    }
+    '/$lang/impressum': {
+      id: '/$lang/impressum'
+      path: '/impressum'
+      fullPath: '/$lang/impressum'
+      preLoaderRoute: typeof LangImpressumRouteImport
+      parentRoute: typeof LangRoute
+    }
+    '/api/embed': {
+      id: '/api/embed'
+      path: '/api/embed'
+      fullPath: '/api/embed'
+      preLoaderRoute: typeof ApiEmbedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/city/$slug': {
+      id: '/city/$slug'
+      path: '/city/$slug'
+      fullPath: '/city/$slug'
+      preLoaderRoute: typeof CitySlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$lang/city/$slug': {
+      id: '/$lang/city/$slug'
+      path: '/city/$slug'
+      fullPath: '/$lang/city/$slug'
+      preLoaderRoute: typeof LangCitySlugRouteImport
+      parentRoute: typeof LangRoute
+    }
   }
 }
 
+interface LangRouteChildren {
+  LangBarrierefreiheitRoute: typeof LangBarrierefreiheitRoute
+  LangDatenschutzRoute: typeof LangDatenschutzRoute
+  LangImpressumRoute: typeof LangImpressumRoute
+  LangIndexRoute: typeof LangIndexRoute
+  LangCitySlugRoute: typeof LangCitySlugRoute
+}
+
+const LangRouteChildren: LangRouteChildren = {
+  LangBarrierefreiheitRoute: LangBarrierefreiheitRoute,
+  LangDatenschutzRoute: LangDatenschutzRoute,
+  LangImpressumRoute: LangImpressumRoute,
+  LangIndexRoute: LangIndexRoute,
+  LangCitySlugRoute: LangCitySlugRoute,
+}
+
+const LangRouteWithChildren = LangRoute._addFileChildren(LangRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LangRoute: LangRouteWithChildren,
+  BarrierefreiheitRoute: BarrierefreiheitRoute,
+  DatenschutzRoute: DatenschutzRoute,
+  ImpressumRoute: ImpressumRoute,
+  ApiEmbedRoute: ApiEmbedRoute,
+  CitySlugRoute: CitySlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

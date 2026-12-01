@@ -14,9 +14,9 @@ export function CookieBanner({ consent, lang, onAccept, onReject, onSettings }: 
       <h2 className="mb-1 font-bold">{t("cookie.banner.title", lang)}</h2>
       <p className="mb-3 text-sm text-muted">{t("cookie.banner.desc", lang)}</p>
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-        <button className="min-h-11 rounded-lg bg-primary px-3 font-bold text-primary-fg" onClick={onAccept}>{t("cookie.accept", lang)}</button>
-        <button className="min-h-11 rounded-lg border border-line px-3 font-bold" onClick={onReject}>{t("cookie.reject", lang)}</button>
-        <button className="col-span-2 min-h-11 px-3 font-bold text-primary sm:col-span-1" onClick={onSettings}>{t("cookie.settings.button", lang)}</button>
+        <button type="button" className="min-h-11 rounded-lg bg-primary px-3 font-bold text-primary-fg" onClick={onAccept}>{t("cookie.accept", lang)}</button>
+        <button type="button" className="min-h-11 rounded-lg border border-line px-3 font-bold" onClick={onReject}>{t("cookie.reject", lang)}</button>
+        <button type="button" className="col-span-2 min-h-11 px-3 font-bold text-primary sm:col-span-1" onClick={onSettings}>{t("cookie.settings.button", lang)}</button>
       </div>
     </aside>
   );

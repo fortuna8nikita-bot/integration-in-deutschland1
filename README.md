@@ -1,0 +1,81 @@
+# Brandenburg Helfer
+
+Schritt-für-Schritt-Orientierung zu ausgewählten Behördenwegen im Land Brandenburg.
+
+Keine Rechtsberatung. Kein Behördenangebot. Keine offizielle Übersetzung.
+
+License: EUPL-1.2
+
+## Für wen
+
+Für Menschen, die in Brandenburg wohnen oder zuziehen und eine erste Orientierung zu Ummeldung, Anmeldung und verwandten Schritten brauchen. Die Oberfläche ist auf Deutsch, Englisch, Russisch, Ukrainisch und Arabisch verfügbar.
+
+## Status
+
+**Pilot, nicht produktiv.**
+
+Der Quellcode ist ein Prototyp. Er ist nicht für den Regelbetrieb einer Kommune oder Landesbehörde freigegeben.
+
+## Screenshots
+
+Startansicht (Desktop):
+
+![Startansicht Desktop](screenshots/app-builder-preview.png)
+
+Startansicht (Mobil):
+
+![Startansicht Mobil](screenshots/app-builder-preview-mobile.png)
+
+Produktionsbuild (Desktop):
+
+![Produktionsbuild Desktop](screenshots/app-builder-built.png)
+
+## Funktionalität
+
+- Stadtauswahl über Ortsliste und PLZ-Suche
+- Checklisten zu Ummeldung, Anmeldung, Kindergeld, Krankenkasse, Jobcenter, Sprachkurs, Führerschein und digitalen Zugängen
+- Hinweise zu typischen Unterlagen, Fristen und nächsten Schritten
+- Briefvorlagen und lokale Notizen (einschließlich Foto/Dokument im Browser)
+- Glossar und Beispielsätze
+- Optionale Texterkennung und Übersetzung eines hochgeladenen Dokuments nur nach gesonderter Einwilligung (Weitergabe an MyMemory)
+- Rechtstexte in der App (Impressum, Datenschutz, AGB, Cookie-Hinweise)
+
+## Einschränkungen
+
+- Prototyp, keine Rechtsberatung, kein Ersatz für Amt, Formular oder Termin
+- In der Oberfläche 10 Pilotstädte mit Amtsadresse, Termin-URL und Migrationsberatung aus öffentlichen Seiten (nicht telefonisch geprüft). Die übrigen Orte liegen in `CITIES_LATER` und sind nicht suchbar. Keine Suchmaschinen-Links als Ersatz für ein Amt.
+- Impressum nennt Name und E-Mail; die ladungsfähige Anschrift muss der Betreiber noch bestätigen
+- Keine Nutzerkonten, keine Fachverfahren-Anbindung, keine geprüfte Barrierefreiheit nach BITV/EN 301 549
+
+## Datenschutz
+
+Personenbezogene Inhalte (Sprache, Stadt, Checklisten, Notizen, hochgeladene Dokumente) bleiben im Browser (`localStorage`, IndexedDB). Es gibt keine Konten und keinen eigenen Server für diese Inhalte.
+
+Der Prototyp setzt keine Analyse- oder Marketing-Tracker. HTTP-Cookies für Tracking werden nicht gesetzt.
+
+Erkannter Dokumenttext wird nur nach ausdrücklicher Einwilligung an MyMemory (`api.mymemory.translated.net`) gesendet. Die Einwilligung kann abgelehnt oder widerrufen werden.
+
+Vor einem produktiven Betrieb müssen Verantwortliche Stelle, vollständige Datenschutzerklärung und Hosting-AVV nach DSGVO nachgezogen werden.
+
+## Betrieb
+
+Ziel: DE-Hosting (Hetzner/IONOS), C5-fähig.
+
+`vercel.json` ist entfernt. Ein Betrieb auf Vercel (USA) ist nicht das Ziel.
+
+Lokaler Start (Entwicklung): Node.js 22, `npm install`, `npm run dev`.
+
+## Lizenz
+
+License: EUPL-1.2
+
+Der vollständige Lizenztext steht in [`LICENSE`](LICENSE). Offizielle Sprachfassungen der EUPL 1.2: [Joinup](https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12).
+
+## Kontakt
+
+Dieses Repository: <https://github.com/fortuna8nikita-bot/integration-in-deutschland1>
+
+Sicherheitshinweise: `/.well-known/security.txt`  
+Kontakt: fortuna8nikita@gmail.com
+
+Hinweise und Fehler bitte als GitHub-Issue.
