@@ -242,7 +242,7 @@ export const DICT: Record<string, L5> = {
   "ui.theme": { de: "Darstellung", en: "Appearance", ru: "Оформление", uk: "Оформлення", ar: "المظهر" },
   "ui.today": { de: "Heute", en: "Today", ru: "Сегодня", uk: "Сьогодні", ar: "اليوم" },
   "ui.unverified": {
-    de: "Für die zehn Pilotstädte: Adresse, Zeiten und Terminlink laut öffentlichen Webseiten, Stand 2026-12-02, nicht telefonisch geprüft. Angaben können sich ändern.",
+    de: "Für die zehn Pilotstädte: Adresse, Zeiten und Terminlink laut öffentlichen Webseiten, Stand 2026-12-02, nicht telefonisch geprüft (ungeprüft). Angaben können sich ändern.",
     en: "For the ten pilot cities: address, hours and appointment link from public websites, dated 2026-12-02, not verified by phone. Details can change.",
     ru: "Для десяти пилотных городов: адрес, часы и ссылка на запись с официальных сайтов, дата 2026-12-02, без проверки звонком. Данные могут измениться.",
     uk: "Для десяти пілотних міст: адреса, години та посилання на запис з офіційних сайтів, дата 2026-12-02, без перевірки дзвінком. Дані можуть змінитися.",
