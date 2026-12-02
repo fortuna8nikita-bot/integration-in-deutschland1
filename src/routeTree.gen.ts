@@ -19,6 +19,7 @@ import { Route as LangBarrierefreiheitRouteImport } from './routes/$lang/barrier
 import { Route as LangDatenschutzRouteImport } from './routes/$lang/datenschutz'
 import { Route as LangImpressumRouteImport } from './routes/$lang/impressum'
 import { Route as ApiEmbedRouteImport } from './routes/api/embed'
+import { Route as ApiTranslateRouteImport } from './routes/api/translate'
 import { Route as CitySlugRouteImport } from './routes/city.$slug'
 import { Route as LangCitySlugRouteImport } from './routes/$lang/city.$slug'
 
@@ -72,6 +73,11 @@ const ApiEmbedRoute = ApiEmbedRouteImport.update({
   path: '/api/embed',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiTranslateRoute = ApiTranslateRouteImport.update({
+  id: '/api/translate',
+  path: '/api/translate',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CitySlugRoute = CitySlugRouteImport.update({
   id: '/city/$slug',
   path: '/city/$slug',
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/$lang/datenschutz': typeof LangDatenschutzRoute
   '/$lang/impressum': typeof LangImpressumRoute
   '/api/embed': typeof ApiEmbedRoute
+  '/api/translate': typeof ApiTranslateRoute
   '/city/$slug': typeof CitySlugRoute
   '/$lang/': typeof LangIndexRoute
   '/$lang/city/$slug': typeof LangCitySlugRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/$lang/datenschutz': typeof LangDatenschutzRoute
   '/$lang/impressum': typeof LangImpressumRoute
   '/api/embed': typeof ApiEmbedRoute
+  '/api/translate': typeof ApiTranslateRoute
   '/city/$slug': typeof CitySlugRoute
   '/$lang': typeof LangIndexRoute
   '/$lang/city/$slug': typeof LangCitySlugRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/$lang/datenschutz': typeof LangDatenschutzRoute
   '/$lang/impressum': typeof LangImpressumRoute
   '/api/embed': typeof ApiEmbedRoute
+  '/api/translate': typeof ApiTranslateRoute
   '/city/$slug': typeof CitySlugRoute
   '/$lang/': typeof LangIndexRoute
   '/$lang/city/$slug': typeof LangCitySlugRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/$lang/datenschutz'
     | '/$lang/impressum'
     | '/api/embed'
+    | '/api/translate'
     | '/city/$slug'
     | '/$lang/'
     | '/$lang/city/$slug'
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
     | '/$lang/datenschutz'
     | '/$lang/impressum'
     | '/api/embed'
+    | '/api/translate'
     | '/city/$slug'
     | '/$lang'
     | '/$lang/city/$slug'
@@ -164,6 +175,7 @@ export interface FileRouteTypes {
     | '/$lang/datenschutz'
     | '/$lang/impressum'
     | '/api/embed'
+    | '/api/translate'
     | '/city/$slug'
     | '/$lang/'
     | '/$lang/city/$slug'
@@ -176,6 +188,7 @@ export interface RootRouteChildren {
   DatenschutzRoute: typeof DatenschutzRoute
   ImpressumRoute: typeof ImpressumRoute
   ApiEmbedRoute: typeof ApiEmbedRoute
+  ApiTranslateRoute: typeof ApiTranslateRoute
   CitySlugRoute: typeof CitySlugRoute
 }
 
@@ -251,6 +264,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiEmbedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/translate': {
+      id: '/api/translate'
+      path: '/api/translate'
+      fullPath: '/api/translate'
+      preLoaderRoute: typeof ApiTranslateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/city/$slug': {
       id: '/city/$slug'
       path: '/city/$slug'
@@ -293,6 +313,7 @@ const rootRouteChildren: RootRouteChildren = {
   DatenschutzRoute: DatenschutzRoute,
   ImpressumRoute: ImpressumRoute,
   ApiEmbedRoute: ApiEmbedRoute,
+  ApiTranslateRoute: ApiTranslateRoute,
   CitySlugRoute: CitySlugRoute,
 }
 export const routeTree = rootRouteImport

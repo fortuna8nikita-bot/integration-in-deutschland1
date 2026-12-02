@@ -16,7 +16,8 @@ test("locale path keeps the page and swaps only the language", () => {
 test("city list no longer sends localities to a search engine", () => {
   const source = readFileSync(new URL("../data/cities.ts", import.meta.url), "utf8");
   assert.equal(source.includes("google.com"), false);
-  assert.match(source, /export const CITIES_LATER/);
+  assert.match(source, /export const CITIES/);
+  assert.doesNotMatch(source, /CITIES_LATER/);
   assert.equal(source.includes("كوت بوس"), true);
   assert.equal(source.includes("\u30c3"), false);
 });

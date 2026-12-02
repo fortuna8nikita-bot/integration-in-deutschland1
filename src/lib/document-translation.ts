@@ -1,6 +1,6 @@
 import type { Lang } from "@/lib/i18n";
 
-const ENDPOINT = "https://api.mymemory.translated.net/get";
+const ENDPOINT = "/api/translate";
 const MAX_SOURCE_LENGTH = 4500;
 const MAX_CHUNK_LENGTH = 450;
 const REQUEST_TIMEOUT_MS = 12000;
@@ -67,10 +67,16 @@ function decodeEntities(value: string): string {
     .replace(/&#x([\da-f]+);/gi, (_, hex: string) => String.fromCodePoint(Number.parseInt(hex, 16)));
 }
 
-async function translateChunk(text: string, lang: Lang, fetcher: typeof fetch): Promise<string> {
-  const url = new URL(ENDPOINT);
+function translateRequestUrl(text: string, lang: Lang): URL {
+  const origin = typeof location === "undefined" ? "http://127.0.0.1" : location.origin;
+  const url = new URL(ENDPOINT, origin);
   url.searchParams.set("q", text);
-  url.searchParams.set("langpair", `autodetect|${lang}`);
+  url.searchParams.set("lang", lang);
+  return url;
+}
+
+async function translateChunk(text: string, lang: Lang, fetcher: typeof fetch): Promise<string> {
+  const url = translateRequestUrl(text, lang);
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
@@ -119,6 +125,12 @@ export async function translateDocumentText(
   lang: Lang,
   fetcher: typeof fetch = fetch,
 ): Promise<string> {
+  if (lang === "de") {
+    const trimmed = text.trim();
+    if (!trimmed) throw new DocumentTranslationError("empty");
+    if (text.length > MAX_SOURCE_LENGTH) throw new DocumentTranslationError("tooLong");
+    return trimmed;
+  }
   if (text.length > MAX_SOURCE_LENGTH) throw new DocumentTranslationError("tooLong");
   const paragraphs = text
     .replace(/\r\n?/gu, "\n")

@@ -31,6 +31,7 @@ export function LegalPageLayout({ title, sections, lang, onClose }: {
           </Link>
         )}
         <h1 className="mb-5 text-2xl font-bold">{heading}</h1>
+        <p className="mb-5 rounded-card border border-warn/40 bg-soft p-3 text-sm font-bold" role="note">{t("legal.draft", lang)}</p>
         <div className="grid gap-5">
           {sections.map((section) => (
             <section key={`${section.heading ?? "intro"}-${section.body.slice(0, 48)}`}>

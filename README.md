@@ -43,7 +43,7 @@ Produktionsbuild (Desktop):
 ## Einschränkungen
 
 - Prototyp, keine Rechtsberatung, kein Ersatz für Amt, Formular oder Termin
-- In der Oberfläche 10 Pilotstädte mit Amtsadresse, Termin-URL und Migrationsberatung aus öffentlichen Seiten (nicht telefonisch geprüft). Die übrigen Orte liegen in `CITIES_LATER` und sind nicht suchbar. Keine Suchmaschinen-Links als Ersatz für ein Amt.
+- In der Oberfläche 10 Pilotstädte mit Amtsadresse, Termin-URL und Migrationsberatung aus öffentlichen Seiten (**ungeprüft**, nicht telefonisch bestätigt). Die übrigen Orte liegen in `CITIES_LATER` und sind nicht suchbar. Keine Suchmaschinen-Links als Ersatz für ein Amt.
 - Impressum nennt Name und E-Mail; die ladungsfähige Anschrift muss der Betreiber noch bestätigen
 - Keine Nutzerkonten, keine Fachverfahren-Anbindung, keine geprüfte Barrierefreiheit nach BITV/EN 301 549
 
@@ -58,6 +58,17 @@ Erkannter Dokumenttext wird nur nach ausdrücklicher Einwilligung an MyMemory (`
 Schriften werden derzeit von Google Fonts geladen (Drittland). Vor DE-Hosting/C5 sind die Dateien lokal auszuliefern.
 
 Vor einem produktiven Betrieb müssen Verantwortliche Stelle, vollständige Datenschutzerklärung und Hosting-AVV nach DSGVO nachgezogen werden.
+
+Mit MyMemory besteht **kein AVV**. Die Übersetzungsfunktion ist nur Pilot mit Einwilligung.
+
+Öffentliche Kurzfassung: [`README.de.md`](README.de.md).
+
+## Was Code nicht schließt
+
+- Juristische Person und D-U-N-S: nicht vorhanden, nicht erfunden.
+- Telefonische Prüfung der 10 Amtskontakte: nicht erfolgt; Oberfläche sagt **ungeprüft**.
+- Kontrast-CI prüft Theme-Tokens, nicht gerenderte Hover-/Focus-/Disabled-Zustände.
+- Datenschutzerklärung und Erklärung zur Barrierefreiheit: **Entwurf**, ohne anwaltliche Freigabe.
 
 Öffentliche Texte: `/impressum`, `/datenschutz`, `/barrierefreiheit` (und sprachpräfigierte Pfade).
 

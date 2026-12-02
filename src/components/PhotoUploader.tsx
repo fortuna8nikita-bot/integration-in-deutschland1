@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ExternalLink, FileText, Trash2, Upload, X } from "lucide-react";
 import { t, type Lang } from "@/lib/i18n";
+import { GLOSSARY } from "@/data/content";
 import { DocumentTranslationError, translateDocumentText } from "@/lib/document-translation";
 import { summarizeDocument } from "@/lib/document-summary";
 
@@ -72,7 +73,46 @@ async function loadPdfJs() {
   return pdfjs;
 }
 
-async function extractText(file: Blob, type: string, lang: Lang): Promise<string> {
+async function prepareImageForOcr(file: Blob): Promise<Blob> {
+  if (typeof createImageBitmap !== "function") return file;
+  const bitmap = await createImageBitmap(file);
+  const maxEdge = 2000;
+  const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const context = canvas.getContext("2d");
+  if (!context) {
+    bitmap.close();
+    return file;
+  }
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+  return blob ?? file;
+}
+
+async function createOcrWorker() {
+  const [{ createWorker }, workerModule] = await Promise.all([
+    import("tesseract.js"),
+    import("tesseract.js/dist/worker.min.js?url"),
+  ]);
+  const worker = await createWorker("deu+eng", 1, {
+    workerPath: workerModule.default,
+    langPath: "https://tessdata.projectnaptha.com/4.0.0",
+    gzip: true,
+  });
+  await worker.setParameters({
+    tessedit_pageseg_mode: "3",
+    user_defined_dpi: "300",
+    preserve_interword_spaces: "1",
+  });
+  return worker;
+}
+
+async function extractText(file: Blob, type: string): Promise<string> {
   if (type === "application/pdf") {
     const pdfjs = await loadPdfJs();
     const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
@@ -86,20 +126,35 @@ async function extractText(file: Blob, type: string, lang: Lang): Promise<string
       }).join("").trim();
       pages.push(pageText);
     }
-    return pages.join("\n").trim();
+    const embedded = pages.join("\n").trim();
+    if (embedded.length >= 24) return embedded;
+
+    const worker = await createOcrWorker();
+    try {
+      const ocrPages: string[] = [];
+      for (let pageNumber = 1; pageNumber <= Math.min(pdf.numPages, 3); pageNumber += 1) {
+        const page = await pdf.getPage(pageNumber);
+        const viewport = page.getViewport({ scale: 1.6 });
+        const canvas = document.createElement("canvas");
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        const context = canvas.getContext("2d");
+        if (!context) continue;
+        await page.render({ canvas, canvasContext: context, viewport }).promise;
+        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+        if (!blob) continue;
+        const result = await worker.recognize(blob);
+        ocrPages.push(result.data.text.trim());
+      }
+      return ocrPages.join("\n").trim();
+    } finally {
+      await worker.terminate();
+    }
   }
 
-  const { createWorker } = await import("tesseract.js");
-  const ocrLanguages: Record<Lang, string> = {
-    de: "deu+eng",
-    en: "eng+deu",
-    ru: "rus+deu",
-    uk: "ukr+deu",
-    ar: "ara+deu",
-  };
-  const worker = await createWorker(ocrLanguages[lang]);
+  const worker = await createOcrWorker();
   try {
-    const result = await worker.recognize(file);
+    const result = await worker.recognize(await prepareImageForOcr(file));
     return result.data.text.trim();
   } finally {
     await worker.terminate();
@@ -208,6 +263,7 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
     if (error.reason === "quota") return "upload.translateQuota";
     if (error.reason === "tooLong") return "upload.translateTooLong";
     if (error.reason === "network") return "upload.translateNetwork";
+    if (error.reason === "empty") return "upload.translateEmpty";
     return "upload.translateError";
   }
 
@@ -216,7 +272,7 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
     setError("");
     let extractedText = "";
     try {
-      extractedText = await extractText(document.blob, document.type, lang);
+      extractedText = await extractText(document.blob, document.type);
     } catch {
       setError(t("upload.ocrError", lang));
       setBusy(false);
@@ -257,6 +313,9 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
   }
 
   const summary = document.extractedText ? summarizeDocument(document.extractedText, lang, t) : null;
+  const terms = document.extractedText
+    ? GLOSSARY.filter((item) => document.extractedText!.toLocaleLowerCase().includes(item.de.toLocaleLowerCase()))
+    : [];
 
   return (
     <li className="grid gap-3 rounded-card border border-line bg-surface p-3">
@@ -285,11 +344,29 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
       {document.extractedText && summary && (
         <>
           <div className="rounded-lg bg-soft p-3" lang={lang}>
-            <h3 className="mb-1 font-bold">{t("upload.documentType", lang)}</h3>
+            <h3 className="mb-1 font-bold">{t("upload.summary", lang)}</h3>
             <p className="mb-2 font-bold">{summary.kind}</p>
+            <ul className="grid list-disc gap-1 ps-5 text-sm">
+              {summary.points.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
             <p className="mt-2 text-xs text-muted">{t("upload.explainHint", lang)}</p>
           </div>
-          <details className="rounded-lg border border-line p-3">
+          {terms.length > 0 && (
+            <div className="rounded-lg border border-line p-3" lang={lang}>
+              <h3 className="mb-2 font-bold">{t("upload.terms", lang)}</h3>
+              <ul className="grid gap-2">
+                {terms.map((item) => (
+                  <li key={item.id}>
+                    <p className="font-bold">{item.de} — {t(item.tr, lang)}</p>
+                    <p className="text-sm text-muted">{t(item.why, lang)}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <details className="rounded-lg border border-line p-3" open>
             <summary className="cursor-pointer font-bold">{t("upload.text", lang)}</summary>
             <p className="mt-2 whitespace-pre-wrap text-sm">{document.extractedText}</p>
           </details>

@@ -13,17 +13,19 @@ test("detects source language and decodes the service response", async () => {
   });
 
   assert.equal(result, "Привет & мир");
-  assert.match(requestedUrl, /langpair=autodetect%7Cru/u);
+  assert.match(requestedUrl, /\/api\/translate/u);
+  assert.match(requestedUrl, /lang=ru/u);
 });
 
-test("keeps the original when the detected source already matches the target", async () => {
-  const result = await translateDocumentText("Guten Tag", "de", async () => Response.json({
-    responseStatus: 403,
-    responseDetails: "PLEASE SELECT TWO DISTINCT LANGUAGES",
-    responseData: { translatedText: "PLEASE SELECT TWO DISTINCT LANGUAGES" },
-  }));
+test("keeps the original when the UI language is already German", async () => {
+  let calls = 0;
+  const result = await translateDocumentText("Guten Tag", "de", async () => {
+    calls += 1;
+    return Response.json({ responseStatus: 500 });
+  });
 
   assert.equal(result, "Guten Tag");
+  assert.equal(calls, 0);
 });
 
 test("splits long documents into service-sized chunks", async () => {

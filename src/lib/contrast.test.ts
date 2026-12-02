@@ -27,7 +27,7 @@ const pairs: Array<[string, string, string]> = [
   ["dark button", "#06281c", "#3dbe96"],
 ];
 
-test("theme tokens meet WCAG 2.1 AA contrast 4.5:1", () => {
+test("theme tokens meet WCAG 2.1 AA contrast 4.5:1 (tokens only, not hover/focus/disabled paint)", () => {
   for (const [name, foreground, background] of pairs) {
     assert.ok(contrast(foreground, background) >= 4.5, name);
   }

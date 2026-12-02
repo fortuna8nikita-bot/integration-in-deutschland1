@@ -1,17 +1,20 @@
 /**
  * Anbieterangaben für Impressum, security.txt und Barrierefreiheit.
- * Name und E-Mail stammen aus der Git-Identität des Repositories.
- * Eine ladungsfähige Anschrift lag im Repository nicht vor — sie muss vom
- * Betreiber bestätigt werden, bevor der Text als TMG/DDG-fertig gilt.
+ * Keine erfundene ladungsfähige Anschrift, kein erfundenes Unternehmen.
+ * D-U-N-S und Registerdaten legt nur der Betreiber fest.
  */
 
 export const OPERATOR = {
-  status: "Träger in Gründung",
+  /** Öffentlicher Status — nicht „GmbH in Gründung“ ohne Register. */
+  status: "Keine juristische Person, kein D-U-N-S. Pilot einer natürlichen Person",
   name: "Nikita Fortuna",
-  street: "Straße und Hausnummer folgen",
+  street: "Straße und Hausnummer folgen — nicht erfunden",
   zip: "PLZ folgt",
   city: "Ort folgt",
   email: "fortuna8nikita@gmail.com",
+  legalEntity: false,
+  duns: null,
+  impressumReady: false,
 } as const;
 
 /** Canonical der security.txt, solange kein DE-Host live ist. */
@@ -20,9 +23,11 @@ export const SECURITY_TXT_CANONICAL =
 
 export function operatorImpressumBlock(): string {
   return [
-    `${OPERATOR.status}, verantwortlich: ${OPERATOR.name}`,
+    OPERATOR.status,
+    `Verantwortlich (natürliche Person): ${OPERATOR.name}`,
     OPERATOR.street,
     `${OPERATOR.zip} ${OPERATOR.city}`,
     `E-Mail: ${OPERATOR.email}`,
+    "Dieses Impressum ist ein Entwurf. TMG/DDG-fertig erst nach ladungsfähiger Anschrift und — falls gewünscht — nach Eintragung einer juristischen Person.",
   ].join("\n");
 }
