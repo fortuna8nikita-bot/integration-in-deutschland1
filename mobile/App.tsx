@@ -235,7 +235,7 @@ function AppBody() {
           <Text style={styles.section}>{office.cityName}</Text>
           <Text style={styles.bold}>{copy.office}</Text>
           <Text style={styles.text}>{office.buergeramt.name}</Text>
-          <Text style={styles.text}>{office.buergeramt.street}</Text>
+          <Text style={styles.text}>{copy.street}: {office.buergeramt.street}</Text>
           <Text style={styles.text}>{office.buergeramt.zip} {office.buergeramt.place}</Text>
           <Text style={styles.text}>{copy.hours}: {office.buergeramt.hours}</Text>
           <Pressable accessibilityRole="link" accessibilityLabel={`${copy.phone} ${office.buergeramt.phone}`} onPress={() => Linking.openURL(`tel:${office.buergeramt.phone.replace(/\s/g, "")}`)}>

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { languageFromPreferences } from "./i18n.ts";
 import { langFromPathname, localeHeadLinks, withLocale } from "./locale-path.ts";
 
 test("locale path keeps the page and swaps only the language", () => {
@@ -11,6 +12,12 @@ test("locale path keeps the page and swaps only the language", () => {
   assert.equal(links[0]?.href, "/ar/datenschutz");
   assert.equal(links.find((link) => link.hrefLang === "de")?.href, "/de/datenschutz");
   assert.equal(links.find((link) => link.hrefLang === "x-default")?.href, "/de/datenschutz");
+});
+
+test("browser language preferences select a supported language before consent", () => {
+  assert.equal(languageFromPreferences(["fr-CA", "uk-UA"]), "uk");
+  assert.equal(languageFromPreferences(["ar_EG"]), "ar");
+  assert.equal(languageFromPreferences(["fr-CA"]), "de");
 });
 
 test("city list no longer sends localities to a search engine", () => {

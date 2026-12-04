@@ -101,6 +101,7 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
   const [draftTitle, setDraftTitle] = useState("");
   const [draftBody, setDraftBody] = useState("");
   const [photoError, setPhotoError] = useState("");
+  const [audioNotice, setAudioNotice] = useState("");
   const [guideOpen, setGuideOpen] = useState(true);
   const [cookieConsent, setCookieConsent] = useState<CookieConsent | null>(null);
   const [consentLoaded, setConsentLoaded] = useState(false);
@@ -185,9 +186,22 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
     return GLOSSARY.filter((g) => text.includes(g.de.toLowerCase()));
   }, [letter]);
 
-  function speak(src: string) {
-    const audio = new Audio(src);
-    audio.play().catch(() => undefined);
+  function speak(phraseText: string) {
+    setAudioNotice("");
+    if (typeof window === "undefined" || typeof window.speechSynthesis === "undefined" || typeof SpeechSynthesisUtterance === "undefined") {
+      setAudioNotice(t("ui.audioUnavailable", L));
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(phraseText);
+      utterance.lang = "de-DE";
+      utterance.rate = 0.92;
+      utterance.onerror = () => setAudioNotice(t("ui.audioUnavailable", L));
+      window.speechSynthesis.speak(utterance);
+    } catch {
+      setAudioNotice(t("ui.audioUnavailable", L));
+    }
   }
 
   function addNote(image?: string) {
@@ -455,12 +469,14 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
           <p className="mb-4 text-sm text-muted">{t("ui.unverified", L)}</p>
 
           <h2 className="mb-2 text-lg font-bold">{t("ui.phrases", L)}</h2>
+          {audioNotice && <p className="mb-2 text-sm font-bold text-warn" role="status">{audioNotice}</p>}
           <ul className="grid gap-2">
             {PHRASES.map((p) => (
               <li key={p.id} className="rounded-card border border-line bg-surface px-4 py-3">
                 <p className="font-bold">{p.de}</p>
-                <p className="text-sm text-muted">{t(p.tr, L)}</p>
-                <button className="mt-2 inline-flex min-h-11 items-center gap-2 font-bold text-primary" onClick={() => speak(p.audio)}>
+                <p className="text-sm text-muted">({t(p.pron, L)})</p>
+                <p className="mt-1 text-sm text-muted">{t(p.tr, L)}</p>
+                <button className="mt-2 inline-flex min-h-11 items-center gap-2 font-bold text-primary" onClick={() => speak(p.de)}>
                   <Volume2 className="size-5" aria-hidden />
                   {t("ui.listen", L)}
                 </button>

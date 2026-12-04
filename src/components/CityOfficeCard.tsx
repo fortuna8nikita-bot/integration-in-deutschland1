@@ -8,9 +8,9 @@ function ContactBlock({ title, contact, lang }: { title: string; contact: Office
     <div className="rounded-card border border-line bg-surface px-4 py-3">
       <h3 className="font-bold">{title}</h3>
       <p className="mt-1 font-bold">{contact.name}</p>
-      <p className="text-sm">{contact.street}</p>
+      <p className="text-sm">{t("office.street", lang)}: {contact.street}</p>
       <p className="text-sm">{contact.zip} {contact.place}</p>
-      <p className="mt-2 text-sm">{t("office.hours", lang)}: {contact.hours}</p>
+      <p className="mt-2 text-sm">{t("office.hours", lang)}: {contact.hours[lang]}</p>
       <a className="mt-2 inline-flex min-h-11 items-center font-bold text-primary underline" href={`tel:${contact.phone.replace(/\s/g, "")}`}>
         {t("office.phone", lang)}: {contact.phone}
       </a>
