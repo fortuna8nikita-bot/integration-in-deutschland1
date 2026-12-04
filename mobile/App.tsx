@@ -214,7 +214,6 @@ function AppBody() {
   async function warmupCache(citySlug: string, webContent?: OfflineWebContent) {
     const selectedOffice = packedOffice(citySlug || office.slug);
     await AsyncStorage.setItem(CITY_CACHE_KEY, selectedOffice.slug);
-    await AsyncStorage.setItem(WARMUP_KEY, "1");
     setOffice(selectedOffice);
     if (webContent) {
       const snapshot: OfflineCacheSnapshot = {
@@ -228,6 +227,9 @@ function AppBody() {
       webRef.current?.injectJavaScript(buildOfflineCacheScript(snapshot));
     }
     if (!ready || !online) return;
+    const previousWarmupSlug = await AsyncStorage.getItem(WARMUP_KEY);
+    if (previousWarmupSlug === selectedOffice.slug) return;
+    await AsyncStorage.setItem(WARMUP_KEY, selectedOffice.slug);
     webRef.current?.injectJavaScript(`
       (function(){
         var urls = ${JSON.stringify([
@@ -362,7 +364,7 @@ function AppBody() {
             sharedCookiesEnabled={false}
             androidLayerType="hardware"
             allowsInlineMediaPlayback
-            mediaPlaybackRequiresUserAction={false}
+            mediaPlaybackRequiresUserAction
             onMessage={onWebMessage}
             onLoadStart={() => setLoading(true)}
             onLoad={() => {
@@ -375,6 +377,14 @@ function AppBody() {
                 setLoading(false);
               }
               console.error("WebView navigation failed.", event.nativeEvent);
+            }}
+            onHttpError={(event) => {
+              setFirstLoadFailed(true);
+              setLoading(false);
+              console.error("WebView HTTP error.", event.nativeEvent);
+            }}
+            onOpenWindow={(event) => {
+              void openInAppBrowser(event.nativeEvent.targetUrl);
             }}
             onLoadEnd={() => {
               setLoading(false);
@@ -407,6 +417,7 @@ function AppBody() {
               <Text style={styles.title} accessibilityRole="header">{copy.offlineTitle}</Text>
               <Text style={styles.text}>{copy.offlineBody}</Text>
               <Text style={styles.section}>{office.cityName}</Text>
+              {office.fallback ? <Text style={styles.bold}>Beispieldaten</Text> : null}
               <Text style={styles.bold}>{copy.office}</Text>
               <Text style={styles.text}>{office.buergeramt.name}</Text>
               <Text style={styles.text}>{copy.street}: {office.buergeramt.street}</Text>
@@ -460,7 +471,7 @@ function AppBody() {
       )}
       {browserUrl ? (
         <View style={styles.browser} accessibilityLabel={copy.browser}>
-          <View style={styles.browserBar}>
+          <View style={[styles.browserBar, { paddingTop: insets.top }]}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={copy.back}
