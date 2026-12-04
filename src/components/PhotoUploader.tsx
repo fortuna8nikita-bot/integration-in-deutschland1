@@ -95,7 +95,7 @@ async function prepareImageForOcr(file: Blob): Promise<Blob> {
 }
 
 async function createOcrWorker() {
-  const [{ createWorker }, workerModule] = await Promise.all([
+  const [{ createWorker, PSM }, workerModule] = await Promise.all([
     import("tesseract.js"),
     import("tesseract.js/dist/worker.min.js?url"),
   ]);
@@ -105,7 +105,7 @@ async function createOcrWorker() {
     gzip: true,
   });
   await worker.setParameters({
-    tessedit_pageseg_mode: "3",
+    tessedit_pageseg_mode: PSM.AUTO,
     user_defined_dpi: "300",
     preserve_interword_spaces: "1",
   });
