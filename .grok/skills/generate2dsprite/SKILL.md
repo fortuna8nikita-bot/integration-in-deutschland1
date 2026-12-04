@@ -28,7 +28,7 @@ code-drawn placeholders.
 | Item | Value |
 | --- | --- |
 | Skill dir | `.grok/skills/generate2dsprite/` |
-| Scripts | `python3 .grok/skills/generate2dsprite/scripts/<script>.py …` |
+| Scripts | `python3 scripts/<script>.py …` |
 | Image tools | `imagine_text_to_image` / `imagine_image_to_image` (path-based; see **`imagine`** skill for prompt craft) |
 | Inspect images | `read_file` on the PNG path (not Codex view_image) |
 | Generated image path | `imagine_text_to_image` returns a sandbox `file_path`; copy that path into your run dir before processing |
@@ -177,7 +177,7 @@ Map prop pack guardrail:
 If a layout guide is useful, generate one before calling built-in `imagine_text_to_image`:
 
 ```bash
-python3 .grok/skills/generate2dsprite/scripts/make_layout_guide.py \
+python3 scripts/make_layout_guide.py \
   --rows <rows> \
   --cols <cols> \
   --cell-width 384 \
@@ -214,7 +214,7 @@ Run the processor on the raw image:
 # --target is ONLY: player | npc | creature | asset
 # Map character/spell/projectile/prop/summon/fx → --target asset (or player/npc/creature).
 # --mode must be a known grid mode (idle/walk/attack/shoot/jump/…) OR pass both --rows and --cols.
-python3 .grok/skills/generate2dsprite/scripts/generate2dsprite.py process \
+python3 scripts/generate2dsprite.py process \
   --input <run-dir>/raw-sheet.png \
   --target <player|npc|creature|asset> \
   --mode <idle|walk|run|attack|shoot|jump|cast|hurt|projectile|impact|fx|player_sheet|…> \

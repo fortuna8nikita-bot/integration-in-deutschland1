@@ -31,6 +31,7 @@ import { calculateMoveInDeadline, formatDateOnly } from "@/lib/move-in-deadline"
 import { officeByCityName } from "@/data/city-offices";
 import { CityOfficeCard } from "@/components/CityOfficeCard";
 import { postNative } from "@/lib/native-bridge";
+import { LETTER_TEMPLATES } from "@/lib/letter-templates";
 
 const PhotoUploader = lazy(async () => {
   const module = await import("@/components/PhotoUploader");
@@ -47,6 +48,7 @@ function HomeRoute() {
 }
 
 const KEY = "bb-helfer-v1";
+const OFFLINE_CACHE_KEY = "bb-helfer-offline-v1";
 const CITY_KEY = "brandenburg_helfer_city";
 const GUIDE_KEY = "brandenburg_helfer_guide_dismissed";
 const LEGACY_GUIDE_KEY = "bb-helfer-guide-v1";
@@ -81,8 +83,20 @@ function load(): Saved {
   try {
     const raw = localStorage.getItem(KEY);
     const saved = raw ? JSON.parse(raw) as Partial<Saved> : {};
-    const cityName = localStorage.getItem(CITY_KEY) ?? saved.cityName ?? empty.cityName;
-    return { ...empty, ...saved, cityName };
+    const offlineRaw = localStorage.getItem(OFFLINE_CACHE_KEY);
+    const offline = offlineRaw
+      ? JSON.parse(offlineRaw) as { city?: { cityName?: string }; checklist?: Partial<Saved> }
+      : null;
+    const cached = offline?.checklist;
+    const cityName = localStorage.getItem(CITY_KEY) ?? saved.cityName ?? offline?.city?.cityName ?? empty.cityName;
+    return {
+      ...empty,
+      service: saved.service ?? cached?.service ?? empty.service,
+      checked: saved.checked ?? cached?.checked ?? empty.checked,
+      moveIn: saved.moveIn ?? cached?.moveIn ?? empty.moveIn,
+      ...saved,
+      cityName,
+    };
   } catch {
     return empty;
   }
@@ -98,6 +112,9 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
   const [kreis, setKreis] = useState("all");
   const [picking, setPicking] = useState(false);
   const [letter, setLetter] = useState("");
+  const [selectedLetterTemplate, setSelectedLetterTemplate] = useState("");
+  const [templateSubject, setTemplateSubject] = useState("");
+  const [templateBody, setTemplateBody] = useState("");
   const [draftTitle, setDraftTitle] = useState("");
   const [draftBody, setDraftBody] = useState("");
   const [photoError, setPhotoError] = useState("");
@@ -132,7 +149,7 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
     } catch {
       return;
     }
-  }, []);
+  }, [initialCityName]);
 
   useEffect(() => {
     setCookieConsent(loadConsent());
@@ -146,9 +163,41 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
     localStorage.setItem(KEY, JSON.stringify(s));
     localStorage.setItem(CITY_KEY, s.cityName);
     const selected = officeByCityName(s.cityName);
-    postNative({ type: "warmup", cityName: s.cityName, slug: selected?.slug ?? "" });
+    postNative({
+      type: "warmup",
+      cityName: s.cityName,
+      slug: selected?.slug ?? "",
+      offlineData: {
+        checklist: {
+          service: s.service,
+          checked: s.checked,
+          moveIn: s.moveIn,
+          services: SERVICES.map((service) => ({
+            id: service.id,
+            title: t(service.title, L),
+            sub: t(service.sub, L),
+            steps: service.steps.map((step) => t(step, L)),
+            docs: service.docs.map((id) => {
+              const doc = DOCS[id];
+              return {
+                id,
+                name: t(doc.name, L),
+                note: t(doc.note, L),
+                hint: t(doc.hint, L),
+              };
+            }),
+          })),
+        },
+        glossary: GLOSSARY.map((item) => ({
+          id: item.id,
+          term: item.de,
+          translation: t(item.tr, L),
+          explanation: t(item.why, L),
+        })),
+      },
+    });
     postNative({ type: "ready" });
-  }, [s, ready]);
+  }, [s, ready, L]);
 
   useEffect(() => {
     if (!ready || !due) return;
@@ -179,6 +228,13 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
 
   function patch(p: Partial<Saved>) {
     setS((prev) => ({ ...prev, ...p }));
+  }
+
+  function chooseLetterTemplate(id: string) {
+    const template = LETTER_TEMPLATES.find((item) => item.id === id);
+    setSelectedLetterTemplate(template?.id ?? "");
+    setTemplateSubject(template?.subject ?? "");
+    setTemplateBody(template?.body ?? "");
   }
 
   const hits = useMemo(() => {
@@ -489,6 +545,51 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
       {tab === "letter" && (
         <section>
           <p className="mb-3 text-muted">{t("ui.letterHelp", L)}</p>
+          <section className="mb-6 rounded-card border border-line bg-surface p-4">
+            <h2 className="mb-2 text-lg font-bold">{t("ui.emailTemplates", L)}</h2>
+            <p className="mb-3 text-sm text-muted">{t("ui.emailTemplatesHelp", L)}</p>
+            <label className="mb-3 block">
+              <span className="mb-1 block font-bold">{t("ui.chooseTemplate", L)}</span>
+              <select
+                className="min-h-11 w-full rounded-lg border border-line bg-bg px-3"
+                value={selectedLetterTemplate}
+                onChange={(event) => chooseLetterTemplate(event.target.value)}
+              >
+                <option value="">{t("ui.chooseTemplate", L)}</option>
+                {LETTER_TEMPLATES.map((template) => (
+                  <option key={template.id} value={template.id}>{t(template.labelKey, L)}</option>
+                ))}
+              </select>
+            </label>
+            {selectedLetterTemplate && (
+              <>
+                <label className="mb-3 block">
+                  <span className="mb-1 block font-bold">{t("ui.emailSubject", L)}</span>
+                  <input
+                    className="min-h-11 w-full rounded-lg border border-line bg-bg px-3"
+                    value={templateSubject}
+                    onChange={(event) => setTemplateSubject(event.target.value)}
+                  />
+                </label>
+                <label className="mb-3 block">
+                  <span className="mb-1 block font-bold">{t("ui.emailText", L)}</span>
+                  <textarea
+                    className="min-h-40 w-full rounded-card border border-line bg-bg p-3"
+                    value={templateBody}
+                    onChange={(event) => setTemplateBody(event.target.value)}
+                  />
+                </label>
+                <p className="mb-3 text-sm text-muted">{t("ui.templateNotice", L)}</p>
+                <a
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-card bg-primary font-bold text-primary-fg"
+                  href={`mailto:?subject=${encodeURIComponent(templateSubject)}&body=${encodeURIComponent(templateBody)}`}
+                >
+                  <Mail className="size-5" aria-hidden />
+                  {t("ui.openTemplateEmail", L)}
+                </a>
+              </>
+            )}
+          </section>
           <Suspense fallback={<p className="mb-3 text-sm text-muted">{t("upload.choose", L)}</p>}>
             <PhotoUploader lang={L} />
           </Suspense>

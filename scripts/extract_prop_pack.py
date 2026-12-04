@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Extract transparent props from a magenta-background sprite sheet.
 """Extract transparent map props from a solid-magenta prop-pack sheet."""
 
 from __future__ import annotations

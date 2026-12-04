@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Merge base-map art with prop placements for a QA preview.
 """Compose a flattened layered-map preview from a base image and prop placements."""
 
 from __future__ import annotations

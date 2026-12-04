@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Draw a layout guide for sprite-sheet generation.
 """Create a layout-only guide image for sprite sheet generation."""
 
 from __future__ import annotations
