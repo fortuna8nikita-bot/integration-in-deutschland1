@@ -20,6 +20,7 @@ import Constants from "expo-constants";
 import { WebView } from "react-native-webview";
 import type { WebViewMessageEvent, WebViewNavigation } from "react-native-webview";
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { buildOfflineCacheScript, type OfflineCacheSnapshot, type OfflineWebContent } from "./offline-cache";
 import { isAllowed, isInternalUrl, isStartUrl } from "./policy";
 import { packedOffice, PACKED_EMERGENCY, type PackedOffice } from "./offline-pack";
 import { shellLanguageFor, shellStrings } from "./i18n";
@@ -28,6 +29,7 @@ void SplashScreen.preventAutoHideAsync();
 
 const CITY_CACHE_KEY = "bb-helfer-city-slug";
 const WARMUP_KEY = "bb-helfer-warmup-done";
+const OFFLINE_CACHE_KEY = "bb-helfer-offline-snapshot";
 
 function configuredUrl() {
   const fromEnv = process.env.EXPO_PUBLIC_APP_URL;
@@ -58,24 +60,50 @@ function AppBody() {
   const [loading, setLoading] = useState(true);
   const [blocked, setBlocked] = useState("");
   const [online, setOnline] = useState(true);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
+  const [firstLoadFailed, setFirstLoadFailed] = useState(false);
+  const [offlineCacheRetryAttempted, setOfflineCacheRetryAttempted] = useState(false);
+  const [retryAfterProbe, setRetryAfterProbe] = useState(false);
   const [canGoBack, setCanGoBack] = useState(false);
   const [browserUrl, setBrowserUrl] = useState<string | null>(null);
   const [browserCanGoBack, setBrowserCanGoBack] = useState(false);
   const [office, setOffice] = useState<PackedOffice>(() => packedOffice("potsdam"));
+  const [offlineSnapshot, setOfflineSnapshot] = useState<OfflineCacheSnapshot | null>(null);
   const ready = isStartUrl(startUrl);
 
   useEffect(() => {
     AsyncStorage.getItem(CITY_CACHE_KEY).then((value) => {
       if (value) setOffice(packedOffice(value));
-    }).catch(() => undefined);
+    }).catch((error: unknown) => {
+      console.error("Could not restore the cached city.", error);
+    });
+    AsyncStorage.getItem(OFFLINE_CACHE_KEY).then((value) => {
+      if (!value) return;
+      try {
+        const snapshot = JSON.parse(value) as OfflineCacheSnapshot;
+        if (snapshot.version !== 1 || !snapshot.city?.slug) {
+          throw new Error("Offline snapshot has an unsupported shape.");
+        }
+        setOfflineSnapshot(snapshot);
+        setOffice(packedOffice(snapshot.city.slug));
+      } catch (error) {
+        console.error("Could not restore the offline snapshot.", error);
+      }
+    }).catch((error: unknown) => {
+      console.error("Could not read the offline snapshot.", error);
+    });
   }, []);
 
   const refreshNetwork = useCallback(async () => {
     try {
       const state = await Network.getNetworkStateAsync();
-      setOnline(Boolean(state.isConnected && state.isInternetReachable !== false));
-    } catch {
+      const connected = Boolean(state.isConnected && state.isInternetReachable !== false);
+      setOnline(connected);
+      return connected;
+    } catch (error) {
       setOnline(false);
+      console.error("Could not check network connectivity.", error);
+      return false;
     }
   }, []);
 
@@ -99,6 +127,18 @@ function AppBody() {
       void SplashScreen.hideAsync();
     }
   }, [online]);
+
+  useEffect(() => {
+    if (!retryAfterProbe) return;
+    webRef.current?.reload();
+    setRetryAfterProbe(false);
+  }, [retryAfterProbe, online]);
+
+  useEffect(() => {
+    if (online || hasLoadedOnce || !firstLoadFailed || offlineCacheRetryAttempted) return;
+    setOfflineCacheRetryAttempted(true);
+    webRef.current?.reload();
+  }, [online, hasLoadedOnce, firstLoadFailed, offlineCacheRetryAttempted]);
 
   useEffect(() => {
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -144,26 +184,48 @@ function AppBody() {
     return () => sub.remove();
   }, [ready, startUrl]);
 
-  async function warmupCache(citySlug: string) {
-    await AsyncStorage.setItem(CITY_CACHE_KEY, citySlug);
+  async function warmupCache(citySlug: string, webContent?: OfflineWebContent) {
+    const selectedOffice = packedOffice(citySlug || office.slug);
+    await AsyncStorage.setItem(CITY_CACHE_KEY, selectedOffice.slug);
     await AsyncStorage.setItem(WARMUP_KEY, "1");
-    setOffice(packedOffice(citySlug));
+    setOffice(selectedOffice);
+    if (webContent) {
+      const snapshot: OfflineCacheSnapshot = {
+        version: 1,
+        city: selectedOffice,
+        emergencyNumbers: PACKED_EMERGENCY,
+        ...webContent,
+      };
+      setOfflineSnapshot(snapshot);
+      await AsyncStorage.setItem(OFFLINE_CACHE_KEY, JSON.stringify(snapshot));
+      webRef.current?.injectJavaScript(buildOfflineCacheScript(snapshot));
+    }
     if (!ready || !online) return;
-    const origin = startUrl.replace(/\/$/, "");
     webRef.current?.injectJavaScript(`
       (function(){
         var urls = ${JSON.stringify([
           "/",
-          `/city/${citySlug}`,
+          `/city/${selectedOffice.slug}`,
           "/impressum",
           "/datenschutz",
           "/barrierefreiheit",
         ].map((path) => `${startUrl.replace(/\/$/, "")}${path}`))};
-        urls.forEach(function(u){ fetch(u, { credentials: "omit", cache: "reload" }).catch(function(){}); });
+        urls.forEach(function(u){
+          fetch(u, { credentials: "omit", cache: "reload" }).catch(function(error){
+            console.warn("Could not preload offline page:", u, error);
+          });
+        });
         true;
       })();
     `);
-    void origin;
+  }
+
+  async function retryWebView() {
+    setFirstLoadFailed(false);
+    setLoading(true);
+    setOfflineCacheRetryAttempted(true);
+    await refreshNetwork();
+    setRetryAfterProbe(true);
   }
 
   async function scheduleDeadline(isoDate: string, cityName: string) {
@@ -206,12 +268,15 @@ function AppBody() {
         slug?: string;
         cityName?: string;
         isoDate?: string;
+        offlineData?: OfflineWebContent;
       };
       if ((message.type === "openInAppBrowser" || message.type === "openExternalUrl") && typeof message.url === "string") {
         void openInAppBrowser(message.url);
       }
       if (message.type === "warmup") {
-        void warmupCache(message.slug || message.cityName || office.slug);
+        void warmupCache(message.slug || message.cityName || office.slug, message.offlineData).catch((error: unknown) => {
+          console.error("Could not save offline app data.", error);
+        });
       }
       if (message.type === "scheduleDeadline" && message.isoDate) {
         void scheduleDeadline(message.isoDate, message.cityName || office.cityName);
@@ -221,88 +286,130 @@ function AppBody() {
     }
   }
 
-  const showOffline = !online;
+  const showOffline = firstLoadFailed && !hasLoadedOnce;
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <StatusBar style="auto" backgroundColor="#0c6b52" />
-      {showOffline ? (
-        <ScrollView contentContainerStyle={styles.message} accessibilityLabel={copy.offlineTitle}>
-          <Text style={styles.title} accessibilityRole="header">{copy.offlineTitle}</Text>
-          <Text style={styles.text}>{copy.offlineBody}</Text>
-          <Text style={styles.section}>{office.cityName}</Text>
-          <Text style={styles.bold}>{copy.office}</Text>
-          <Text style={styles.text}>{office.buergeramt.name}</Text>
-          <Text style={styles.text}>{copy.street}: {office.buergeramt.street}</Text>
-          <Text style={styles.text}>{office.buergeramt.zip} {office.buergeramt.place}</Text>
-          <Text style={styles.text}>{copy.hours}: {office.buergeramt.hours}</Text>
-          <Pressable accessibilityRole="link" accessibilityLabel={`${copy.phone} ${office.buergeramt.phone}`} onPress={() => Linking.openURL(`tel:${office.buergeramt.phone.replace(/\s/g, "")}`)}>
-            <Text style={styles.link}>{copy.phone}: {office.buergeramt.phone}</Text>
-          </Pressable>
-          <Text style={[styles.bold, styles.topGap]}>{copy.advice}</Text>
-          <Text style={styles.text}>{office.mbe.name}</Text>
-          <Pressable accessibilityRole="link" accessibilityLabel={`${copy.phone} ${office.mbe.phone}`} onPress={() => Linking.openURL(`tel:${office.mbe.phone.replace(/\s/g, "")}`)}>
-            <Text style={styles.link}>{copy.phone}: {office.mbe.phone}</Text>
-          </Pressable>
-          <Text style={[styles.bold, styles.topGap]}>{copy.emergency}</Text>
-          {PACKED_EMERGENCY.map((item) => (
-            <Pressable key={item.phone} accessibilityRole="link" accessibilityLabel={`${item[lang]} ${item.phone}`} onPress={() => Linking.openURL(`tel:${item.phone}`)}>
-              <Text style={styles.link}>{item.phone} · {item[lang]}</Text>
-            </Pressable>
-          ))}
-          <Pressable accessibilityRole="button" accessibilityLabel={copy.retry} style={styles.retry} onPress={() => void refreshNetwork()}>
-            <Text style={styles.retryText}>{copy.retry}</Text>
-          </Pressable>
-        </ScrollView>
-      ) : !ready ? (
+      {!ready ? (
         <View style={styles.message} accessibilityLabel={copy.noUrlTitle}>
           <Text style={styles.title} accessibilityRole="header">{copy.noUrlTitle}</Text>
           <Text style={styles.text}>{copy.noUrlBody}</Text>
         </View>
       ) : (
-        <WebView
-          ref={webRef}
-          source={{ uri: startUrl }}
-          style={styles.web}
-          originWhitelist={["https://*", "mailto:*", "tel:*"]}
-          mixedContentMode="never"
-          javaScriptEnabled
-          domStorageEnabled
-          setSupportMultipleWindows={false}
-          allowsBackForwardNavigationGestures
-          startInLoadingState
-          cacheEnabled
-          thirdPartyCookiesEnabled={false}
-          sharedCookiesEnabled={false}
-          androidLayerType="hardware"
-          allowsInlineMediaPlayback
-          mediaPlaybackRequiresUserAction={false}
-          onMessage={onWebMessage}
-          onLoadStart={() => setLoading(true)}
-          onLoadEnd={() => {
-            setLoading(false);
-            void warmupCache(office.slug);
-          }}
-          onNavigationStateChange={(nav) => setCanGoBack(nav.canGoBack)}
-          onShouldStartLoadWithRequest={(request: WebViewNavigation) => {
-            if (isInternalUrl(request.url, startUrl)) {
-              setBlocked("");
-              return true;
-            }
-            if (isAllowed(request.url)) {
-              void openInAppBrowser(request.url);
-            } else {
-              setBlocked(request.url);
-            }
-            return false;
-          }}
-          renderLoading={() => (
-            <View style={styles.loader} accessibilityLabel={copy.loading}>
-              <ActivityIndicator size="large" color="#0c6b52" />
-              <Text style={styles.text}>{copy.loading}</Text>
-            </View>
-          )}
+        <View style={styles.webContainer}>
+          <WebView
+            ref={webRef}
+            source={{ uri: startUrl }}
+            style={styles.web}
+            originWhitelist={["https://*", "mailto:*", "tel:*"]}
+            mixedContentMode="never"
+            javaScriptEnabled
+            domStorageEnabled
+            setSupportMultipleWindows={false}
+            allowsBackForwardNavigationGestures
+            startInLoadingState
+            cacheEnabled
+            cacheMode={online ? "LOAD_DEFAULT" : "LOAD_CACHE_ELSE_NETWORK"}
+            thirdPartyCookiesEnabled={false}
+            sharedCookiesEnabled={false}
+            androidLayerType="hardware"
+            allowsInlineMediaPlayback
+            mediaPlaybackRequiresUserAction={false}
+            onMessage={onWebMessage}
+            onLoadStart={() => setLoading(true)}
+            onLoad={() => {
+              setHasLoadedOnce(true);
+              setFirstLoadFailed(false);
+            }}
+            onError={(event) => {
+              if (!hasLoadedOnce) {
+                setFirstLoadFailed(true);
+                setLoading(false);
+              }
+              console.error("WebView navigation failed.", event.nativeEvent);
+            }}
+            onLoadEnd={() => {
+              setLoading(false);
+              void warmupCache(office.slug).catch((error: unknown) => {
+                console.error("Could not warm the WebView cache.", error);
+              });
+            }}
+            onNavigationStateChange={(nav) => setCanGoBack(nav.canGoBack)}
+            onShouldStartLoadWithRequest={(request: WebViewNavigation) => {
+              if (isInternalUrl(request.url, startUrl)) {
+                setBlocked("");
+                return true;
+              }
+              if (isAllowed(request.url)) {
+                void openInAppBrowser(request.url);
+              } else {
+                setBlocked(request.url);
+              }
+              return false;
+            }}
+            renderLoading={() => (
+              <View style={styles.loader} accessibilityLabel={copy.loading}>
+                <ActivityIndicator size="large" color="#0c6b52" />
+                <Text style={styles.text}>{copy.loading}</Text>
+              </View>
+            )}
           />
+          {showOffline && (
+            <ScrollView style={styles.offlineOverlay} contentContainerStyle={styles.message} accessibilityLabel={copy.offlineTitle}>
+              <Text style={styles.title} accessibilityRole="header">{copy.offlineTitle}</Text>
+              <Text style={styles.text}>{copy.offlineBody}</Text>
+              <Text style={styles.section}>{office.cityName}</Text>
+              <Text style={styles.bold}>{copy.office}</Text>
+              <Text style={styles.text}>{office.buergeramt.name}</Text>
+              <Text style={styles.text}>{copy.street}: {office.buergeramt.street}</Text>
+              <Text style={styles.text}>{office.buergeramt.zip} {office.buergeramt.place}</Text>
+              <Text style={styles.text}>{copy.hours}: {office.buergeramt.hours}</Text>
+              <Pressable accessibilityRole="link" accessibilityLabel={`${copy.phone} ${office.buergeramt.phone}`} onPress={() => Linking.openURL(`tel:${office.buergeramt.phone.replace(/\s/g, "")}`)}>
+                <Text style={styles.link}>{copy.phone}: {office.buergeramt.phone}</Text>
+              </Pressable>
+              <Text style={[styles.bold, styles.topGap]}>{copy.advice}</Text>
+              <Text style={styles.text}>{office.mbe.name}</Text>
+              <Pressable accessibilityRole="link" accessibilityLabel={`${copy.phone} ${office.mbe.phone}`} onPress={() => Linking.openURL(`tel:${office.mbe.phone.replace(/\s/g, "")}`)}>
+                <Text style={styles.link}>{copy.phone}: {office.mbe.phone}</Text>
+              </Pressable>
+              <Text style={[styles.bold, styles.topGap]}>{copy.emergency}</Text>
+              {(offlineSnapshot?.emergencyNumbers ?? PACKED_EMERGENCY).map((item) => (
+                <Pressable key={item.phone} accessibilityRole="link" accessibilityLabel={`${item[lang]} ${item.phone}`} onPress={() => Linking.openURL(`tel:${item.phone}`)}>
+                  <Text style={styles.link}>{item.phone} · {item[lang]}</Text>
+                </Pressable>
+              ))}
+              {offlineSnapshot?.checklist.services && (
+                <>
+                  <Text style={[styles.bold, styles.topGap]}>{copy.checklist}</Text>
+                  {offlineSnapshot.checklist.services
+                    .filter((service) => !offlineSnapshot.checklist.service || service.id === offlineSnapshot.checklist.service)
+                    .map((service) => (
+                      <View key={service.id} style={styles.offlineService}>
+                        <Text style={styles.bold}>{service.title}</Text>
+                        {service.docs.map((doc) => {
+                          const checked = Boolean(offlineSnapshot.checklist.checked[`${service.id}:${doc.id}`]);
+                          return (
+                            <Text key={doc.id} style={styles.text}>
+                              {checked ? "[x]" : "[ ]"} {doc.name}
+                            </Text>
+                          );
+                        })}
+                        {service.steps.map((step, index) => (
+                          <Text key={`${service.id}-step-${index}`} style={styles.text}>
+                            {index + 1}. {step}
+                          </Text>
+                        ))}
+                      </View>
+                    ))}
+                </>
+              )}
+              <Pressable accessibilityRole="button" accessibilityLabel={copy.retry} style={styles.retry} onPress={() => void retryWebView()}>
+                <Text style={styles.retryText}>{copy.retry}</Text>
+              </Pressable>
+            </ScrollView>
+          )}
+        </View>
       )}
       {browserUrl ? (
         <View style={styles.browser} accessibilityLabel={copy.browser}>
@@ -368,7 +475,10 @@ export default function App() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#0c6b52" },
+  webContainer: { flex: 1 },
   web: { flex: 1, backgroundColor: "#fffdf8" },
+  offlineOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "#f3efe6", zIndex: 10 },
+  offlineService: { marginTop: 12, gap: 4 },
   loader: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", backgroundColor: "#0c6b52", gap: 12 },
   bar: { position: "absolute", alignSelf: "center" },
   message: { flexGrow: 1, justifyContent: "flex-start", padding: 24, backgroundColor: "#f3efe6" },

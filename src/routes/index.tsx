@@ -47,6 +47,7 @@ function HomeRoute() {
 }
 
 const KEY = "bb-helfer-v1";
+const OFFLINE_CACHE_KEY = "bb-helfer-offline-v1";
 const CITY_KEY = "brandenburg_helfer_city";
 const GUIDE_KEY = "brandenburg_helfer_guide_dismissed";
 const LEGACY_GUIDE_KEY = "bb-helfer-guide-v1";
@@ -81,8 +82,20 @@ function load(): Saved {
   try {
     const raw = localStorage.getItem(KEY);
     const saved = raw ? JSON.parse(raw) as Partial<Saved> : {};
-    const cityName = localStorage.getItem(CITY_KEY) ?? saved.cityName ?? empty.cityName;
-    return { ...empty, ...saved, cityName };
+    const offlineRaw = localStorage.getItem(OFFLINE_CACHE_KEY);
+    const offline = offlineRaw
+      ? JSON.parse(offlineRaw) as { city?: { cityName?: string }; checklist?: Partial<Saved> }
+      : null;
+    const cached = offline?.checklist;
+    const cityName = localStorage.getItem(CITY_KEY) ?? saved.cityName ?? offline?.city?.cityName ?? empty.cityName;
+    return {
+      ...empty,
+      service: saved.service ?? cached?.service ?? empty.service,
+      checked: saved.checked ?? cached?.checked ?? empty.checked,
+      moveIn: saved.moveIn ?? cached?.moveIn ?? empty.moveIn,
+      ...saved,
+      cityName,
+    };
   } catch {
     return empty;
   }
@@ -132,7 +145,7 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
     } catch {
       return;
     }
-  }, []);
+  }, [initialCityName]);
 
   useEffect(() => {
     setCookieConsent(loadConsent());
@@ -146,9 +159,41 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
     localStorage.setItem(KEY, JSON.stringify(s));
     localStorage.setItem(CITY_KEY, s.cityName);
     const selected = officeByCityName(s.cityName);
-    postNative({ type: "warmup", cityName: s.cityName, slug: selected?.slug ?? "" });
+    postNative({
+      type: "warmup",
+      cityName: s.cityName,
+      slug: selected?.slug ?? "",
+      offlineData: {
+        checklist: {
+          service: s.service,
+          checked: s.checked,
+          moveIn: s.moveIn,
+          services: SERVICES.map((service) => ({
+            id: service.id,
+            title: t(service.title, L),
+            sub: t(service.sub, L),
+            steps: service.steps.map((step) => t(step, L)),
+            docs: service.docs.map((id) => {
+              const doc = DOCS[id];
+              return {
+                id,
+                name: t(doc.name, L),
+                note: t(doc.note, L),
+                hint: t(doc.hint, L),
+              };
+            }),
+          })),
+        },
+        glossary: GLOSSARY.map((item) => ({
+          id: item.id,
+          term: item.de,
+          translation: t(item.tr, L),
+          explanation: t(item.why, L),
+        })),
+      },
+    });
     postNative({ type: "ready" });
-  }, [s, ready]);
+  }, [s, ready, L]);
 
   useEffect(() => {
     if (!ready || !due) return;

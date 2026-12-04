@@ -21,7 +21,7 @@ test("German shell copy uses the requested exact labels", () => {
 
 test("mobile shell has no Cyrillic strings", () => {
   const dir = dirname(fileURLToPath(import.meta.url));
-  const files = ["App.tsx", "i18n.ts", "PUBLISH.txt", "offline-pack.ts"];
+  const files = ["App.tsx", "i18n.ts", "offline-cache.ts", "PUBLISH.txt", "offline-pack.ts"];
   for (const file of files) {
     const text = readFileSync(join(dir, file), "utf8");
     assert.equal(/\p{Script=Cyrillic}/u.test(text), false, file);
