@@ -22,7 +22,7 @@ import type { WebViewMessageEvent, WebViewNavigation } from "react-native-webvie
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { buildOfflineCacheScript, type OfflineCacheSnapshot, type OfflineWebContent } from "./offline-cache";
 import { isAllowed, isInternalUrl, isStartUrl } from "./policy";
-import { packedOffice, PACKED_EMERGENCY, type PackedOffice } from "./offline-pack";
+import { packedOffice, PACKED_EMERGENCY, PACKED_OFFICES, type PackedOffice } from "./offline-pack";
 import { shellLanguageFor, shellStrings } from "./i18n";
 
 void SplashScreen.preventAutoHideAsync();
@@ -30,6 +30,7 @@ void SplashScreen.preventAutoHideAsync();
 const CITY_CACHE_KEY = "bb-helfer-city-slug";
 const WARMUP_KEY = "bb-helfer-warmup-done";
 const OFFLINE_CACHE_KEY = "bb-helfer-offline-snapshot";
+const DEADLINE_NOTIFICATION_MAP_KEY = "bb-helfer-deadline-notification-map";
 
 function configuredUrl() {
   const fromEnv = process.env.EXPO_PUBLIC_APP_URL;
@@ -116,10 +117,30 @@ function AppBody() {
   }, [refreshNetwork]);
 
   useEffect(() => {
+    const sub = Notifications.addNotificationResponseReceivedListener((response) => {
+      const data = response.notification.request.content.data as {
+        citySlug?: string;
+        taskId?: string;
+      };
+      if (!ready) return;
+      const citySlug = data.citySlug;
+      const target = citySlug
+        ? `${startUrl.replace(/\/$/, "")}/city/${citySlug}`
+        : `${startUrl.replace(/\/$/, "")}/`;
+      webRef.current?.injectJavaScript(`window.location.href = ${JSON.stringify(target)}; true;`);
+    });
+    return () => sub.remove();
+  }, [ready, startUrl]);
+
+  useEffect(() => {
+    if (!ready) {
+      void SplashScreen.hideAsync();
+      return;
+    }
     if (!loading) {
       void SplashScreen.hideAsync();
     }
-  }, [loading]);
+  }, [loading, ready]);
 
   useEffect(() => {
     if (!online) {
@@ -165,13 +186,19 @@ function AppBody() {
       if (!url || !ready) return;
       try {
         const parsed = new URL(url);
-        const slug = parsed.pathname.split("/").filter(Boolean).pop()
-          || parsed.host.split(".").shift();
-        if (slug && slug !== "city") {
-          setOffice(packedOffice(slug));
-          await AsyncStorage.setItem(CITY_CACHE_KEY, slug);
+        const segments = parsed.pathname.split("/").filter(Boolean);
+        const cityIndex = segments.indexOf("city");
+        let target = `${startUrl.replace(/\/$/, "")}${parsed.pathname}`;
+        if (cityIndex >= 0) {
+          const slug = segments[cityIndex + 1];
+          const officeMatch = PACKED_OFFICES.find((item) => item.slug === slug);
+          if (officeMatch) {
+            setOffice(officeMatch);
+            await AsyncStorage.setItem(CITY_CACHE_KEY, officeMatch.slug);
+          } else {
+            target = startUrl;
+          }
         }
-        const target = slug && slug !== "city" ? `${startUrl.replace(/\/$/, "")}/city/${slug}` : startUrl;
         webRef.current?.injectJavaScript(`window.location.href = ${JSON.stringify(target)}; true;`);
       } catch {
         return;
@@ -228,23 +255,36 @@ function AppBody() {
     setRetryAfterProbe(true);
   }
 
-  async function scheduleDeadline(isoDate: string, cityName: string) {
+  async function scheduleDeadline(
+    isoDate: string,
+    taskId: string,
+    taskLabel: string,
+    cityName: string,
+  ) {
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
     if (!match) return;
     const when = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 9, 0, 0);
     if (when.getTime() <= Date.now()) return;
     const permission = await Notifications.requestPermissionsAsync();
     if (!permission.granted) return;
-    await Notifications.cancelAllScheduledNotificationsAsync();
-    await Notifications.scheduleNotificationAsync({
+    const rawMap = await AsyncStorage.getItem(DEADLINE_NOTIFICATION_MAP_KEY);
+    const map = rawMap ? JSON.parse(rawMap) as Record<string, string> : {};
+    const previousId = map[taskId];
+    if (previousId) {
+      await Notifications.cancelScheduledNotificationAsync(previousId);
+    }
+    const notificationId = await Notifications.scheduleNotificationAsync({
       content: {
-        title: lang === "de" ? "Anmeldefrist" : "Registration deadline",
+        title: taskLabel,
         body: lang === "de"
           ? `Frist in ${cityName}: ${isoDate}`
           : `Deadline in ${cityName}: ${isoDate}`,
+        data: { taskId, citySlug: office.slug },
       },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: when },
     });
+    map[taskId] = notificationId;
+    await AsyncStorage.setItem(DEADLINE_NOTIFICATION_MAP_KEY, JSON.stringify(map));
   }
 
   /** Drittseiten nur https, direkt im System-WebView, ohne Custom Tabs und ohne /api/embed. */
@@ -268,6 +308,8 @@ function AppBody() {
         slug?: string;
         cityName?: string;
         isoDate?: string;
+        taskId?: string;
+        taskLabel?: string;
         offlineData?: OfflineWebContent;
       };
       if ((message.type === "openInAppBrowser" || message.type === "openExternalUrl") && typeof message.url === "string") {
@@ -279,7 +321,12 @@ function AppBody() {
         });
       }
       if (message.type === "scheduleDeadline" && message.isoDate) {
-        void scheduleDeadline(message.isoDate, message.cityName || office.cityName);
+        void scheduleDeadline(
+          message.isoDate,
+          message.taskId || "anmeldung",
+          message.taskLabel || (lang === "de" ? "Anmeldefrist" : "Registration deadline"),
+          message.cityName || office.cityName,
+        );
       }
     } catch {
       setBlocked("invalid-message");
