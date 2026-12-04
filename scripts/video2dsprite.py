@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Convert generated video clips into cleaned 2D sprite sheets.
 """Postprocess Grok imagine_image_to_video clips into dense 2D sprites.
 
 Pipeline steps (deterministic only — no creative generation):

@@ -130,7 +130,7 @@ For layered maps with generated props, prefer this in-world reference mockup pip
 Use the extract script after generating a solid-magenta prop sheet (built-in magenta cleanup is enough for most sheets):
 
 ```bash
-python3 .grok/skills/generate2dmap/scripts/extract_prop_pack.py \
+python3 scripts/extract_prop_pack.py \
   --input assets/props/raw/<name>-sheet.png \
   --rows 3 --cols 3 \
   --labels <comma-separated-labels> \
@@ -142,7 +142,7 @@ python3 .grok/skills/generate2dmap/scripts/extract_prop_pack.py \
 Compose a QA preview:
 
 ```bash
-python3 .grok/skills/generate2dmap/scripts/compose_layered_preview.py \
+python3 scripts/compose_layered_preview.py \
   --base assets/map/<name>-base.png \
   --placements data/<name>-props.json \
   --output assets/map/<name>-layered-preview.png

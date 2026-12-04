@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Generate prompts and postprocess generated sprite sheets.
 """Build sprite prompts and postprocess generated sprite sheets locally."""
 
 from __future__ import annotations

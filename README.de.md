@@ -13,6 +13,16 @@ Lizenz: **EUPL-1.2** (siehe `LICENSE`). Die Oberfläche ist Deutsch, Englisch, R
 - Barrierefreiheit: Selbstbewertung, **keine unabhängige BITV-Prüfung**. Kontrast-CI prüft **Theme-Tokens**, nicht Hover/Focus/Disabled.
 - Quellcode dieses Repositories: [integration-in-deutschland1](https://github.com/fortuna8nikita-bot/integration-in-deutschland1). Ein zweites Repository `integration-in-deutschland` ist kein Spiegel dieses Stands.
 
+## Lokale Installation
+
+1. Installieren Sie Node.js 22.
+2. Entpacken Sie das Archiv in einen leeren Ordner.
+3. Führen Sie in diesem Ordner `npm install` aus.
+4. Starten Sie die Anwendung mit `npm run dev`.
+5. Öffnen Sie im Browser die von der Anwendung angezeigte Adresse (Port 8080).
+
+`node_modules` ist absichtlich nicht im Archiv enthalten; `npm install` lädt die Abhängigkeiten herunter.
+
 ## Trägeraufgaben, die Code nicht erledigt
 
 1. Juristische Person (oder bewusste Entscheidung: nur natürliche Person).
