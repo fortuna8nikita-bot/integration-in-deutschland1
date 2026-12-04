@@ -16,7 +16,7 @@ export type NativeOfflineData = {
 
 type NativeMessage =
   | { type: "warmup"; cityName: string; slug: string; offlineData: NativeOfflineData }
-  | { type: "scheduleDeadline"; isoDate: string; cityName: string }
+  | { type: "scheduleDeadline"; isoDate: string; cityName: string; taskId?: string; taskLabel?: string }
   | { type: "ready" };
 
 export function postNative(message: NativeMessage) {
