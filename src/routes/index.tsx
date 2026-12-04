@@ -104,6 +104,7 @@ function load(): Saved {
 
 export function HomePage({ initialCityName }: { initialCityName?: string } = {}) {
   const [ready, setReady] = useState(false);
+  const [nativeShell, setNativeShell] = useState(false);
   const [s, setS] = useState<Saved>(() => (
     initialCityName ? { ...empty, cityName: initialCityName } : empty
   ));
@@ -139,6 +140,11 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
       return;
     }
   }
+
+  useEffect(() => {
+    const native = Boolean((window as Window & { ReactNativeWebView?: unknown }).ReactNativeWebView);
+    setNativeShell(native);
+  }, []);
 
   useEffect(() => {
     const loaded = load();
@@ -201,8 +207,11 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
 
   useEffect(() => {
     if (!ready || !due) return;
-    postNative({ type: "scheduleDeadline", isoDate: due.date, cityName: s.cityName });
-  }, [ready, due, s.cityName]);
+    const taskId = s.service ? `deadline-${s.service}` : "deadline-anmeldung";
+    const selectedService = s.service ? SERVICES.find((service) => service.id === s.service) : null;
+    const taskLabel = selectedService ? t(selectedService.title, L) : t("ui.services", L);
+    postNative({ type: "scheduleDeadline", isoDate: due.date, cityName: s.cityName, taskId, taskLabel });
+  }, [ready, due, s.cityName, s.service, L]);
 
   useEffect(() => {
     if (!ready) return;
@@ -341,7 +350,9 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
   }
 
   return (
-    <div className="mx-auto min-h-screen max-w-xl px-4 pb-28 pt-6">
+    <div className={nativeShell
+      ? "native-shell mx-auto min-h-screen max-w-xl px-4 pb-28 pt-6"
+      : "web-shell mx-auto min-h-screen max-w-6xl px-4 pb-16 pt-6 md:px-8"}>
       <a className="skip-link" href="#main">{t("ui.skip", L)}</a>
       <header className="mb-5 flex items-start justify-between gap-3">
         <div>
@@ -379,6 +390,10 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
           </label>
         </div>
       </header>
+
+      {!nativeShell && (
+        <BottomNav active={tab} onSelect={setTab} lang={L} placement="top" />
+      )}
 
       <main id="main" tabIndex={-1}>
       {tab === "home" && guideOpen && (
@@ -797,7 +812,9 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
       {legalPage === "a11y" && <Barrierefreiheit lang={L} onClose={() => setLegalPage(null)} />}
       <WebView />
 
-      <BottomNav active={tab} onSelect={setTab} lang={L} />
+      {nativeShell && (
+        <BottomNav active={tab} onSelect={setTab} lang={L} />
+      )}
     </div>
   );
 }
