@@ -107,6 +107,6 @@ Der vollständige Lizenztext steht in [`LICENSE`](LICENSE). Offizielle Sprachfas
 Dieses Repository: <https://github.com/fortuna8nikita-bot/integration-in-deutschland1>
 
 Sicherheitshinweise: `/.well-known/security.txt`  
-Kontakt: fortuna8nikita@gmail.com
+Kontakt: kontakt@brandenburg-helfer.de <!-- TODO: final domain address -->
 
 Hinweise und Fehler bitte als GitHub-Issue.

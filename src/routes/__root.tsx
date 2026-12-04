@@ -21,6 +21,12 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+      { rel: "alternate", hrefLang: "de", href: "/de/" },
+      { rel: "alternate", hrefLang: "en", href: "/en/" },
+      { rel: "alternate", hrefLang: "ru", href: "/ru/" },
+      { rel: "alternate", hrefLang: "uk", href: "/uk/" },
+      { rel: "alternate", hrefLang: "ar", href: "/ar/" },
+      { rel: "alternate", hrefLang: "x-default", href: "/de/" },
       {
         rel: "preload",
         as: "font",

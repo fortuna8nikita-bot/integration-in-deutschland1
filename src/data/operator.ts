@@ -11,7 +11,8 @@ export const OPERATOR = {
   street: "Straße und Hausnummer folgen — nicht erfunden",
   zip: "PLZ folgt",
   city: "Ort folgt",
-  email: "fortuna8nikita@gmail.com",
+  // TODO: Replace with the final domain address before production release.
+  email: "kontakt@brandenburg-helfer.de",
   legalEntity: false,
   duns: null,
   impressumReady: false,
