@@ -1,5 +1,5 @@
+import { useEffect } from "react";
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
-import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { useRouterState } from "@tanstack/react-router";
@@ -51,6 +51,13 @@ function RootDocument() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const stored = useLangStore((state) => state.lang);
   const lang = langFromPathname(pathname) ?? stored;
+  useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      void navigator.serviceWorker.register("/sw.js").catch((error) => {
+        console.error("Could not register the offline service worker.", error);
+      });
+    }
+  }, []);
   return (
     <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
       <head>
@@ -59,11 +66,9 @@ function RootDocument() {
       </head>
       <body>
         <PreviewHostBridge />
-        <AuthProvider>
-          <LanguageProvider>
-            <Outlet />
-          </LanguageProvider>
-        </AuthProvider>
+        <LanguageProvider>
+          <Outlet />
+        </LanguageProvider>
         <Scripts />
       </body>
     </html>
