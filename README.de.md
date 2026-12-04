@@ -23,6 +23,10 @@ Lizenz: **EUPL-1.2** (siehe `LICENSE`). Die Oberfläche ist Deutsch, Englisch, R
 
 `node_modules` ist absichtlich nicht im Archiv enthalten; `npm install` lädt die Abhängigkeiten herunter.
 
+## Signatur der mobilen App
+
+Die Signaturgeheimnisse für Android- und iOS-Releases werden in GitHub Actions aus GitHub Secrets bezogen. `upload.keystore`, `keystore.properties` und `credentials.json` bleiben lokal und dürfen nicht ins Repository eingecheckt werden; diese Dateien sind in `.gitignore` ausgeschlossen.
+
 ## Trägeraufgaben, die Code nicht erledigt
 
 1. Juristische Person (oder bewusste Entscheidung: nur natürliche Person).

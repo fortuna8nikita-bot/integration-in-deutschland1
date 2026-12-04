@@ -14,6 +14,7 @@
     "android": {
       "package": "de.brandenburghelfer.app",
       "versionCode": 1,
+      "usesCleartextTraffic": false,
       "permissions": ["INTERNET", "CAMERA", "POST_NOTIFICATIONS"],
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
