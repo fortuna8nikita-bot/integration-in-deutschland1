@@ -8,11 +8,12 @@ export const OPERATOR = {
   /** Öffentlicher Status — nicht „GmbH in Gründung“ ohne Register. */
   status: "Keine juristische Person, kein D-U-N-S. Pilot einer natürlichen Person",
   name: "Nikita Fortuna",
-  street: "Straße und Hausnummer folgen — nicht erfunden",
-  zip: "PLZ folgt",
-  city: "Ort folgt",
-  // TODO: Replace with the final domain address before production release.
+  street: "ladungsfähige Anschrift noch nicht hinterlegt",
+  zip: "",
+  city: "",
   email: "kontakt@brandenburg-helfer.de",
+  domain: "brandenburg-helfer.de",
+  domainStatus: "DNS- und HTTPS-Prüfung am 2026-12-04: Domain nicht auflösbar",
   legalEntity: false,
   duns: null,
   impressumReady: false,
@@ -29,6 +30,8 @@ export function operatorImpressumBlock(): string {
     OPERATOR.street,
     `${OPERATOR.zip} ${OPERATOR.city}`,
     `E-Mail: ${OPERATOR.email}`,
+    `Domain: ${OPERATOR.domain}`,
+    `Domainstatus: ${OPERATOR.domainStatus}`,
     "Dieses Impressum ist ein Entwurf. TMG/DDG-fertig erst nach ladungsfähiger Anschrift und — falls gewünscht — nach Eintragung einer juristischen Person.",
   ].join("\n");
 }

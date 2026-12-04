@@ -19,3 +19,4 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: node scripts/check-i18n.mjs
+      - run: npm run build
