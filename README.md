@@ -55,7 +55,7 @@ Der Prototyp setzt keine Analyse- oder Marketing-Tracker. HTTP-Cookies für Trac
 
 Erkannter Dokumenttext wird nur nach ausdrücklicher Einwilligung an MyMemory (`api.mymemory.translated.net`) gesendet. Die Einwilligung kann abgelehnt oder widerrufen werden.
 
-Schriften werden derzeit von Google Fonts geladen (Drittland). Vor DE-Hosting/C5 sind die Dateien lokal auszuliefern.
+Schriften werden lokal ausgeliefert.
 
 Vor einem produktiven Betrieb müssen Verantwortliche Stelle, vollständige Datenschutzerklärung und Hosting-AVV nach DSGVO nachgezogen werden.
 

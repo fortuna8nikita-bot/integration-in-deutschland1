@@ -13,7 +13,7 @@ Brandenburg Helfer ist ein Pilot für Anmeldung, Ummeldung und Behördengänge i
 
 Die App zeigt für zehn Städte Bürgeramt-Adresse, Sprechzeiten, Terminlink und eine Migrationsberatungsstelle mit Telefon. Checkliste, Notizen und hochgeladene Schreiben bleiben auf dem Gerät. Ohne Netz bleiben Stadtangaben und Notrufe (110, 112, 116117) aus dem Zwischenspeicher lesbar.
 
-Übersetzung von Brieftext läuft nur nach Einwilligung über MyMemory und braucht Internet. Schriftart kann über jsDelivr/Google Fonts geladen werden, wenn eine Verbindung besteht.
+Übersetzung von Brieftext läuft nur nach Einwilligung über MyMemory und braucht Internet. Schriften werden lokal von der App bereitgestellt.
 
 Sprachen der Oberfläche: Deutsch, Englisch, Russisch, Ukrainisch, Arabisch.
 
@@ -23,7 +23,7 @@ Brandenburg Helfer is a pilot for registration, re-registration and authority vi
 
 For ten cities it shows the Bürgeramt address, hours, an appointment link and a migration counselling office with a phone number. Checklists, notes and uploaded letters stay on the device. Offline, cached city facts and emergency numbers (110, 112, 116117) remain available.
 
-Letter translation runs only after consent via MyMemory and needs the internet. Fonts may load from jsDelivr/Google Fonts when online.
+Letter translation runs only after consent via MyMemory and needs the internet. Fonts are served locally by the app.
 
 UI languages: German, English, Russian, Ukrainian, Arabic.
 
@@ -35,7 +35,7 @@ Brandenburg, Anmeldung, Ummeldung, Bürgeramt, Termin, Migration, Integration, B
 
 - Local storage: language, city, checklist, notes, documents (on device, not sold)
 - Optional: MyMemory (api.mymemory.translated.net) — extracted letter text after consent
-- Optional: jsDelivr / Google Fonts for typefaces when online
+- Fonts: served by the app from its own origin
 - No analytics SDK, no advertising ID
 - Camera: letter scan, stays on device unless translation is consented
 - Notifications: local deadline reminders only
