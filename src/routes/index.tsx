@@ -31,6 +31,7 @@ import { calculateMoveInDeadline, formatDateOnly } from "@/lib/move-in-deadline"
 import { officeByCityName } from "@/data/city-offices";
 import { CityOfficeCard } from "@/components/CityOfficeCard";
 import { postNative } from "@/lib/native-bridge";
+import { LETTER_TEMPLATES } from "@/lib/letter-templates";
 
 const PhotoUploader = lazy(async () => {
   const module = await import("@/components/PhotoUploader");
@@ -111,6 +112,9 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
   const [kreis, setKreis] = useState("all");
   const [picking, setPicking] = useState(false);
   const [letter, setLetter] = useState("");
+  const [selectedLetterTemplate, setSelectedLetterTemplate] = useState("");
+  const [templateSubject, setTemplateSubject] = useState("");
+  const [templateBody, setTemplateBody] = useState("");
   const [draftTitle, setDraftTitle] = useState("");
   const [draftBody, setDraftBody] = useState("");
   const [photoError, setPhotoError] = useState("");
@@ -224,6 +228,13 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
 
   function patch(p: Partial<Saved>) {
     setS((prev) => ({ ...prev, ...p }));
+  }
+
+  function chooseLetterTemplate(id: string) {
+    const template = LETTER_TEMPLATES.find((item) => item.id === id);
+    setSelectedLetterTemplate(template?.id ?? "");
+    setTemplateSubject(template?.subject ?? "");
+    setTemplateBody(template?.body ?? "");
   }
 
   const hits = useMemo(() => {
@@ -534,6 +545,51 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
       {tab === "letter" && (
         <section>
           <p className="mb-3 text-muted">{t("ui.letterHelp", L)}</p>
+          <section className="mb-6 rounded-card border border-line bg-surface p-4">
+            <h2 className="mb-2 text-lg font-bold">{t("ui.emailTemplates", L)}</h2>
+            <p className="mb-3 text-sm text-muted">{t("ui.emailTemplatesHelp", L)}</p>
+            <label className="mb-3 block">
+              <span className="mb-1 block font-bold">{t("ui.chooseTemplate", L)}</span>
+              <select
+                className="min-h-11 w-full rounded-lg border border-line bg-bg px-3"
+                value={selectedLetterTemplate}
+                onChange={(event) => chooseLetterTemplate(event.target.value)}
+              >
+                <option value="">{t("ui.chooseTemplate", L)}</option>
+                {LETTER_TEMPLATES.map((template) => (
+                  <option key={template.id} value={template.id}>{t(template.labelKey, L)}</option>
+                ))}
+              </select>
+            </label>
+            {selectedLetterTemplate && (
+              <>
+                <label className="mb-3 block">
+                  <span className="mb-1 block font-bold">{t("ui.emailSubject", L)}</span>
+                  <input
+                    className="min-h-11 w-full rounded-lg border border-line bg-bg px-3"
+                    value={templateSubject}
+                    onChange={(event) => setTemplateSubject(event.target.value)}
+                  />
+                </label>
+                <label className="mb-3 block">
+                  <span className="mb-1 block font-bold">{t("ui.emailText", L)}</span>
+                  <textarea
+                    className="min-h-40 w-full rounded-card border border-line bg-bg p-3"
+                    value={templateBody}
+                    onChange={(event) => setTemplateBody(event.target.value)}
+                  />
+                </label>
+                <p className="mb-3 text-sm text-muted">{t("ui.templateNotice", L)}</p>
+                <a
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-card bg-primary font-bold text-primary-fg"
+                  href={`mailto:?subject=${encodeURIComponent(templateSubject)}&body=${encodeURIComponent(templateBody)}`}
+                >
+                  <Mail className="size-5" aria-hidden />
+                  {t("ui.openTemplateEmail", L)}
+                </a>
+              </>
+            )}
+          </section>
           <Suspense fallback={<p className="mb-3 text-sm text-muted">{t("upload.choose", L)}</p>}>
             <PhotoUploader lang={L} />
           </Suspense>
