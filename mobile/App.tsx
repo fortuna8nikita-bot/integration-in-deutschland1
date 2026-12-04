@@ -22,7 +22,7 @@ import type { WebViewMessageEvent, WebViewNavigation } from "react-native-webvie
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { isAllowed, isInternalUrl, isStartUrl } from "./policy";
 import { packedOffice, PACKED_EMERGENCY, type PackedOffice } from "./offline-pack";
-import { shellStrings, type ShellLang } from "./strings";
+import { shellLanguageFor, shellStrings } from "./i18n";
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -36,11 +36,6 @@ function configuredUrl() {
   return raw.trim();
 }
 
-function deviceLang(): ShellLang {
-  const code = Localization.getLocales()[0]?.languageCode?.toLowerCase();
-  return code === "de" ? "de" : "en";
-}
-
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowBanner: true,
@@ -52,7 +47,10 @@ Notifications.setNotificationHandler({
 
 function AppBody() {
   const startUrl = useMemo(() => configuredUrl(), []);
-  const lang = useMemo(() => deviceLang(), []);
+  const lang = useMemo(() => {
+    const locale = Localization.getLocales()[0];
+    return shellLanguageFor(locale?.languageCode || locale?.languageTag);
+  }, []);
   const copy = shellStrings(lang);
   const insets = useSafeAreaInsets();
   const webRef = useRef<WebView>(null);
