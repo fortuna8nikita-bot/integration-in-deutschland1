@@ -1407,11 +1407,11 @@ export const DICT: Record<string, L5> = {
     ar: "لا يحظر القانون الألماني WebView. تُفتح الصفحات الخارجية فقط بعد إجراء منك وعبر https فقط. في التطبيق الأصلي يحمّل WebView الصفحة مباشرة. في نموذج الويب يُطلب العنوان عبر /api/embed. لا تُدرج أدوات تتبع. لا تُحفظ ملفات تعريف الارتباط للموقع الخارجي. قد يظهر العنوان في سجلات الخادم. محتوى الطرف الثالث خارج بيان BITV لهذا النموذج.",
   },
   "legal.privacy.thirdparty": {
-    de: "OCR und PDF-Textextraktion laufen im Browser; OCR-Sprachdaten werden bei Bedarf von jsDelivr geladen. Nur wenn Sie ausdrücklich „Übersetzen“ wählen, wird der erkannte Text an MyMemory (api.mymemory.translated.net) gesendet. Mit MyMemory gibt es keinen Auftragsverarbeitungsvertrag (AVV). Die Übersetzung ist daher nur Pilot mit Einwilligung und muss vor Regelbetrieb abgeschaltet oder ersetzt werden. Senden Sie keine Daten, die Sie einem fremden Dienst nicht anvertrauen wollen. Keine Analyse- oder Werbe-Tracker.",
-    en: "OCR and PDF reading run in your browser; OCR language files may load from jsDelivr. Extracted text goes to MyMemory only when you click Translate. There is no data-processing contract (AVV/DPA) with MyMemory, so translation is a pilot with consent only and must be turned off or replaced before production. Do not send anything you would not share with an outside service. No analytics or ad trackers.",
-    ru: "Чтение фото (OCR) и PDF работает прямо в браузере; языковые файлы могут грузиться с jsDelivr. Текст уходит в MyMemory только если вы сами нажмёте «Перевести». С MyMemory нет договора о защите данных — AVV (АВВ), поэтому перевод работает только как тест по вашему согласию. Трекеров слежки и рекламы нет.",
-    uk: "Читання фото (OCR) і PDF працює прямо в браузері; мовні файли можуть завантажуватися з jsDelivr. Текст іде в MyMemory лише коли ви самі натиснете «Перекласти». З MyMemory немає договору про захист даних — AVV (АВВ), тому переклад працює лише як тест за вашою згодою. Трекерів стеження й реклами немає.",
-    ar: "قراءة الصور (OCR) وPDF تعمل في المتصفح وقد تُحمَّل ملفات اللغة من jsDelivr. لا يُرسل النص إلى MyMemory إلا إذا اخترت الترجمة بنفسك. لا يوجد عقد حماية بيانات (AVV) مع MyMemory، لذا فالترجمة تجريبية بموافقتك فقط. لا توجد أدوات تتبع أو إعلانات.",
+    de: "OCR und PDF-Textextraktion laufen im Browser. Die Sprachdaten für Deutsch und Englisch werden vom eigenen Server ausgeliefert, nicht von jsDelivr oder einer Dritt-CDN. Übersetzung an MyMemory ist aus dem Hauptablauf entfernt. Externe Übersetzungsdienste bleiben bis zu einem AVV-fähigen Anbieter deaktiviert.",
+    en: "OCR and PDF reading run in your browser. German and English language data is served by this app, not by jsDelivr or another third-party CDN. MyMemory translation has been removed from the main flow. External translation services remain disabled until replaced by a provider with a DPA/AVV.",
+    ru: "OCR и чтение PDF выполняются в браузере. Языковые данные загружаются с этого сервера, а не с jsDelivr или стороннего CDN. Перевод через MyMemory удалён из основного сценария. Внешние сервисы остаются отключены до провайдера с договором обработки данных.",
+    uk: "OCR i chytannia PDF vykonuutsia u brauzeri. Movni dani zavantazhuuitsia z tsoho servera, a ne z jsDelivr chy storonnoho CDN. Pereklad cherez MyMemory vydaleno z osnovnoho stsenariiu. Zovnishni sluzhby zalyshayutsia vymknutymy do providera z dohovorom obrobky danykh.",
+    ar: "يعمل OCR واستخراج PDF في المتصفح. تُحمل بيانات اللغة من هذا التطبيق نفسه، وليس من jsDelivr أو CDN خارجي. تمت إزالة ترجمة MyMemory من السيناريو الرئيسي. ستبقى خدمات الترجمة الخارجية معطلة حتى الاعتماد على مزود لديه اتفاق معالجة بيانات.",
   },
   "legal.terms.service": {
     de: "Der Prototyp gibt einfache Hinweise, Checklisten, lokale Notizen und eine erste Orientierung für Ämter in Brandenburg.",
@@ -1539,6 +1539,13 @@ export const DICT: Record<string, L5> = {
     ru: "Язык",
     uk: "Мова",
     ar: "اللغة",
+  },
+  "ui.print": {
+    de: "Drucken",
+    en: "Print",
+    ru: "Печать",
+    uk: "Друк",
+    ar: "طباعة",
   },
   "legal.a11y.title": {
     de: "Erklärung zur Barrierefreiheit",

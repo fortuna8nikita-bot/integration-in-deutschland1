@@ -18,6 +18,11 @@ export const Route = createRootRoute({
       { title: APP_NAME },
       { name: "description", content: "Einfache Hilfe für Anmeldung, Ummeldung und Behörden in Brandenburg." },
       { name: "theme-color", content: "#0c6b52" },
+      { property: "og:type", content: "website" },
+      { property: "og:title", content: APP_NAME },
+      { property: "og:description", content: "Schritt für Schritt durch Anmeldung, Ummeldung und Behörden in Brandenburg." },
+      { property: "og:image", content: "/__grok/icon-180.png" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },

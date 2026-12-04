@@ -7,6 +7,7 @@ import {
   Sun,
   Moon,
   Contrast,
+  Printer,
   Volume2,
   X,
 } from "lucide-react";
@@ -102,11 +103,18 @@ function load(): Saved {
   }
 }
 
-export function HomePage({ initialCityName }: { initialCityName?: string } = {}) {
+export function HomePage({
+  initialCityName,
+  initialService,
+}: { initialCityName?: string; initialService?: ServiceId } = {}) {
   const [ready, setReady] = useState(false);
   const [nativeShell, setNativeShell] = useState(false);
   const [s, setS] = useState<Saved>(() => (
-    initialCityName ? { ...empty, cityName: initialCityName } : empty
+    {
+      ...empty,
+      ...(initialCityName ? { cityName: initialCityName } : {}),
+      ...(initialService ? { service: initialService } : {}),
+    }
   ));
   const [tab, setTab] = useState<Tab>("home");
   const [cityQuery, setCityQuery] = useState("");
@@ -148,14 +156,18 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
 
   useEffect(() => {
     const loaded = load();
-    setS(initialCityName ? { ...loaded, cityName: initialCityName } : loaded);
+    setS({
+      ...loaded,
+      ...(initialCityName ? { cityName: initialCityName } : {}),
+      ...(initialService ? { service: initialService } : {}),
+    });
     setReady(true);
     try {
       if (localStorage.getItem(GUIDE_KEY) === "true" || localStorage.getItem(LEGACY_GUIDE_KEY) === "1") setGuideOpen(false);
     } catch {
       return;
     }
-  }, [initialCityName]);
+  }, [initialCityName, initialService]);
 
   useEffect(() => {
     setCookieConsent(loadConsent());
@@ -362,6 +374,12 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
           </h1>
         </div>
         <div className="flex items-center gap-2 shrink-0">
+          {!nativeShell && (
+            <button type="button" className="inline-flex min-h-11 items-center gap-2 font-bold text-primary" onClick={() => window.print()} aria-label={t("ui.print", L)}>
+              <Printer className="size-5" aria-hidden />
+              <span className="hidden md:inline">{t("ui.print", L)}</span>
+            </button>
+          )}
           {guideOpen ? null : (
             <button className="min-h-11 shrink-0 font-bold text-primary" onClick={() => {
               setTab("home");
