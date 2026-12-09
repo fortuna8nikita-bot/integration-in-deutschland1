@@ -14,7 +14,7 @@ Für Menschen, die in Brandenburg wohnen oder zuziehen und eine erste Orientieru
 
 **Pilot, nicht produktiv.**
 
-Der Quellcode ist ein Prototyp. Er ist nicht für den Regelbetrieb einer Kommune oder Landesbehörde freigegeben.
+Der Quellcode ist ein Pilot. Er ist nicht für den Regelbetrieb einer Kommune oder Landesbehörde freigegeben.
 
 ## Screenshots
 
@@ -35,6 +35,9 @@ Produktionsbuild (Desktop):
 - Stadtauswahl über Ortsliste und PLZ-Suche
 - Checklisten zu Ummeldung, Anmeldung, Kindergeld, Krankenkasse, Jobcenter, Sprachkurs, Führerschein und digitalen Zugängen
 - Hinweise zu typischen Unterlagen, Fristen und nächsten Schritten
+- Briefgenerator: Terminvereinbarung, Fristverlängerung, Widerspruch, Nachfrage, Kündigung. Deutscher Text zum Kopieren und per `mailto:`, daneben dieselbe Vorlage in der gewählten Sprache
+- Checklisten mit Zähler und lokaler Speicherung; Frist als Kalenderdatei (`.ics`) und optionaler Browser-Hinweis ohne Konto
+- Offline: Manifest und Service Worker, Vorhalt der gewählten Stadt und der Notrufnummern
 - Briefvorlagen und lokale Notizen (einschließlich Foto/Dokument im Browser)
 - Glossar und Beispielsätze
 - Optionale Texterkennung und Übersetzung eines hochgeladenen Dokuments nur nach gesonderter Einwilligung (Weitergabe an MyMemory)
@@ -42,8 +45,8 @@ Produktionsbuild (Desktop):
 
 ## Einschränkungen
 
-- Prototyp, keine Rechtsberatung, kein Ersatz für Amt, Formular oder Termin
-- In der Oberfläche 10 Pilotstädte mit Amtsadresse, Termin-URL und Migrationsberatung aus öffentlichen Seiten (**ungeprüft**, nicht telefonisch bestätigt). Die übrigen Orte liegen in `CITIES_LATER` und sind nicht suchbar. Keine Suchmaschinen-Links als Ersatz für ein Amt.
+- Pilot, keine Rechtsberatung, kein Ersatz für Amt, Formular oder Termin
+- In der Oberfläche 10 Pilotstädte mit Amtsadresse, Termin-URL und Migrationsberatung aus öffentlichen Seiten (**ungeprüft**, nicht telefonisch bestätigt). Die übrigen Orte liegen in `archive/orte-ohne-amtsdaten.ts` und sind nicht suchbar. Keine Suchmaschinen-Links als Ersatz für ein Amt.
 - Impressum nennt Name und E-Mail; die ladungsfähige Anschrift muss der Betreiber noch bestätigen
 - Keine Nutzerkonten, keine Fachverfahren-Anbindung, keine geprüfte Barrierefreiheit nach BITV/EN 301 549
 
@@ -51,7 +54,7 @@ Produktionsbuild (Desktop):
 
 Personenbezogene Inhalte (Sprache, Stadt, Checklisten, Notizen, hochgeladene Dokumente) bleiben im Browser (`localStorage`, IndexedDB). Es gibt keine Konten und keinen eigenen Server für diese Inhalte.
 
-Der Prototyp setzt keine Analyse- oder Marketing-Tracker. HTTP-Cookies für Tracking werden nicht gesetzt.
+HTTP-Cookies für Tracking werden nicht gesetzt. Es gibt keinen Analyse- oder Marketing-Tracker.
 
 Erkannter Dokumenttext wird nur nach ausdrücklicher Einwilligung an MyMemory (`api.mymemory.translated.net`) gesendet. Die Einwilligung kann abgelehnt oder widerrufen werden.
 
@@ -67,7 +70,7 @@ Mit MyMemory besteht **kein AVV**. Die Übersetzungsfunktion ist nur Pilot mit E
 
 - Juristische Person und D-U-N-S: nicht vorhanden, nicht erfunden.
 - Telefonische Prüfung der 10 Amtskontakte: nicht erfolgt; Oberfläche sagt **ungeprüft**.
-- Kontrast-CI prüft Theme-Tokens, nicht gerenderte Hover-/Focus-/Disabled-Zustände.
+- Kontrast-CI prüft Theme-Tokens für Text, Fokus und deaktivierte Flächen. Eine unabhängige BITV-Prüfung gibt es nicht.
 - Datenschutzerklärung und Erklärung zur Barrierefreiheit: **Entwurf**, ohne anwaltliche Freigabe.
 
 Öffentliche Texte: `/impressum`, `/datenschutz`, `/barrierefreiheit` (und sprachpräfigierte Pfade).
@@ -78,15 +81,15 @@ WebView / WKWebView / Android WebView sind in Deutschland nicht verboten. Maßge
 
 - Nur https. `mailto:` / `tel:` gehen an das System, nicht in den Viewer.
 - Native App: Drittseite läuft direkt im System-WebView. Der Betreiber sieht diesen Verkehr nicht.
-- Web-Prototyp: Route `/api/embed` lädt die Ziel-URL, damit die Seite trotz `X-Frame-Options` im App-Rahmen bleibt. Keine Tracker, keine Übernahme von Upstream-Cookies. Die Ziel-URL steht in der Query und kann in Access-Logs erscheinen; vor Produktivbetrieb Query-Strings in Logs unterdrücken.
-- Inhalte der Amtsseite: Impressum, Datenschutz und Barrierefreiheit des jeweiligen Anbieters. Sie fallen nicht unter die Erklärung zur Barrierefreiheit dieses Prototyps.
+- Web-Pilot: Route `/api/embed` lädt die Ziel-URL, damit die Seite trotz `X-Frame-Options` im App-Rahmen bleibt. Keine Tracker, keine Übernahme von Upstream-Cookies. Die Ziel-URL steht in der Query und kann in Access-Logs erscheinen; vor Produktivbetrieb Query-Strings in Logs unterdrücken.
+- Inhalte der Amtsseite: Impressum, Datenschutz und Barrierefreiheit des jeweiligen Anbieters. Sie fallen nicht unter die Erklärung zur Barrierefreiheit dieses Pilots.
 - Native App und lokale Funktionen (Checkliste, Notizen, Glossar) sind unabhängig vom WebView.
 
 ## Konten
 
 **Konten: nein.**
 
-Keine Nutzerkonten, keine Anmeldung, keine serverseitige Speicherung von Checklisten, Notizen oder Dokumenten. Dateien `src/lib/auth`, `src/lib/db.ts`, pglite/pg/kysely/better-auth und `migrations/` gehören zum unveränderten Plattform-Gerüst und werden vom Produkt nicht genutzt (`VITE_AUTH_ENABLED=false`). Sie sind keine geplante Kontofunktion.
+Keine Nutzerkonten, keine Anmeldung, keine serverseitige Speicherung von Checklisten, Notizen oder Dokumenten. `VITE_AUTH_ENABLED=false`. Eine Kontenfunktion ist nicht geplant.
 
 ## Betrieb
 

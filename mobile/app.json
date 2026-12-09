@@ -3,7 +3,7 @@
     "name": "Brandenburg Helfer",
     "slug": "brandenburg-helfer",
     "scheme": "bbhelfer",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -13,6 +13,7 @@
     },
     "android": {
       "package": "de.brandenburghelfer.app",
+      "usesCleartextTraffic": false,
       "versionCode": 1,
       "usesCleartextTraffic": false,
       "permissions": ["INTERNET", "CAMERA", "POST_NOTIFICATIONS"],
@@ -36,6 +37,7 @@
       "buildNumber": "1",
       "supportsTablet": false,
       "infoPlist": {
+        "NSAppTransportSecurity": { "NSAllowsArbitraryLoads": false },
         "NSCameraUsageDescription": "Die Kamera liest Behördenschreiben auf diesem Gerät.",
         "NSPhotoLibraryUsageDescription": "Fotos von Schreiben werden nur lokal gespeichert."
       }

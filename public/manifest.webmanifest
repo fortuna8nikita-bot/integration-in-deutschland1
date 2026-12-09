@@ -1,0 +1,13 @@
+{
+  "name": "Brandenburg Helfer",
+  "short_name": "Helfer",
+  "start_url": "/de",
+  "scope": "/",
+  "display": "standalone",
+  "lang": "de",
+  "background_color": "#f4f7f5",
+  "theme_color": "#0c6b52",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

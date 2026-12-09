@@ -1,5 +1,5 @@
-import type { Lang } from "@/lib/i18n";
-import { officeByCityName } from "@/data/city-offices";
+import type { Lang } from "../lib/i18n.ts";
+import { officeByCityName } from "./city-offices.ts";
 
 export type City = { name: string; plz: string; kreis: string };
 

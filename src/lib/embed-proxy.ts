@@ -64,13 +64,24 @@ export function isSafeHttpsUrl(raw: string) {
   try {
     const parsed = new URL(raw);
     if (parsed.protocol !== "https:") return false;
-    const host = parsed.hostname.toLowerCase();
+    if (parsed.username || parsed.password) return false;
+    const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "");
     if (host === "localhost" || host.endsWith(".local") || host.endsWith(".localhost")) return false;
     if (isPrivateIp(host) || host === "::1") return false;
     return isAllowedEmbedHost(host);
   } catch {
     return false;
   }
+}
+
+/** Access logs must not keep the target address from `?u=`. */
+export function redactRequestUrl(raw: string): string {
+  const parsed = new URL(raw, "https://app.local");
+  for (const key of [...parsed.searchParams.keys()]) {
+    parsed.searchParams.set(key, "[redacted]");
+  }
+  const query = parsed.searchParams.size ? `?${parsed.searchParams.toString()}` : "";
+  return `${parsed.pathname}${query}`;
 }
 
 export function embedSrc(url: string) {
@@ -237,6 +248,7 @@ export async function proxyEmbed(
         headers: { "cache-control": "public, max-age=600" },
       });
     }
+    console.error("[embed] upstream failed", redactRequestUrl(request.url), error instanceof Error ? error.name : "error");
     return Response.json({ error: "bad gateway" }, {
       status: 502,
       headers: { "cache-control": "public, max-age=600" },

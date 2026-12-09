@@ -122,6 +122,21 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+  button:disabled,
+  [role="button"][aria-disabled="true"] {
+    cursor: not-allowed;
+    color: var(--color-muted);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    button:hover:not(:disabled),
+    [role="button"]:hover:not([aria-disabled="true"]) {
+      outline: 3px solid var(--color-primary);
+      outline-offset: 3px;
+    }
+  }
   html {
     font-size: 18px;
     -webkit-text-size-adjust: 100%;
