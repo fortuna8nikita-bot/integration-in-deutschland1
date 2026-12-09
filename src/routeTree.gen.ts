@@ -15,12 +15,14 @@ import { Route as BarrierefreiheitRouteImport } from './routes/barrierefreiheit'
 import { Route as DatenschutzRouteImport } from './routes/datenschutz'
 import { Route as ImpressumRouteImport } from './routes/impressum'
 import { Route as LangIndexRouteImport } from './routes/$lang/index'
+import { Route as LangTopicRouteImport } from './routes/$lang/$topic'
 import { Route as LangBarrierefreiheitRouteImport } from './routes/$lang/barrierefreiheit'
 import { Route as LangDatenschutzRouteImport } from './routes/$lang/datenschutz'
 import { Route as LangImpressumRouteImport } from './routes/$lang/impressum'
 import { Route as ApiEmbedRouteImport } from './routes/api/embed'
 import { Route as ApiTranslateRouteImport } from './routes/api/translate'
 import { Route as CitySlugRouteImport } from './routes/city.$slug'
+import { Route as LangTopicCityRouteImport } from './routes/$lang/$topic/$city'
 import { Route as LangCitySlugRouteImport } from './routes/$lang/city.$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -53,6 +55,11 @@ const LangIndexRoute = LangIndexRouteImport.update({
   path: '/',
   getParentRoute: () => LangRoute,
 } as any)
+const LangTopicRoute = LangTopicRouteImport.update({
+  id: '/$topic',
+  path: '/$topic',
+  getParentRoute: () => LangRoute,
+} as any)
 const LangBarrierefreiheitRoute = LangBarrierefreiheitRouteImport.update({
   id: '/barrierefreiheit',
   path: '/barrierefreiheit',
@@ -83,6 +90,11 @@ const CitySlugRoute = CitySlugRouteImport.update({
   path: '/city/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LangTopicCityRoute = LangTopicCityRouteImport.update({
+  id: '/$city',
+  path: '/$city',
+  getParentRoute: () => LangTopicRoute,
+} as any)
 const LangCitySlugRoute = LangCitySlugRouteImport.update({
   id: '/city/$slug',
   path: '/city/$slug',
@@ -95,6 +107,7 @@ export interface FileRoutesByFullPath {
   '/barrierefreiheit': typeof BarrierefreiheitRoute
   '/datenschutz': typeof DatenschutzRoute
   '/impressum': typeof ImpressumRoute
+  '/$lang/$topic': typeof LangTopicRouteWithChildren
   '/$lang/barrierefreiheit': typeof LangBarrierefreiheitRoute
   '/$lang/datenschutz': typeof LangDatenschutzRoute
   '/$lang/impressum': typeof LangImpressumRoute
@@ -102,6 +115,7 @@ export interface FileRoutesByFullPath {
   '/api/translate': typeof ApiTranslateRoute
   '/city/$slug': typeof CitySlugRoute
   '/$lang/': typeof LangIndexRoute
+  '/$lang/$topic/$city': typeof LangTopicCityRoute
   '/$lang/city/$slug': typeof LangCitySlugRoute
 }
 export interface FileRoutesByTo {
@@ -109,6 +123,7 @@ export interface FileRoutesByTo {
   '/barrierefreiheit': typeof BarrierefreiheitRoute
   '/datenschutz': typeof DatenschutzRoute
   '/impressum': typeof ImpressumRoute
+  '/$lang/$topic': typeof LangTopicRouteWithChildren
   '/$lang/barrierefreiheit': typeof LangBarrierefreiheitRoute
   '/$lang/datenschutz': typeof LangDatenschutzRoute
   '/$lang/impressum': typeof LangImpressumRoute
@@ -116,6 +131,7 @@ export interface FileRoutesByTo {
   '/api/translate': typeof ApiTranslateRoute
   '/city/$slug': typeof CitySlugRoute
   '/$lang': typeof LangIndexRoute
+  '/$lang/$topic/$city': typeof LangTopicCityRoute
   '/$lang/city/$slug': typeof LangCitySlugRoute
 }
 export interface FileRoutesById {
@@ -125,6 +141,7 @@ export interface FileRoutesById {
   '/barrierefreiheit': typeof BarrierefreiheitRoute
   '/datenschutz': typeof DatenschutzRoute
   '/impressum': typeof ImpressumRoute
+  '/$lang/$topic': typeof LangTopicRouteWithChildren
   '/$lang/barrierefreiheit': typeof LangBarrierefreiheitRoute
   '/$lang/datenschutz': typeof LangDatenschutzRoute
   '/$lang/impressum': typeof LangImpressumRoute
@@ -132,6 +149,7 @@ export interface FileRoutesById {
   '/api/translate': typeof ApiTranslateRoute
   '/city/$slug': typeof CitySlugRoute
   '/$lang/': typeof LangIndexRoute
+  '/$lang/$topic/$city': typeof LangTopicCityRoute
   '/$lang/city/$slug': typeof LangCitySlugRoute
 }
 export interface FileRouteTypes {
@@ -142,6 +160,7 @@ export interface FileRouteTypes {
     | '/barrierefreiheit'
     | '/datenschutz'
     | '/impressum'
+    | '/$lang/$topic'
     | '/$lang/barrierefreiheit'
     | '/$lang/datenschutz'
     | '/$lang/impressum'
@@ -149,6 +168,7 @@ export interface FileRouteTypes {
     | '/api/translate'
     | '/city/$slug'
     | '/$lang/'
+    | '/$lang/$topic/$city'
     | '/$lang/city/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -156,6 +176,7 @@ export interface FileRouteTypes {
     | '/barrierefreiheit'
     | '/datenschutz'
     | '/impressum'
+    | '/$lang/$topic'
     | '/$lang/barrierefreiheit'
     | '/$lang/datenschutz'
     | '/$lang/impressum'
@@ -163,6 +184,7 @@ export interface FileRouteTypes {
     | '/api/translate'
     | '/city/$slug'
     | '/$lang'
+    | '/$lang/$topic/$city'
     | '/$lang/city/$slug'
   id:
     | '__root__'
@@ -171,6 +193,7 @@ export interface FileRouteTypes {
     | '/barrierefreiheit'
     | '/datenschutz'
     | '/impressum'
+    | '/$lang/$topic'
     | '/$lang/barrierefreiheit'
     | '/$lang/datenschutz'
     | '/$lang/impressum'
@@ -178,6 +201,7 @@ export interface FileRouteTypes {
     | '/api/translate'
     | '/city/$slug'
     | '/$lang/'
+    | '/$lang/$topic/$city'
     | '/$lang/city/$slug'
   fileRoutesById: FileRoutesById
 }
@@ -236,6 +260,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LangIndexRouteImport
       parentRoute: typeof LangRoute
     }
+    '/$lang/$topic': {
+      id: '/$lang/$topic'
+      path: '/$topic'
+      fullPath: '/$lang/$topic'
+      preLoaderRoute: typeof LangTopicRouteImport
+      parentRoute: typeof LangRoute
+    }
     '/$lang/barrierefreiheit': {
       id: '/$lang/barrierefreiheit'
       path: '/barrierefreiheit'
@@ -278,6 +309,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CitySlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$lang/$topic/$city': {
+      id: '/$lang/$topic/$city'
+      path: '/$city'
+      fullPath: '/$lang/$topic/$city'
+      preLoaderRoute: typeof LangTopicCityRouteImport
+      parentRoute: typeof LangTopicRoute
+    }
     '/$lang/city/$slug': {
       id: '/$lang/city/$slug'
       path: '/city/$slug'
@@ -288,7 +326,20 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface LangTopicRouteChildren {
+  LangTopicCityRoute: typeof LangTopicCityRoute
+}
+
+const LangTopicRouteChildren: LangTopicRouteChildren = {
+  LangTopicCityRoute: LangTopicCityRoute,
+}
+
+const LangTopicRouteWithChildren = LangTopicRoute._addFileChildren(
+  LangTopicRouteChildren,
+)
+
 interface LangRouteChildren {
+  LangTopicRoute: typeof LangTopicRouteWithChildren
   LangBarrierefreiheitRoute: typeof LangBarrierefreiheitRoute
   LangDatenschutzRoute: typeof LangDatenschutzRoute
   LangImpressumRoute: typeof LangImpressumRoute
@@ -297,6 +348,7 @@ interface LangRouteChildren {
 }
 
 const LangRouteChildren: LangRouteChildren = {
+  LangTopicRoute: LangTopicRouteWithChildren,
   LangBarrierefreiheitRoute: LangBarrierefreiheitRoute,
   LangDatenschutzRoute: LangDatenschutzRoute,
   LangImpressumRoute: LangImpressumRoute,

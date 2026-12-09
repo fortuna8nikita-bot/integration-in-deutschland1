@@ -1,6 +1,6 @@
 # Sicherheit
 
-Melden Sie Schwachstellen an **fortuna8nikita@gmail.com**.
+Melden Sie Schwachstellen an **kontakt@brandenburg-helfer.de**. <!-- TODO: Replace with the final domain address. -->
 
 - Keine Nutzerkonten, keine produktive Datenbank.
 - Embed-Proxy: nur öffentliche https-Ziele, Query in App-Logs maskiert.

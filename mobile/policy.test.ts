@@ -29,3 +29,8 @@ test("same-origin app routes stay in the WebView while external HTTPS uses Custo
   assert.equal(isInternalUrl("https://other.example/", startUrl), false);
   assert.equal(isInternalUrl("http://helper.example.dev/", startUrl), false);
 });
+
+test("mailto and tel are external actions, not internal WebView URLs", () => {
+  assert.equal(isInternalUrl("mailto:amt@example.de", "https://helper.example.dev/"), false);
+  assert.equal(isInternalUrl("tel:+4933916883600", "https://helper.example.dev/"), false);
+});

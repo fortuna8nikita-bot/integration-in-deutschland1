@@ -1,6 +1,7 @@
 export type PackedOffice = {
   cityName: string;
   slug: string;
+  fallback?: boolean;
   buergeramt: { name: string; street: string; zip: string; place: string; hours: string; phone: string };
   mbe: { name: string; street: string; zip: string; place: string; hours: string; phone: string };
 };
@@ -76,5 +77,6 @@ export const PACKED_EMERGENCY = [
 
 export function packedOffice(slugOrName: string) {
   const needle = slugOrName.trim().toLowerCase();
-  return PACKED_OFFICES.find((item) => item.slug === needle || item.cityName.toLowerCase() === needle) ?? PACKED_OFFICES[0];
+  const match = PACKED_OFFICES.find((item) => item.slug === needle || item.cityName.toLowerCase() === needle);
+  return match ? { ...match, fallback: false } : { ...PACKED_OFFICES[0], fallback: true };
 }

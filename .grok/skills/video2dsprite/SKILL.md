@@ -22,7 +22,7 @@ Convert a **base 2D character image** into **dense animation sprites** using Gro
 | Item | Value |
 | --- | --- |
 | Skill dir | `.grok/skills/video2dsprite/` |
-| Scripts | `python3 .grok/skills/video2dsprite/scripts/video2dsprite.py …` |
+| Scripts | `python3 scripts/video2dsprite.py …` |
 | Video tools | `imagine_image_to_video` — animate one base `file_path` (verify present) |
 | Inspect | `read_file` on stills/frames; report paths for videos |
 | Deps | ffmpeg + Pillow + numpy (preinstalled in app-builder image) |
@@ -153,7 +153,7 @@ If video tools are unavailable, stop (platform gate).
 Run the processor (ffmpeg + Pillow + numpy):
 
 ```bash
-python3 .grok/skills/video2dsprite/scripts/video2dsprite.py process \
+python3 scripts/video2dsprite.py process \
   --video <out_dir>/video/<name>-6s.mp4 \
   --out-dir <out_dir> \
   --name <name> \
@@ -174,7 +174,7 @@ Notes:
 Optional: only re-sample denser sets from existing cleaned frames:
 
 ```bash
-python3 .grok/skills/video2dsprite/scripts/video2dsprite.py sample \
+python3 scripts/video2dsprite.py sample \
   --clean-dir <out_dir>/frames-clean \
   --out-dir <out_dir> \
   --frame-counts 16,24,48 \
@@ -224,7 +224,7 @@ Do **not** modify game code unless requested.
 
 - [references/prompt-rules.md](references/prompt-rules.md) — base still + video prompts
 - [references/pipeline.md](references/pipeline.md) — folder layout, ffmpeg, sampling strategy
-- [scripts/video2dsprite.py](scripts/video2dsprite.py) — extract, chroma, normalize, export
+- [scripts/video2dsprite.py](../../../scripts/video2dsprite.py) — extract, chroma, normalize, export
 
 ## Relationship to other skills
 

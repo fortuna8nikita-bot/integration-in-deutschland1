@@ -28,6 +28,7 @@ export interface Phrase {
   id: string;
   audio: string;
   de: string;      // German source, always shown
+  pron: string;    // DICT key for pronunciation / plain cue without sound
   tr: string;      // DICT key for the translation
 }
 
@@ -132,13 +133,13 @@ export const SERVICES: Service[] = [
 ];
 
 export const PHRASES: Phrase[] = [
-  { id: "anmelden", audio: "/audio/phrase-1.mp3", de: "Guten Tag, ich möchte mich anmelden.", tr: "phrase.anmelden" },
-  { id: "ummelden", audio: "/audio/phrase-2.mp3", de: "Guten Tag, ich möchte mich ummelden.", tr: "phrase.ummelden" },
-  { id: "wohn", audio: "/audio/phrase-3.mp3", de: "Ich habe hier die Wohnungsgeberbestätigung.", tr: "phrase.wohn" },
-  { id: "termin", audio: "/audio/phrase-4.mp3", de: "Wann kann ich einen Termin bekommen?", tr: "phrase.termin" },
-  { id: "wiederholen", audio: "/audio/phrase-5.mp3", de: "Können Sie das bitte wiederholen?", tr: "phrase.wiederholen" },
-  { id: "englisch", audio: "/audio/phrase-6.mp3", de: "Ich spreche wenig Deutsch. Gibt es jemanden für Englisch?", tr: "phrase.englisch" },
-  { id: "aufschreiben", audio: "/audio/phrase-7.mp3", de: "Bitte schreiben Sie das für mich auf.", tr: "phrase.aufschreiben" },
+  { id: "anmelden", audio: "/audio/phrase-1.mp3", de: "Guten Tag, ich möchte mich anmelden.", pron: "phrase.anmelden.pron", tr: "phrase.anmelden" },
+  { id: "ummelden", audio: "/audio/phrase-2.mp3", de: "Guten Tag, ich möchte mich ummelden.", pron: "phrase.ummelden.pron", tr: "phrase.ummelden" },
+  { id: "wohn", audio: "/audio/phrase-3.mp3", de: "Ich habe hier die Wohnungsgeberbestätigung.", pron: "phrase.wohn.pron", tr: "phrase.wohn" },
+  { id: "termin", audio: "/audio/phrase-4.mp3", de: "Wann kann ich einen Termin bekommen?", pron: "phrase.termin.pron", tr: "phrase.termin" },
+  { id: "wiederholen", audio: "/audio/phrase-5.mp3", de: "Können Sie das bitte wiederholen?", pron: "phrase.wiederholen.pron", tr: "phrase.wiederholen" },
+  { id: "englisch", audio: "/audio/phrase-6.mp3", de: "Ich spreche wenig Deutsch. Gibt es jemanden für Englisch?", pron: "phrase.englisch.pron", tr: "phrase.englisch" },
+  { id: "aufschreiben", audio: "/audio/phrase-7.mp3", de: "Bitte schreiben Sie das für mich auf.", pron: "phrase.aufschreiben.pron", tr: "phrase.aufschreiben" },
 ];
 
 export const GLOSSARY: GlossaryItem[] = [

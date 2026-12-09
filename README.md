@@ -58,7 +58,7 @@ HTTP-Cookies für Tracking werden nicht gesetzt. Es gibt keinen Analyse- oder Ma
 
 Erkannter Dokumenttext wird nur nach ausdrücklicher Einwilligung an MyMemory (`api.mymemory.translated.net`) gesendet. Die Einwilligung kann abgelehnt oder widerrufen werden.
 
-Die Oberfläche nutzt Schriften des Geräts. Es wird keine Schrift von einem Drittanbieter geladen.
+Schriften werden lokal ausgeliefert.
 
 Vor einem produktiven Betrieb müssen Verantwortliche Stelle, vollständige Datenschutzerklärung und Hosting-AVV nach DSGVO nachgezogen werden.
 
@@ -110,6 +110,6 @@ Der vollständige Lizenztext steht in [`LICENSE`](LICENSE). Offizielle Sprachfas
 Dieses Repository: <https://github.com/fortuna8nikita-bot/integration-in-deutschland1>
 
 Sicherheitshinweise: `/.well-known/security.txt`  
-Kontakt: fortuna8nikita@gmail.com
+Kontakt: kontakt@brandenburg-helfer.de <!-- TODO: final domain address -->
 
 Hinweise und Fehler bitte als GitHub-Issue.

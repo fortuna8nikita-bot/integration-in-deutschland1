@@ -57,7 +57,7 @@ If a square pack fails because a wide/tall object touches the cell edge, do not 
 For `3x3` and `4x4` packs, create a layout-only guide first with `$generate2dsprite`:
 
 ```bash
-python3 .grok/skills/generate2dsprite/scripts/make_layout_guide.py \
+python3 scripts/make_layout_guide.py \
   --rows <ROWS> \
   --cols <COLS> \
   --cell-width 384 \
@@ -113,7 +113,7 @@ hard-key first; if fringe remains after visual QC, regenerate the sheet with a
 flatter `#FF00FF` background or tighten thresholds via the script flags.
 
 ```bash
-python3 .grok/skills/generate2dmap/scripts/extract_prop_pack.py \
+python3 scripts/extract_prop_pack.py \
   --input assets/props/raw/forest-props-sheet.png \
   --rows 3 \
   --cols 3 \

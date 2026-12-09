@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { ExternalLink, FileText, Trash2, Upload, X } from "lucide-react";
 import { t, type Lang } from "@/lib/i18n";
 import { GLOSSARY } from "@/data/content";
-import { DocumentTranslationError, translateDocumentText } from "@/lib/document-translation";
 import { summarizeDocument } from "@/lib/document-summary";
 
 const DB_NAME = "brandenburg-helfer-documents";
@@ -95,16 +94,17 @@ async function prepareImageForOcr(file: Blob): Promise<Blob> {
 }
 
 async function createOcrWorker() {
-  const [{ createWorker }, workerModule] = await Promise.all([
+  const [{ createWorker, PSM }, workerModule] = await Promise.all([
     import("tesseract.js"),
     import("tesseract.js/dist/worker.min.js?url"),
   ]);
   const worker = await createWorker("deu+eng", 1, {
     workerPath: workerModule.default,
-    langPath: "https://tessdata.projectnaptha.com/4.0.0",
+    langPath: "/tessdata/4.0.0",
     gzip: true,
   });
   await worker.setParameters({
+    tessedit_pageseg_mode: PSM.AUTO,
     user_defined_dpi: "300",
     preserve_interword_spaces: "1",
   });
@@ -254,17 +254,7 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [translateConsent, setTranslateConsent] = useState(false);
   const [viewerOpen, setViewerOpen] = useState(false);
-
-  function translationErrorKey(error: unknown) {
-    if (!(error instanceof DocumentTranslationError)) return "upload.translateError";
-    if (error.reason === "quota") return "upload.translateQuota";
-    if (error.reason === "tooLong") return "upload.translateTooLong";
-    if (error.reason === "network") return "upload.translateNetwork";
-    if (error.reason === "empty") return "upload.translateEmpty";
-    return "upload.translateError";
-  }
 
   async function explain() {
     setBusy(true);
@@ -285,30 +275,7 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
       setBusy(false);
       return;
     }
-
-    if (translateConsent) {
-      try {
-        const translatedText = await translateDocumentText(extractedText, lang);
-        await onChange({ ...extractedDocument, translatedText, translatedLang: lang });
-      } catch (error) {
-        setError(t(translationErrorKey(error), lang));
-      }
-    }
     setBusy(false);
-  }
-
-  async function translate() {
-    if (!document.extractedText || !translateConsent) return;
-    setBusy(true);
-    setError("");
-    try {
-      const translatedText = await translateDocumentText(document.extractedText, lang);
-      await onChange({ ...document, translatedText, translatedLang: lang });
-    } catch (error) {
-      setError(t(translationErrorKey(error), lang));
-    } finally {
-      setBusy(false);
-    }
   }
 
   const summary = document.extractedText ? summarizeDocument(document.extractedText, lang, t) : null;
@@ -323,23 +290,9 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
         <span className="text-sm font-bold text-primary">{t("upload.open", lang)}</span>
       </button>
       <p className="break-words font-bold">{document.name}</p>
-      <label className="flex items-start gap-2 text-sm">
-        <input className="mt-1 size-6 accent-primary" type="checkbox" checked={translateConsent} onChange={(event) => {
-          const next = event.target.checked;
-          setTranslateConsent(next);
-          if (!next && document.translatedText) {
-            void onChange({ ...document, translatedText: undefined, translatedLang: undefined });
-          }
-        }} />
-        <span>{t("upload.consent", lang)}</span>
-      </label>
-      <p className="text-xs text-muted">{t("upload.translateNotice", lang)}</p>
       <div className="flex flex-wrap gap-2">
         <button className="min-h-11 rounded-lg bg-primary px-3 font-bold text-primary-fg disabled:opacity-60" disabled={busy} onClick={explain}>
           {busy ? t("upload.extracting", lang) : t("upload.explain", lang)}
-        </button>
-        <button className="min-h-11 rounded-lg border border-line px-3 font-bold disabled:opacity-60" disabled={busy || !document.extractedText || !translateConsent} onClick={translate}>
-          {busy ? t("upload.translating", lang) : t("upload.translate", lang)}
         </button>
         <button className="ml-auto inline-flex min-h-11 items-center gap-1 font-bold text-warn" aria-label={t("upload.remove", lang)} onClick={() => void onDelete(document.id)}>
           <Trash2 className="size-4" aria-hidden />

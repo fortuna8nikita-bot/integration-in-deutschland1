@@ -3,6 +3,7 @@ node_modules
 .env.*
 !.env.example
 .vercel/
+.tanstack/tmp/
 
 # Duplicate binary packages of this repository
 /brandenburg-helfer.rar

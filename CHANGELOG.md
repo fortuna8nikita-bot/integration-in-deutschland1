@@ -2,16 +2,18 @@
 
 ## 0.2.1
 
-- Briefvorlagen auf Deutsch (Termin, Frist, Widerspruch, Nachfrage, Kündigung) mit derselben Vorlage in der Sprache der Oberfläche, Kopie und `mailto:`.
-- Checkliste mit Zähler und Speicherung auf dem Gerät; Frist als `.ics` und optionaler Browser-Hinweis ohne Konto.
-- Web-Offline: Manifest und Service Worker halten die gewählte Stadt und die Notrufnummern.
-- Embed-Proxy lehnt private und lokale Ziele ab. Query-Parameter werden in App-Logs maskiert.
-- Sicherheitsheader für die Web-Antwort: CSP, Referrer-Policy, X-Content-Type-Options, Permissions-Policy, HSTS.
-- Keine Schrift mehr von Google Fonts. Die Oberfläche nutzt die Schrift des Geräts.
-- Orte ohne Amtsdaten liegen in `archive/orte-ohne-amtsdaten.ts` und nicht in der Suche.
-- Konten bleiben aus. Die Plattformdateien für Anmeldung und Datenbank werden vom Produkt nicht aufgerufen; sie sind nicht gelöscht, weil der Build sie aus der Vorlagenkonfiguration lädt.
+- German letter templates with a same-language reading copy, copy and mailto.
+- Checklist counter and an `.ics` export for the move-in deadline, without an account.
+- Security headers, and embed logs that redact the target query.
+- Places without office data stay in `archive/orte-ohne-amtsdaten.ts`.
 
 ## 0.2.0
 
-- Pilot mit zehn Städten, fünf Sprachen, lokalen Checklisten und Dokumentansicht.
-- Erklärung zur Barrierefreiheit, Impressum ohne bestätigte Anschrift, security.txt, EUPL-1.2.
+- Added a mobile WebView shell for the Brandenburg Helfer pilot.
+- Added offline city offices, emergency numbers, checklists, and notes.
+- Added German, English, Russian, Ukrainian, and Arabic interfaces.
+- Added document upload, OCR, summaries, and local fonts.
+- Added local deadline notifications and a city-aware offline cache.
+- Added legal, privacy, and accessibility pages.
+- Removed accounts and the database from the product build.
+- Hardened the embed proxy and public URLs for the pilot release.

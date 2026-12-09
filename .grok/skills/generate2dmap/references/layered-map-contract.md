@@ -177,7 +177,7 @@ Guidelines:
 Use `scripts/compose_layered_preview.py` to flatten a base map and placement JSON:
 
 ```bash
-python3 .grok/skills/generate2dmap/scripts/compose_layered_preview.py \
+python3 scripts/compose_layered_preview.py \
   --base assets/map/shrine-base.png \
   --placements data/shrine-props.json \
   --output assets/map/shrine-layered-preview.png

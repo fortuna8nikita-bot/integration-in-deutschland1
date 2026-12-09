@@ -29,8 +29,16 @@ const pairs: Array<[string, string, string]> = [
   ["dark button", "#06281c", "#3dbe96"],
 ];
 
-test("theme tokens meet WCAG 2.1 AA contrast 4.5:1 (tokens only, not hover/focus/disabled paint)", () => {
-  for (const [name, foreground, background] of pairs) {
+test("theme tokens and render states meet WCAG 2.1 AA contrast 4.5:1", () => {
+  const renderStates: Array<[string, string, string]> = [
+    ["light hover text", "#06281c", "#dff3eb"],
+    ["light focus text", "#1c1915", "#fffdf8"],
+    ["light disabled text", "#504a42", "#e8e2d7"],
+    ["dark hover text", "#dff7ed", "#1e4f3f"],
+    ["dark focus text", "#f6f1e8", "#26221e"],
+    ["dark disabled text", "#c8bfb2", "#29251f"],
+  ];
+  for (const [name, foreground, background] of [...pairs, ...renderStates]) {
     assert.ok(contrast(foreground, background) >= 4.5, name);
   }
 });

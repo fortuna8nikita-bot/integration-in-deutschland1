@@ -7,6 +7,7 @@ import {
   Sun,
   Moon,
   Contrast,
+  Printer,
   Volume2,
   X,
 } from "lucide-react";
@@ -35,6 +36,7 @@ import { LetterComposer } from "@/components/LetterComposer";
 import { checklistCount } from "@/lib/checklist";
 import { deadlineIcs, downloadIcs, notificationsAllowed, notifyDeadlineOnce, requestDeadlineNotifications } from "@/lib/calendar-ics";
 import { cacheSelectedCity, registerOfflineWorker } from "@/lib/offline";
+import { LETTER_TEMPLATES } from "@/lib/letter-templates";
 
 const PhotoUploader = lazy(async () => {
   const module = await import("@/components/PhotoUploader");
@@ -51,6 +53,7 @@ function HomeRoute() {
 }
 
 const KEY = "bb-helfer-v1";
+const OFFLINE_CACHE_KEY = "bb-helfer-offline-v1";
 const CITY_KEY = "brandenburg_helfer_city";
 const GUIDE_KEY = "brandenburg_helfer_guide_dismissed";
 const LEGACY_GUIDE_KEY = "bb-helfer-guide-v1";
@@ -85,26 +88,50 @@ function load(): Saved {
   try {
     const raw = localStorage.getItem(KEY);
     const saved = raw ? JSON.parse(raw) as Partial<Saved> : {};
-    const cityName = localStorage.getItem(CITY_KEY) ?? saved.cityName ?? empty.cityName;
-    return { ...empty, ...saved, cityName };
+    const offlineRaw = localStorage.getItem(OFFLINE_CACHE_KEY);
+    const offline = offlineRaw
+      ? JSON.parse(offlineRaw) as { city?: { cityName?: string }; checklist?: Partial<Saved> }
+      : null;
+    const cached = offline?.checklist;
+    const cityName = localStorage.getItem(CITY_KEY) ?? saved.cityName ?? offline?.city?.cityName ?? empty.cityName;
+    return {
+      ...empty,
+      service: saved.service ?? cached?.service ?? empty.service,
+      checked: saved.checked ?? cached?.checked ?? empty.checked,
+      moveIn: saved.moveIn ?? cached?.moveIn ?? empty.moveIn,
+      ...saved,
+      cityName,
+    };
   } catch {
     return empty;
   }
 }
 
-export function HomePage({ initialCityName }: { initialCityName?: string } = {}) {
+export function HomePage({
+  initialCityName,
+  initialService,
+}: { initialCityName?: string; initialService?: ServiceId } = {}) {
   const [ready, setReady] = useState(false);
+  const [nativeShell, setNativeShell] = useState(false);
   const [s, setS] = useState<Saved>(() => (
-    initialCityName ? { ...empty, cityName: initialCityName } : empty
+    {
+      ...empty,
+      ...(initialCityName ? { cityName: initialCityName } : {}),
+      ...(initialService ? { service: initialService } : {}),
+    }
   ));
   const [tab, setTab] = useState<Tab>("home");
   const [cityQuery, setCityQuery] = useState("");
   const [kreis, setKreis] = useState("all");
   const [picking, setPicking] = useState(false);
   const [letter, setLetter] = useState("");
+  const [selectedLetterTemplate, setSelectedLetterTemplate] = useState("");
+  const [templateSubject, setTemplateSubject] = useState("");
+  const [templateBody, setTemplateBody] = useState("");
   const [draftTitle, setDraftTitle] = useState("");
   const [draftBody, setDraftBody] = useState("");
   const [photoError, setPhotoError] = useState("");
+  const [audioNotice, setAudioNotice] = useState("");
   const [guideOpen, setGuideOpen] = useState(true);
   const [cookieConsent, setCookieConsent] = useState<CookieConsent | null>(null);
   const [consentLoaded, setConsentLoaded] = useState(false);
@@ -128,15 +155,24 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
   }
 
   useEffect(() => {
+    const native = Boolean((window as Window & { ReactNativeWebView?: unknown }).ReactNativeWebView);
+    setNativeShell(native);
+  }, []);
+
+  useEffect(() => {
     const loaded = load();
-    setS(initialCityName ? { ...loaded, cityName: initialCityName } : loaded);
+    setS({
+      ...loaded,
+      ...(initialCityName ? { cityName: initialCityName } : {}),
+      ...(initialService ? { service: initialService } : {}),
+    });
     setReady(true);
     try {
       if (localStorage.getItem(GUIDE_KEY) === "true" || localStorage.getItem(LEGACY_GUIDE_KEY) === "1") setGuideOpen(false);
     } catch {
       return;
     }
-  }, []);
+  }, [initialCityName, initialService]);
 
   useEffect(() => {
     setCookieConsent(loadConsent());
@@ -150,18 +186,50 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
     localStorage.setItem(KEY, JSON.stringify(s));
     localStorage.setItem(CITY_KEY, s.cityName);
     const selected = officeByCityName(s.cityName);
-    postNative({ type: "warmup", cityName: s.cityName, slug: selected?.slug ?? "" });
+    postNative({
+      type: "warmup",
+      cityName: s.cityName,
+      slug: selected?.slug ?? "",
+      offlineData: {
+        checklist: {
+          service: s.service,
+          checked: s.checked,
+          moveIn: s.moveIn,
+          services: SERVICES.map((service) => ({
+            id: service.id,
+            title: t(service.title, L),
+            sub: t(service.sub, L),
+            steps: service.steps.map((step) => t(step, L)),
+            docs: service.docs.map((id) => {
+              const doc = DOCS[id];
+              return {
+                id,
+                name: t(doc.name, L),
+                note: t(doc.note, L),
+                hint: t(doc.hint, L),
+              };
+            }),
+          })),
+        },
+        glossary: GLOSSARY.map((item) => ({
+          id: item.id,
+          term: item.de,
+          translation: t(item.tr, L),
+          explanation: t(item.why, L),
+        })),
+      },
+    });
     postNative({ type: "ready" });
     cacheSelectedCity({
       cityName: s.cityName,
       slug: selected?.slug ?? "",
       address: selected ? `${selected.buergeramt.street}, ${selected.buergeramt.zip} ${selected.buergeramt.place}` : "",
       phone: selected?.buergeramt.phone ?? "",
-      hours: selected?.buergeramt.hours ?? "",
+      hours: selected ? selected.buergeramt.hours[L] : "",
       url: selected?.buergeramt.url ?? "",
       emergency: EMERGENCY_NUMBERS.map((item) => ({ phone: item.phone, label: item.labelDe })),
     });
-  }, [s, ready]);
+  }, [s, ready, L]);
 
   useEffect(() => {
     registerOfflineWorker();
@@ -170,9 +238,12 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
 
   useEffect(() => {
     if (!ready || !due) return;
-    postNative({ type: "scheduleDeadline", isoDate: due.date, cityName: s.cityName });
+    const taskId = s.service ? `deadline-${s.service}` : "deadline-anmeldung";
+    const selectedService = s.service ? SERVICES.find((service) => service.id === s.service) : null;
+    const taskLabel = selectedService ? t(selectedService.title, L) : t("ui.services", L);
+    postNative({ type: "scheduleDeadline", isoDate: due.date, cityName: s.cityName, taskId, taskLabel });
     if (due.days <= 0) notifyDeadlineOnce(`${due.date}:${s.cityName}`, t("ui.late", L), `${formatDateOnly(due.date, L)} · ${s.cityName}`);
-  }, [ready, due, s.cityName, L]);
+  }, [ready, due, s.cityName, s.service, L]);
 
   useEffect(() => {
     if (!ready) return;
@@ -200,14 +271,34 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
     setS((prev) => ({ ...prev, ...p }));
   }
 
+  function chooseLetterTemplate(id: string) {
+    const template = LETTER_TEMPLATES.find((item) => item.id === id);
+    setSelectedLetterTemplate(template?.id ?? "");
+    setTemplateSubject(template?.subject ?? "");
+    setTemplateBody(template?.body ?? "");
+  }
+
   const hits = useMemo(() => {
     const text = letter.toLowerCase();
     return GLOSSARY.filter((g) => text.includes(g.de.toLowerCase()));
   }, [letter]);
 
-  function speak(src: string) {
-    const audio = new Audio(src);
-    audio.play().catch(() => undefined);
+  function speak(phraseText: string) {
+    setAudioNotice("");
+    if (typeof window === "undefined" || typeof window.speechSynthesis === "undefined" || typeof SpeechSynthesisUtterance === "undefined") {
+      setAudioNotice(t("ui.audioUnavailable", L));
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(phraseText);
+      utterance.lang = "de-DE";
+      utterance.rate = 0.92;
+      utterance.onerror = () => setAudioNotice(t("ui.audioUnavailable", L));
+      window.speechSynthesis.speak(utterance);
+    } catch {
+      setAudioNotice(t("ui.audioUnavailable", L));
+    }
   }
 
   function addNote(image?: string) {
@@ -304,7 +395,9 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
   }
 
   return (
-    <div className="mx-auto min-h-screen max-w-xl px-4 pb-28 pt-6">
+    <div className={nativeShell
+      ? "native-shell mx-auto min-h-screen max-w-xl px-4 pb-28 pt-6"
+      : "web-shell mx-auto min-h-screen max-w-6xl px-4 pb-16 pt-6 md:px-8"}>
       <a className="skip-link" href="#main">{t("ui.skip", L)}</a>
       <header className="mb-5 flex items-start justify-between gap-3">
         <div>
@@ -314,6 +407,12 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
           </h1>
         </div>
         <div className="flex items-center gap-2 shrink-0">
+          {!nativeShell && (
+            <button type="button" className="inline-flex min-h-11 items-center gap-2 font-bold text-primary" onClick={() => window.print()} aria-label={t("ui.print", L)}>
+              <Printer className="size-5" aria-hidden />
+              <span className="hidden md:inline">{t("ui.print", L)}</span>
+            </button>
+          )}
           {guideOpen ? null : (
             <button className="min-h-11 shrink-0 font-bold text-primary" onClick={() => {
               setTab("home");
@@ -342,6 +441,10 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
           </label>
         </div>
       </header>
+
+      {!nativeShell && (
+        <BottomNav active={tab} onSelect={setTab} lang={L} placement="top" />
+      )}
 
       <main id="main" tabIndex={-1}>
       {tab === "home" && guideOpen && (
@@ -517,12 +620,14 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
           <p className="mb-4 text-sm text-muted">{t("ui.unverified", L)}</p>
 
           <h2 className="mb-2 text-lg font-bold">{t("ui.phrases", L)}</h2>
+          {audioNotice && <p className="mb-2 text-sm font-bold text-warn" role="status">{audioNotice}</p>}
           <ul className="grid gap-2">
             {PHRASES.map((p) => (
               <li key={p.id} className="rounded-card border border-line bg-surface px-4 py-3">
                 <p className="font-bold">{p.de}</p>
-                <p className="text-sm text-muted">{t(p.tr, L)}</p>
-                <button className="mt-2 inline-flex min-h-11 items-center gap-2 font-bold text-primary" onClick={() => speak(p.audio)}>
+                <p className="text-sm text-muted">({t(p.pron, L)})</p>
+                <p className="mt-1 text-sm text-muted">{t(p.tr, L)}</p>
+                <button className="mt-2 inline-flex min-h-11 items-center gap-2 font-bold text-primary" onClick={() => speak(p.de)}>
                   <Volume2 className="size-5" aria-hidden />
                   {t("ui.listen", L)}
                 </button>
@@ -536,6 +641,51 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
         <section>
           <LetterComposer lang={L} place={city.name} />
           <p className="mb-3 text-muted">{t("ui.letterHelp", L)}</p>
+          <section className="mb-6 rounded-card border border-line bg-surface p-4">
+            <h2 className="mb-2 text-lg font-bold">{t("ui.emailTemplates", L)}</h2>
+            <p className="mb-3 text-sm text-muted">{t("ui.emailTemplatesHelp", L)}</p>
+            <label className="mb-3 block">
+              <span className="mb-1 block font-bold">{t("ui.chooseTemplate", L)}</span>
+              <select
+                className="min-h-11 w-full rounded-lg border border-line bg-bg px-3"
+                value={selectedLetterTemplate}
+                onChange={(event) => chooseLetterTemplate(event.target.value)}
+              >
+                <option value="">{t("ui.chooseTemplate", L)}</option>
+                {LETTER_TEMPLATES.map((template) => (
+                  <option key={template.id} value={template.id}>{t(template.labelKey, L)}</option>
+                ))}
+              </select>
+            </label>
+            {selectedLetterTemplate && (
+              <>
+                <label className="mb-3 block">
+                  <span className="mb-1 block font-bold">{t("ui.emailSubject", L)}</span>
+                  <input
+                    className="min-h-11 w-full rounded-lg border border-line bg-bg px-3"
+                    value={templateSubject}
+                    onChange={(event) => setTemplateSubject(event.target.value)}
+                  />
+                </label>
+                <label className="mb-3 block">
+                  <span className="mb-1 block font-bold">{t("ui.emailText", L)}</span>
+                  <textarea
+                    className="min-h-40 w-full rounded-card border border-line bg-bg p-3"
+                    value={templateBody}
+                    onChange={(event) => setTemplateBody(event.target.value)}
+                  />
+                </label>
+                <p className="mb-3 text-sm text-muted">{t("ui.templateNotice", L)}</p>
+                <a
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-card bg-primary font-bold text-primary-fg"
+                  href={`mailto:?subject=${encodeURIComponent(templateSubject)}&body=${encodeURIComponent(templateBody)}`}
+                >
+                  <Mail className="size-5" aria-hidden />
+                  {t("ui.openTemplateEmail", L)}
+                </a>
+              </>
+            )}
+          </section>
           <Suspense fallback={<p className="mb-3 text-sm text-muted">{t("upload.choose", L)}</p>}>
             <PhotoUploader lang={L} />
           </Suspense>
@@ -743,7 +893,9 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
       {legalPage === "a11y" && <Barrierefreiheit lang={L} onClose={() => setLegalPage(null)} />}
       <WebView />
 
-      <BottomNav active={tab} onSelect={setTab} lang={L} />
+      {nativeShell && (
+        <BottomNav active={tab} onSelect={setTab} lang={L} />
+      )}
     </div>
   );
 }
