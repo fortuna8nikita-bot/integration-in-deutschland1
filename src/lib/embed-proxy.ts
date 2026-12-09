@@ -9,16 +9,43 @@
  */
 const MAX_BYTES = 8_000_000;
 
+function ipv4Blocked(host: string): boolean {
+  const match = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+  if (!match) return false;
+  const parts = match.slice(1).map(Number);
+  if (parts.some((part) => part > 255)) return true;
+  const [a, b] = parts;
+  if (a === 0 || a === 10 || a === 127) return true;
+  if (a === 169 && b === 254) return true;
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true;
+  return false;
+}
+
 export function isSafeHttpsUrl(raw: string) {
   try {
     const parsed = new URL(raw);
     if (parsed.protocol !== "https:") return false;
-    const host = parsed.hostname.toLowerCase();
+    if (parsed.username || parsed.password) return false;
+    const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "");
     if (host === "localhost" || host.endsWith(".local") || host.endsWith(".localhost")) return false;
+    if (host.includes(":") && (host === "::1" || host.startsWith("fc") || host.startsWith("fd") || host.startsWith("fe80"))) return false;
+    if (ipv4Blocked(host)) return false;
     return true;
   } catch {
     return false;
   }
+}
+
+/** Access logs must not keep the target address from `?u=`. */
+export function redactRequestUrl(raw: string): string {
+  const parsed = new URL(raw, "https://app.local");
+  for (const key of [...parsed.searchParams.keys()]) {
+    parsed.searchParams.set(key, "[redacted]");
+  }
+  const query = parsed.searchParams.size ? `?${parsed.searchParams.toString()}` : "";
+  return `${parsed.pathname}${query}`;
 }
 
 export function embedSrc(url: string) {
@@ -91,12 +118,18 @@ export async function proxyEmbed(request: Request): Promise<Response> {
   headers.set("user-agent", request.headers.get("user-agent") ?? "BrandenburgHelfer/0.2");
 
   const method = request.method.toUpperCase();
-  const upstream = await fetch(target, {
-    method,
-    headers,
-    redirect: "manual",
-    body: method === "GET" || method === "HEAD" ? undefined : await request.arrayBuffer(),
-  });
+  let upstream: Response;
+  try {
+    upstream = await fetch(target, {
+      method,
+      headers,
+      redirect: "manual",
+      body: method === "GET" || method === "HEAD" ? undefined : await request.arrayBuffer(),
+    });
+  } catch (error) {
+    console.error("[embed] upstream failed", redactRequestUrl(request.url), error instanceof Error ? error.name : "error");
+    return new Response("upstream failed", { status: 502 });
+  }
 
   if (upstream.status >= 300 && upstream.status < 400) {
     const location = upstream.headers.get("location");

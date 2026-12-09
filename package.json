@@ -1,5 +1,6 @@
 {
-  "name": "app-builder-workspace",
+  "name": "brandenburg-helfer",
+  "version": "0.2.1",
   "private": true,
   "sideEffects": false,
   "type": "module",
@@ -16,7 +17,7 @@
     "preview:stop": "node scripts/preview.mjs stop",
     "typecheck": "tsc --noEmit",
     "check:auth": "node scripts/check-auth-invariant.mjs",
-    "test": "node --test 'scripts/**/*.test.mjs' && node scripts/check-i18n.mjs && node --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/app-data/readiness-schedule.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/sign-in-gate.test.ts src/lib/preview-path-prefix.test.ts src/lib/document-translation.test.ts src/lib/document-summary.test.ts src/lib/city-offices.test.ts src/lib/contrast.test.ts src/lib/locale-path.test.ts src/lib/embed-proxy.test.ts src/lib/move-in-deadline.test.ts src/lib/translate-proxy.test.ts",
+    "test": "node --test 'scripts/**/*.test.mjs' && node scripts/check-i18n.mjs && node --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/app-data/readiness-schedule.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/sign-in-gate.test.ts src/lib/preview-path-prefix.test.ts src/lib/document-translation.test.ts src/lib/document-summary.test.ts src/lib/city-offices.test.ts src/lib/contrast.test.ts src/lib/locale-path.test.ts src/lib/embed-proxy.test.ts src/lib/move-in-deadline.test.ts src/lib/translate-proxy.test.ts src/lib/letters.test.ts src/lib/calendar-ics.test.ts src/lib/checklist.test.ts src/lib/security-headers.test.ts src/lib/cities-search.test.ts src/lib/consent-copy.test.ts && node scripts/check-a11y.mjs && node scripts/scan-secrets.mjs",
     "lint": "eslint .",
     "format": "prettier --write ."
   },

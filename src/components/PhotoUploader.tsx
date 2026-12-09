@@ -105,7 +105,6 @@ async function createOcrWorker() {
     gzip: true,
   });
   await worker.setParameters({
-    tessedit_pageseg_mode: "3",
     user_defined_dpi: "300",
     preserve_interword_spaces: "1",
   });
@@ -325,7 +324,13 @@ function DocumentCard({ document, lang, onChange, onDelete }: {
       </button>
       <p className="break-words font-bold">{document.name}</p>
       <label className="flex items-start gap-2 text-sm">
-        <input className="mt-1 size-4 accent-primary" type="checkbox" checked={translateConsent} onChange={(event) => setTranslateConsent(event.target.checked)} />
+        <input className="mt-1 size-6 accent-primary" type="checkbox" checked={translateConsent} onChange={(event) => {
+          const next = event.target.checked;
+          setTranslateConsent(next);
+          if (!next && document.translatedText) {
+            void onChange({ ...document, translatedText: undefined, translatedLang: undefined });
+          }
+        }} />
         <span>{t("upload.consent", lang)}</span>
       </label>
       <p className="text-xs text-muted">{t("upload.translateNotice", lang)}</p>

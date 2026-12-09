@@ -18,6 +18,10 @@ test("city list no longer sends localities to a search engine", () => {
   assert.equal(source.includes("google.com"), false);
   assert.match(source, /export const CITIES/);
   assert.doesNotMatch(source, /CITIES_LATER/);
+  assert.equal(source.includes("Pirow"), false);
+  const archive = readFileSync(new URL("../../archive/orte-ohne-amtsdaten.ts", import.meta.url), "utf8");
+  assert.match(archive, /ORTE_OHNE_AMTSDATEN/);
+  assert.match(archive, /Pirow/);
   assert.equal(source.includes("كوت بوس"), true);
   assert.equal(source.includes("\u30c3"), false);
 });

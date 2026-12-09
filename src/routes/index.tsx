@@ -28,9 +28,13 @@ import { CookieRichtlinie } from "@/pages/CookieRichtlinie";
 import { Barrierefreiheit } from "@/pages/Barrierefreiheit";
 import type { LegalPageId } from "@/pages/types";
 import { calculateMoveInDeadline, formatDateOnly } from "@/lib/move-in-deadline";
-import { officeByCityName } from "@/data/city-offices";
+import { EMERGENCY_NUMBERS, officeByCityName } from "@/data/city-offices";
 import { CityOfficeCard } from "@/components/CityOfficeCard";
 import { postNative } from "@/lib/native-bridge";
+import { LetterComposer } from "@/components/LetterComposer";
+import { checklistCount } from "@/lib/checklist";
+import { deadlineIcs, downloadIcs, notificationsAllowed, notifyDeadlineOnce, requestDeadlineNotifications } from "@/lib/calendar-ics";
+import { cacheSelectedCity, registerOfflineWorker } from "@/lib/offline";
 
 const PhotoUploader = lazy(async () => {
   const module = await import("@/components/PhotoUploader");
@@ -106,6 +110,7 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
   const [consentLoaded, setConsentLoaded] = useState(false);
   const [cookieSettingsOpen, setCookieSettingsOpen] = useState(false);
   const [legalPage, setLegalPage] = useState<LegalPageId | null>(null);
+  const [notifyOn, setNotifyOn] = useState(false);
 
   const storeLang = useLangStore((store) => store.lang);
   const setLang = useLangStore((store) => store.setLang);
@@ -147,12 +152,27 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
     const selected = officeByCityName(s.cityName);
     postNative({ type: "warmup", cityName: s.cityName, slug: selected?.slug ?? "" });
     postNative({ type: "ready" });
+    cacheSelectedCity({
+      cityName: s.cityName,
+      slug: selected?.slug ?? "",
+      address: selected ? `${selected.buergeramt.street}, ${selected.buergeramt.zip} ${selected.buergeramt.place}` : "",
+      phone: selected?.buergeramt.phone ?? "",
+      hours: selected?.buergeramt.hours ?? "",
+      url: selected?.buergeramt.url ?? "",
+      emergency: EMERGENCY_NUMBERS.map((item) => ({ phone: item.phone, label: item.labelDe })),
+    });
   }, [s, ready]);
+
+  useEffect(() => {
+    registerOfflineWorker();
+    setNotifyOn(notificationsAllowed());
+  }, []);
 
   useEffect(() => {
     if (!ready || !due) return;
     postNative({ type: "scheduleDeadline", isoDate: due.date, cityName: s.cityName });
-  }, [ready, due, s.cityName]);
+    if (due.days <= 0) notifyDeadlineOnce(`${due.date}:${s.cityName}`, t("ui.late", L), `${formatDateOnly(due.date, L)} · ${s.cityName}`);
+  }, [ready, due, s.cityName, L]);
 
   useEffect(() => {
     if (!ready) return;
@@ -240,6 +260,19 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
 
   const checkedKey = (id: string) => (sv ? `${sv.id}:${id}` : id);
   const missing = sv ? sv.docs.filter((d) => !s.checked[checkedKey(d)]) : [];
+
+  function saveCalendar() {
+    if (!due) return;
+    downloadIcs(
+      `frist-${due.date}.ics`,
+      deadlineIcs({
+        uid: `anmeldung-${due.date}-${city.name}@brandenburg-helfer`,
+        title: t("deadline.icsTitle", L),
+        date: due.date,
+        description: `${city.name}. ${t("letter.disclaimer", L)}`,
+      }),
+    );
+  }
 
   function labelFor(tab: Tab, L: Lang) {
     if (tab === "letter") return t("ui.letterTitle", L);
@@ -335,29 +368,45 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
       {tab === "home" && !sv && (
         <section>
           <p className="mb-4 text-muted">{t("ui.intro", L)}</p>
+          <p className="mb-4 text-sm text-muted">{t("ui.savedLocal", L)}</p>
           {due && (
-            <p className={`mb-4 rounded-card px-4 py-3 text-sm font-bold ${due.days < 0 ? "bg-warn-bg text-warn" : "bg-soft text-primary"}`}>
-              {t("ui.remind", L)}: {formatDateOnly(due.date, L)} ·{" "}
-              {due.days < 0 ? t("ui.late", L) : due.days === 0 ? t("ui.today", L) : `${due.days} ${t("ui.daysLeft", L)}`}
-            </p>
+            <div className={`mb-4 rounded-card px-4 py-3 text-sm font-bold ${due.days < 0 ? "bg-warn-bg text-warn" : "bg-soft text-primary"}`} role="status">
+              <p>
+                {t("ui.remind", L)}: {formatDateOnly(due.date, L)} ·{" "}
+                {due.days < 0 ? t("ui.late", L) : due.days === 0 ? t("ui.today", L) : `${due.days} ${t("ui.daysLeft", L)}`}
+              </p>
+              <div className="mt-2 grid gap-2 font-bold">
+                <button className="min-h-11 rounded-card border border-line bg-surface text-fg" type="button" onClick={saveCalendar}>{t("deadline.ics", L)}</button>
+                <button className="min-h-11 rounded-card border border-line bg-surface text-fg" type="button" onClick={() => { void requestDeadlineNotifications().then(setNotifyOn); }}>
+                  {notifyOn ? t("deadline.notifyOn", L) : t("deadline.notify", L)}
+                </button>
+              </div>
+              <p className="mt-2 text-sm font-normal">{t("deadline.notifyHint", L)}</p>
+            </div>
           )}
           <CityBar city={city} L={L} onChange={() => setPicking(true)} />
           {office && <CityOfficeCard office={office} lang={L} />}
           <ul className="grid gap-3">
-            {SERVICES.map((sv) => (
-              <li key={sv.id}>
+            {SERVICES.map((service) => {
+              const progress = checklistCount(service.docs, s.checked, service.id);
+              const overdue = (service.id === "anmeldung" || service.id === "ummeldung") && due !== null && due.days < 0;
+              return (
+              <li key={service.id}>
                 <button
                   className="w-full rounded-card border border-line bg-surface px-4 py-4 text-start shadow-none"
                   onClick={() => {
-                    patch({ service: sv.id });
+                    patch({ service: service.id });
                     setTab("home");
                   }}
                 >
-                  <span className="block text-lg font-bold">{t(sv.title, L)}</span>
-                  <span className="mt-1 block text-sm text-muted">{t(sv.sub, L)}</span>
+                  <span className="block text-lg font-bold">{t(service.title, L)}</span>
+                  <span className="mt-1 block text-sm text-muted">{t(service.sub, L)}</span>
+                  <span className="mt-2 block text-sm font-bold">{progress.done} {t("ui.of", L)} {progress.total}</span>
+                  {overdue && <span className="mt-1 block text-sm font-bold text-warn">{t("ui.late", L)}</span>}
                 </button>
               </li>
-            ))}
+              );
+            })}
           </ul>
           <Settings s={s} patch={patch} L={L} />
           <p className="mt-6 text-sm text-muted">
@@ -377,24 +426,37 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
           <CityBar city={city} L={L} onChange={() => setPicking(true)} />
           {office && <CityOfficeCard office={office} lang={L} />}
           {(sv.id === "ummeldung" || sv.id === "anmeldung") && (
-            <label className="mb-4 block rounded-card border border-line bg-surface p-4">
-              <span className="mb-2 block font-bold">{t("ui.move", L)}</span>
-              <input
-                type="date"
-                className="min-h-11 w-full rounded-lg border border-line bg-bg px-3"
-                value={s.moveIn}
-                onChange={(e) => patch({ moveIn: e.target.value })}
-              />
+            <div className="mb-4 block rounded-card border border-line bg-surface p-4">
+              <label>
+                <span className="mb-2 block font-bold">{t("ui.move", L)}</span>
+                <input
+                  type="date"
+                  className="min-h-11 w-full rounded-lg border border-line bg-bg px-3"
+                  value={s.moveIn}
+                  onChange={(e) => patch({ moveIn: e.target.value })}
+                />
+              </label>
               {due && (
-                <span className="mt-2 block text-sm">
+                <span className="mt-2 block text-sm" role="status">
                   {t("ui.remind", L)}: {formatDateOnly(due.date, L)}
                   {due.days < 0 ? ` — ${t("ui.late", L)}` : due.days === 0 ? ` — ${t("ui.today", L)}` : ` — ${due.days} ${t("ui.daysLeft", L)}`}
                 </span>
               )}
-            </label>
+              <span className="mt-2 grid gap-2">
+                <button className="min-h-11 rounded-card border border-line font-bold" type="button" onClick={saveCalendar} disabled={!due}>{t("deadline.ics", L)}</button>
+                <button className="min-h-11 rounded-card border border-line font-bold" type="button" onClick={() => { void requestDeadlineNotifications().then(setNotifyOn); }}>
+                  {notifyOn ? t("deadline.notifyOn", L) : t("deadline.notify", L)}
+                </button>
+                <span className="text-sm font-normal text-muted">{t("deadline.notifyHint", L)}</span>
+              </span>
+            </div>
           )}
 
-          <h2 className="mb-2 text-lg font-bold">{missing.length === 0 ? t("ui.ready", L) : t("ui.missing", L)}</h2>
+          <h2 className="mb-2 text-lg font-bold">
+            {checklistCount(sv.docs, s.checked, sv.id).done} {t("ui.of", L)} {sv.docs.length}
+            {" · "}
+            {missing.length === 0 ? t("ui.ready", L) : t("ui.missing", L)}
+          </h2>
           {missing.length === 0 && <p className="mb-3 text-ok">{t("ui.readyText", L)}</p>}
           <ul className="mb-4 grid gap-2">
             {sv.docs.map((d) => {
@@ -472,6 +534,7 @@ export function HomePage({ initialCityName }: { initialCityName?: string } = {})
 
       {tab === "letter" && (
         <section>
+          <LetterComposer lang={L} place={city.name} />
           <p className="mb-3 text-muted">{t("ui.letterHelp", L)}</p>
           <Suspense fallback={<p className="mb-3 text-sm text-muted">{t("upload.choose", L)}</p>}>
             <PhotoUploader lang={L} />

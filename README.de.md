@@ -10,7 +10,8 @@ Lizenz: **EUPL-1.2** (siehe `LICENSE`). Die Oberfläche ist Deutsch, Englisch, R
 - Checkliste, Notizen, Dokumente bleiben auf dem Gerät. **Konten: nein.**
 - Impressum: natürliche Person, **kein juristisches Person, kein D-U-N-S**, ladungsfähige Anschrift fehlt. Rechtstexte sind **Entwurf**.
 - Übersetzung über MyMemory nur nach Einwilligung; **kein AVV**. Vor Regelbetrieb abschalten oder ersetzen.
-- Barrierefreiheit: Selbstbewertung, **keine unabhängige BITV-Prüfung**. Kontrast-CI prüft **Theme-Tokens**, nicht Hover/Focus/Disabled.
+- Barrierefreiheit: Selbstbewertung, **keine unabhängige BITV-Prüfung**. Kontrast-CI prüft Theme-Tokens einschließlich Fokus- und Disabled-Farben, nicht jeden gemalten Zustand.
+- Deutsche Briefvorlagen, Kalenderdatei zur Frist und Offline-Kopie der gewählten Stadt sind im Pilot. Kein amtliches Schreiben.
 - Quellcode dieses Repositories: [integration-in-deutschland1](https://github.com/fortuna8nikita-bot/integration-in-deutschland1). Ein zweites Repository `integration-in-deutschland` ist kein Spiegel dieses Stands.
 
 ## Trägeraufgaben, die Code nicht erledigt

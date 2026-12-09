@@ -1,0 +1,17 @@
+name: Fehler
+description: Etwas im Pilot verhält sich falsch
+body:
+  - type: textarea
+    attributes:
+      label: Was ist passiert?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Was sollte passieren?
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Sprache der Oberfläche
+      placeholder: de / en / ru / uk / ar

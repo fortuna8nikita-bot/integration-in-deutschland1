@@ -9,6 +9,9 @@ test("ten pilot cities have Bürgeramt address, hours, appointment URL and MBE p
     assert.ok(office.buergeramt.street.includes(" "));
     assert.ok(office.buergeramt.hours.length > 8);
     assert.ok(office.buergeramt.url.startsWith("https://"));
+    assert.equal(office.reviewStatus, "ungeprüft");
+    assert.match(office.sourceDate, /^\d{4}-\d{2}-\d{2}$/);
+    assert.equal(`${office.website} ${office.buergeramt.url} ${office.migrationsberatung.url}`.includes("google."), false);
     assert.ok(/\d/.test(office.migrationsberatung.phone));
     assert.ok(officeBySlug(office.slug)?.cityName === office.cityName);
   }

@@ -21,6 +21,8 @@ const pairs: Array<[string, string, string]> = [
   ["light muted", "#5e574c", "#f3efe6"],
   ["light link", "#0c6b52", "#f3efe6"],
   ["light button", "#f4fff9", "#0c6b52"],
+  ["disabled on surface", "#5e574c", "#fffdf8"],
+  ["focus outline on surface", "#1c1915", "#fffdf8"],
   ["dark text", "#f6f1e8", "#141210"],
   ["dark muted", "#c8bfb2", "#141210"],
   ["dark link", "#3dbe96", "#141210"],

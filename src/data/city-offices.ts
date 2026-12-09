@@ -16,6 +16,8 @@ export type CityOffice = {
   slug: string;
   website: string;
   sourceDate: string;
+  /** Public-page date only. Not a phone check. */
+  reviewStatus: "ungeprüft";
   buergeramt: OfficeContact;
   migrationsberatung: OfficeContact;
 };
@@ -26,6 +28,7 @@ export const CITY_OFFICES: CityOffice[] = [
     slug: "potsdam",
     website: "https://www.potsdam.de",
     sourceDate: "2026-12-02",
+    reviewStatus: "ungeprüft",
     buergeramt: {
       name: "Bürgerservicecenter Stadtmitte",
       street: "Yorckstraße 22",
@@ -50,6 +53,7 @@ export const CITY_OFFICES: CityOffice[] = [
     slug: "cottbus",
     website: "https://cottbus.de",
     sourceDate: "2026-12-02",
+    reviewStatus: "ungeprüft",
     buergeramt: {
       name: "Fachbereich Bürgerservice, Technisches Rathaus",
       street: "Karl-Marx-Straße 67",
@@ -74,6 +78,7 @@ export const CITY_OFFICES: CityOffice[] = [
     slug: "brandenburg-an-der-havel",
     website: "https://www.stadt-brandenburg.de",
     sourceDate: "2026-12-02",
+    reviewStatus: "ungeprüft",
     buergeramt: {
       name: "Bürgerservice",
       street: "Nicolaiplatz 30",
@@ -98,6 +103,7 @@ export const CITY_OFFICES: CityOffice[] = [
     slug: "frankfurt-oder",
     website: "https://www.frankfurt-oder.de",
     sourceDate: "2026-12-02",
+    reviewStatus: "ungeprüft",
     buergeramt: {
       name: "Bürgerservice",
       street: "Marktplatz 1",
@@ -122,6 +128,7 @@ export const CITY_OFFICES: CityOffice[] = [
     slug: "oranienburg",
     website: "https://www.oranienburg.de",
     sourceDate: "2026-12-02",
+    reviewStatus: "ungeprüft",
     buergeramt: {
       name: "Bürgeramt",
       street: "Schloßplatz 1, Haus II",
@@ -146,6 +153,7 @@ export const CITY_OFFICES: CityOffice[] = [
     slug: "falkensee",
     website: "https://www.falkensee.de",
     sourceDate: "2026-12-02",
+    reviewStatus: "ungeprüft",
     buergeramt: {
       name: "Bürgeramt",
       street: "Poststraße 31",
@@ -170,6 +178,7 @@ export const CITY_OFFICES: CityOffice[] = [
     slug: "eberswalde",
     website: "https://www.eberswalde.de",
     sourceDate: "2026-12-02",
+    reviewStatus: "ungeprüft",
     buergeramt: {
       name: "Bürgeramt",
       street: "Breite Straße 41–44",
@@ -194,6 +203,7 @@ export const CITY_OFFICES: CityOffice[] = [
     slug: "bernau",
     website: "https://www.bernau.de",
     sourceDate: "2026-12-02",
+    reviewStatus: "ungeprüft",
     buergeramt: {
       name: "Stadtverwaltung / Einwohnermeldeamt",
       street: "Bürgermeisterstraße 25",
@@ -218,6 +228,7 @@ export const CITY_OFFICES: CityOffice[] = [
     slug: "koenigs-wusterhausen",
     website: "https://www.koenigs-wusterhausen.de",
     sourceDate: "2026-12-02",
+    reviewStatus: "ungeprüft",
     buergeramt: {
       name: "Bürgerservice",
       street: "Schlossstraße 3",
@@ -242,6 +253,7 @@ export const CITY_OFFICES: CityOffice[] = [
     slug: "neuruppin",
     website: "https://neuruppin.de",
     sourceDate: "2026-12-02",
+    reviewStatus: "ungeprüft",
     buergeramt: {
       name: "Bürgerbüro",
       street: "Karl-Liebknecht-Straße 33/34",
